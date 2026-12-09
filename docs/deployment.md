@@ -4,7 +4,8 @@ Production sur un VPS unique : Docker Compose pour les services, Apache sur l'h�
 
 ## Image
 
-- Une seule image, publique sur Docker Hub : `docker.io/<DOCKERHUB_USERNAME>/veyro-app:<sha>`, plateforme `linux/amd64`. Le tag est le SHA complet du commit déployé ; aucun tag `latest`.
+- Une seule image, publique sur Docker Hub : `docker.io/<DOCKERHUB_USERNAME>/veyro-app:<sha>-<run_id>`, plateforme `linux/amd64`. Le tag associe le SHA complet du commit et l'identifiant du run GitHub Actions qui l'a construite : un même commit reconstruit par le redéploiement mensuel reçoit un nouveau tag, et un tag publié n'est jamais réécrit. Aucun tag `latest`.
+- Chaque build tire à nouveau l'image de base (`build --pull`) : `node:26-alpine` suit les correctifs de Node 26 et d'Alpine.
 - `Dockerfile.prod`, multi-étapes : installation des dépendances (`npm ci`, cache BuildKit), build (`npm run build`), puis étape d'exécution sur `node:26-alpine` qui ne contient que `.output/` (Nitro, dépendances serveur incluses), `dist/aggregator.mjs`, `dist/migrate.mjs` et `server/db/migrations/`. Aucun `node_modules` à l'exécution, utilisateur non root `node`, `NODE_ENV=production`.
 - L'image ne contient aucun secret et aucune valeur propre à l'environnement : elle peut être publique.
 
@@ -33,7 +34,7 @@ Production sur un VPS unique : Docker Compose pour les services, Apache sur l'h�
 | `DB_PASSWORD`     | secret `DB_PASSWORD`                       | Mot de passe PostgreSQL.                                      |
 | `NUXT_PUBLIC_URL` | secret `NUXT_PUBLIC_URL`                   | URL publique, transmise à l'agrégateur pour son `User-Agent`. |
 | `IMAGE_REGISTRY`  | `docker.io/` + secret `DOCKERHUB_USERNAME` |                                                               |
-| `IMAGE_TAG`       | SHA du commit                              |                                                               |
+| `IMAGE_TAG`       | `<sha>-<run_id>` du build déployé          |                                                               |
 
 - `DB_PASSWORD` ne contient que des caractères `[A-Za-z0-9]` (par exemple `openssl rand -hex 32`) : il est inséré tel quel dans `DATABASE_URL`, où un caractère spécial casserait l'URL.
 - Changer `DB_PASSWORD` ne change pas le mot de passe d'une base existante : PostgreSQL ne lit `POSTGRES_PASSWORD` qu'à l'initialisation du volume. Pour le changer, soit `ALTER USER veyro PASSWORD '...'` dans le conteneur `db` avant le déploiement, soit vidage de la base (section Exploitation).
@@ -63,18 +64,39 @@ Tous ces secrets sont masqués dans les journaux d'Actions, y compris les valeur
 
 Conventions du skill github-actions : fichiers `*.flow.yml` (déclenchés par des événements) et `*.inc.yml` (réutilisables, `workflow_call` uniquement), dans `.github/workflows/`.
 
-| Fichier            | Déclencheur                                                                                                                     | Contenu                                                                                                                                                                                                                                                                |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `checks.inc.yml`   | `workflow_call`, entrée `docker-build` (booléen, défaut `true`)                                                                 | Jobs `lint` (ESLint, `nuxt typecheck`), `test` (Vitest, service `postgres:18-alpine`), `e2e` (build de production, migrations, seeder, Playwright Chromium et WebKit), `image` (build de `Dockerfile.prod` sans push, si `docker-build`).                              |
-| `checks.flow.yml`  | `pull_request` vers `develop` et `main`, `push` sur `develop`                                                                   | Inclut `checks.inc.yml`. Concurrence par branche, `cancel-in-progress: true`.                                                                                                                                                                                          |
-| `publish.inc.yml`  | `workflow_call`, entrée `image-tag`, secrets `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`                                            | Connexion Docker Hub, `docker compose --env-file .env.example --profile prod build app-prod` puis `push app-prod`, avec `IMAGE_REGISTRY` et `IMAGE_TAG` fournis par l'environnement du job (prioritaires sur le fichier).                                              |
-| `deploy.inc.yml`   | `workflow_call`, entrée `image-tag`, secrets SSH, `PORT`, `NUXT_PUBLIC_URL`, `DB_PASSWORD`, `DEPLOY_PATH`, `DOCKERHUB_USERNAME` | Clé et `known_hosts` écrits sur le runner, `docker-compose.yml` copié par `scp`, `.env` écrit par `ssh` (`umask 077`), puis sur le VPS : `docker compose --profile prod pull`, `docker compose --profile prod up -d --remove-orphans --wait`, `docker image prune -f`. |
-| `release.flow.yml` | `push` sur `main`                                                                                                               | `checks.inc.yml` (`docker-build: false`), puis `publish.inc.yml`, puis `deploy.inc.yml`, avec `image-tag: ${{ github.sha }}`. Concurrence `release`, `cancel-in-progress: false` : deux déploiements ne se chevauchent jamais.                                         |
+| Fichier            | Déclencheur                                                                                                                     | Contenu                                                                                                                                                                                                                                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `checks.inc.yml`   | `workflow_call`, entrée `docker-build` (booléen, défaut `true`)                                                                 | Jobs `audit` (`npm audit --audit-level=critical`), `lint` (ESLint, `nuxt typecheck`), `test` (Vitest, service `postgres:18-alpine`), `e2e` (build de production, migrations, seeder, Playwright Chromium et WebKit), `image` (build de `Dockerfile.prod` sans push, si `docker-build`).                              |
+| `checks.flow.yml`  | `pull_request` vers `develop` et `main`, `push` sur `develop`                                                                   | Inclut `checks.inc.yml`. Concurrence par branche, `cancel-in-progress: true`.                                                                                                                                                                                                                                        |
+| `publish.inc.yml`  | `workflow_call`, entrée `image-tag`, secrets `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`                                            | Connexion Docker Hub, `docker compose --env-file .env.example --profile prod build --pull app-prod` puis `push app-prod`, avec `IMAGE_REGISTRY` et `IMAGE_TAG` fournis par l'environnement du job (prioritaires sur le fichier).                                                                                     |
+| `deploy.inc.yml`   | `workflow_call`, entrée `image-tag`, secrets SSH, `PORT`, `NUXT_PUBLIC_URL`, `DB_PASSWORD`, `DEPLOY_PATH`, `DOCKERHUB_USERNAME` | Clé et `known_hosts` écrits sur le runner, `docker-compose.yml` copié par `scp`, `.env` écrit par `ssh` (`umask 077`), puis sur le VPS : `docker compose --profile prod pull`, `docker compose --profile prod up -d --remove-orphans --wait`, `docker image prune -f`.                                               |
+| `release.flow.yml` | `push` sur `main` ; `schedule` le 1er de chaque mois à 04:17 UTC (`17 4 1 * *`) ; `workflow_dispatch`                           | Job `guard` qui échoue si `github.ref` n'est pas `refs/heads/main`, puis `checks.inc.yml` (`docker-build: false`), `publish.inc.yml` et `deploy.inc.yml`, avec `image-tag: ${{ github.sha }}-${{ github.run_id }}`. Concurrence `release`, `cancel-in-progress: false` : deux déploiements ne se chevauchent jamais. |
 
 - `checks.inc.yml` est inclus par deux flows ; `publish` et `deploy` sont des étapes standard isolées derrière une interface d'entrées et de secrets.
+- `publish` dépend de tous les jobs de `checks.inc.yml` : un seul en échec, `audit` compris, bloque la publication et donc le déploiement. Sur une pull request, le même échec bloque la fusion via les contrôles requis.
 - `--wait` fait échouer le job si un service n'atteint pas l'état sain : un déploiement cassé apparaît en rouge dans Actions.
 - SSH et SCP sont appelés directement sur le runner, sans action tierce. Les actions Docker officielles (`docker/login-action`, `docker/setup-buildx-action`) sont épinglées par SHA de commit.
 - `actionlint` est lancé sur `.github/workflows/` quand le dossier change.
+
+### Audit des dépendances
+
+- Le job `audit` exécute `npm audit --audit-level=critical` sur tout le lockfile, dépendances de dev comprises : les outils de build et de test s'exécutent en CI et dans l'étape de build de l'image. Il échoue dès qu'une vulnérabilité de gravité critique est connue ; les gravités inférieures sont affichées sans bloquer.
+- L'audit lit la base d'avis du registre npm au moment du run : un contrôle peut passer au rouge sans aucun changement de code, sur une pull request comme sur le redéploiement mensuel.
+- npm audit n'a pas de liste d'exceptions. Une vulnérabilité critique sans correctif se traite par la mise à jour ou le retrait de la dépendance, par un `overrides` dans `package.json` vers une version saine, ou par une modification explicite du seuil dans `checks.inc.yml`.
+- Une indisponibilité du service d'audit du registre fait échouer le job et bloque le déploiement ; il suffit de relancer le job.
+
+### Redéploiement mensuel
+
+- Le 1er de chaque mois à 04:17 UTC, `release.flow.yml` exécute sur le dernier commit de `main` exactement la chaîne d'un push : contrôles (audit compris), publication, déploiement.
+- Objectif : appliquer les correctifs des images de base sans changement de code. L'image de l'app est reconstruite sur la dernière `node:26-alpine` (`build --pull`) ; sur le VPS, `docker compose --profile prod pull` récupère la dernière `postgres:18-alpine` et `up -d` recrée `db` si elle a changé. Les versions correctives de PostgreSQL 18 sont compatibles avec le volume existant.
+- Les dépendances npm ne changent pas : `npm ci` installe le `package-lock.json` commité. Les mettre à jour reste un changement de code.
+- Le redéploiement recrée les conteneurs dont l'image a changé : l'API est indisponible quelques secondes, pendant lesquelles la PWA continue sur sa réserve (FEED-16).
+- Une vulnérabilité critique sans correctif bloque aussi ce run, donc les correctifs des images de base, jusqu'à ce que l'audit repasse.
+- GitHub n'exécute `schedule` que sur la branche par défaut du dépôt, qui doit rester `main`. Si elle change, le job `guard` fait échouer le run au lieu de déployer une autre branche.
+- GitHub envoie l'échec d'un run planifié à la personne qui a modifié en dernier la ligne `cron` du workflow, pas à toute l'équipe.
+- La minute 17 évite le début d'heure, où GitHub retarde voire abandonne des runs planifiés sous forte charge.
+- Si le dépôt est public, GitHub désactive les workflows planifiés après 60 jours sans activité sur le dépôt : le redéploiement mensuel s'arrête jusqu'à sa réactivation dans l'onglet Actions.
+- `workflow_dispatch` lance la même chaîne à la main sur `main`, par exemple pour appliquer sans attendre le correctif d'une image de base.
 
 ## Prérequis sur le VPS
 

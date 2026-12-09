@@ -136,7 +136,7 @@ L'environnement E2E est l'app de production (`npm run build`, puis `node .output
 
 ## Git
 
-- `main` est la production : tout push sur `main` est déployé. `develop` est la branche d'intégration.
+- `main` est la production : tout push sur `main` est déployé, et le dernier commit de `main` est reconstruit et redéployé le 1er de chaque mois ([redéploiement mensuel](deployment.md#redéploiement-mensuel)). `develop` est la branche d'intégration.
 - Les branches de travail partent de `develop`, nommées `<type>/<description>`, et y reviennent par pull request. Une mise en production est une pull request de `develop` vers `main`.
 - Messages de commit au format Conventional Commits.
 - `main` et `develop` sont protégées : pull request obligatoire, contrôles du workflow `checks` requis.
