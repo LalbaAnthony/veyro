@@ -1,0 +1,79 @@
+name: veyro
+
+services:
+  app-dev:
+    profiles: [dev]
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    init: true
+    environment:
+      DATABASE_URL: postgres://veyro:${DB_PASSWORD}@db:5432/veyro
+    ports:
+      - "${PORT}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 120s
+      start_interval: 2s
+    networks:
+      default:
+        aliases: [app]
+    develop:
+      watch:
+        - action: sync
+          path: ./app
+          target: /app/app
+        - action: sync
+          path: ./server
+          target: /app/server
+        - action: sync
+          path: ./shared
+          target: /app/shared
+        - action: sync
+          path: ./i18n
+          target: /app/i18n
+        - action: sync
+          path: ./public
+          target: /app/public
+        - action: sync
+          path: ./tests
+          target: /app/tests
+        - action: sync
+          path: ./nuxt.config.ts
+          target: /app/nuxt.config.ts
+        - action: sync
+          path: ./vitest.config.ts
+          target: /app/vitest.config.ts
+        - action: sync
+          path: ./eslint.config.js
+          target: /app/eslint.config.js
+        - action: rebuild
+          path: package-lock.json
+        - action: rebuild
+          path: Dockerfile.dev
+
+  db:
+    image: postgres:18-alpine
+    profiles: [dev, prod]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: veyro
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: veyro
+    volumes:
+      # PostgreSQL 18 images keep their data under /var/lib/postgresql/18/docker: the volume is mounted on the parent.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "veyro", "-d", "veyro"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:
