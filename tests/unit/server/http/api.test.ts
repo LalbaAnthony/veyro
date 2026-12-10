@@ -1,3 +1,4 @@
+import { DrizzleQueryError } from 'drizzle-orm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, runApiHandler } from '../../../../server/http/api';
 
@@ -52,6 +53,20 @@ describe('runApiHandler', () => {
 
     expect(result).toEqual({ status: 500, body: { error: { code: 'internal_error', message: 'Internal error.' } } });
     expect(logs.error).toHaveBeenCalledOnce();
+  });
+
+  it('logs a failed query without its parameters (P-02)', async () => {
+    const logs = silenceLogs();
+    const refused = Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' });
+    const failed = new DrizzleQueryError('select 1 where $1::jsonb ? $2', ['["private-keyword"]', 'private-id'], refused);
+
+    const result = await runApiHandler('/api/feed', () => Promise.reject(failed));
+
+    expect(result.status).toBe(503);
+    const line = String(logs.info.mock.calls[0]?.[0]);
+    expect(line).toContain('Failed query: select 1 where $1::jsonb ? $2');
+    expect(line).toContain('Caused by: Error: connect ECONNREFUSED');
+    expect(line).not.toContain('private');
   });
 
   it('logs the path without the query string (P-02)', async () => {

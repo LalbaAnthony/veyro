@@ -1,3 +1,4 @@
+import { DrizzleQueryError } from 'drizzle-orm';
 import type { ApiErrorCode } from '../../shared/types/api';
 import { isDatabaseUnavailable } from '../db/errors';
 import { log } from '../log';
@@ -36,11 +37,19 @@ function toApiError(error: Error): ApiError {
   return new ApiError(500, 'internal_error', 'Internal error.', { cause: error });
 }
 
-function describeCause(error: ApiError): string | null {
-  if (!(error.cause instanceof Error)) {
-    return null;
+// Drizzle puts the parameters of a failed query in its message, and those of a feed query hold the
+// preferences and the seen articles: only the SQL text, with its placeholders, and the cause of the
+// failure are logged (P-02).
+function describeError(error: Error): string {
+  if (error instanceof DrizzleQueryError) {
+    const cause = error.cause instanceof Error ? `\nCaused by: ${describeError(error.cause)}` : '';
+    return `DrizzleQueryError: Failed query: ${error.query}${cause}`;
   }
-  return error.cause.stack ?? `${error.cause.name}: ${error.cause.message}`;
+  return error.stack ?? `${error.name}: ${error.message}`;
+}
+
+function describeCause(error: ApiError): string | null {
+  return error.cause instanceof Error ? describeError(error.cause) : null;
 }
 
 // Runs a handler and turns any error into the JSON error body of the contract with its status.
