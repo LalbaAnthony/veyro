@@ -1,6 +1,9 @@
 import { normalizeText } from './normalize';
 
-const LETTER_OR_DIGIT = /^[\p{L}\p{N}]$/u;
+// Letters, decimal digits of any script and letter numbers (Roman numerals): the `[[:alnum:]]` class
+// of PostgreSQL, which the feed query uses. Superscripts, fractions and circled digits (other numbers)
+// are not part of a word, in SQL as here.
+const LETTER_OR_DIGIT = /^[\p{L}\p{Nd}\p{Nl}]$/u;
 
 // The `match_text` of an article: title and excerpt normalized separately and joined by a line
 // break, which no normalized keyword contains, so that a phrase never spans the title and the excerpt.

@@ -126,6 +126,8 @@ export const searchResponseSchema = z.object({
 export const apiErrorCodeSchema = z.enum([
   'invalid_request',
   'invalid_cursor',
+  'not_found',
+  'method_not_allowed',
   'payload_too_large',
   'rate_limited',
   'internal_error',
