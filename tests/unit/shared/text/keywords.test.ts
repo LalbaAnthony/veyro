@@ -40,6 +40,14 @@ describe('excluded keywords (PREF-05)', () => {
     expect(hides('go', 'go2 proposal')).toBe(false);
     expect(hides('ai', 'aiδ benchmark')).toBe(false);
     expect(hides('ia', 'L’IA générative')).toBe(true);
+    expect(hides('x', 'x٣ release')).toBe(false);
+    expect(hides('chapter', 'Chapterⅻ')).toBe(false);
+  });
+
+  it('does not treat superscripts, fractions and circled digits as part of a word, as PostgreSQL', () => {
+    expect(hides('x', 'x² growth')).toBe(true);
+    expect(hides('price', '½price')).toBe(true);
+    expect(hides('step', 'step① done')).toBe(true);
   });
 
   it('matches a keyword that contains punctuation', () => {
