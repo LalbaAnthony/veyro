@@ -76,7 +76,7 @@ Conventions of the github-actions skill: `*.flow.yml` files (triggered by events
 - `publish` depends on every job in `checks.inc.yml`: a single failure, `audit` included, blocks publishing and therefore deployment. On a pull request, the same failure blocks the merge through the required checks.
 - `--wait` fails the job if a service does not reach a healthy state: a broken deployment shows up red in Actions.
 - SSH and SCP are invoked directly on the runner, without any third-party action. The official Docker actions (`docker/login-action`, `docker/setup-buildx-action`) are pinned by commit SHA.
-- `actionlint` runs on `.github/workflows/` whenever that directory changes.
+- `actionlint` runs on `.github/workflows/` whenever that directory changes: `actionlint.flow.yml`, on pull requests and on pushes to `develop` and `main` filtered on that path, through the `rhysd/actionlint` image pinned by version, which bundles shellcheck. Being path-filtered, it is not a required check.
 
 ### Dependency audit
 
