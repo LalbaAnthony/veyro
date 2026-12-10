@@ -73,6 +73,7 @@ flowchart LR
 │   ├── api/               # Nitro handlers: feed.post.ts, search.get.ts, health.get.ts
 │   ├── middleware/        # rate limiting, headers
 │   ├── db/                # schema.ts, client.ts, migrations/, seed.ts
+│   ├── http/              # API error format, used by the handlers, without h3
 │   ├── feed/  search/     # query business logic
 │   ├── aggregator/        # main.ts, scheduler, fetch, adapters, purge
 │   ├── sources/           # collection registry (endpoints, intervals, filters)
