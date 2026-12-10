@@ -447,7 +447,7 @@ Environment variables are read once at startup by `server/validation/env.ts`; a 
 | -------------- | ------------------- | ------------------------------------------------------------------------------- |
 | `DATABASE_URL` | `app`, `aggregator` | Built in `docker-compose.yml`: `postgres://veyro:${DB_PASSWORD}@db:5432/veyro`. |
 | `PUBLIC_URL`   | `aggregator`        | Value of `NUXT_PUBLIC_URL`, included in the `User-Agent`.                       |
-| `NODE_ENV`     | all                 | `development` or `production`, set by the image.                                |
+| `NODE_ENV`     | all                 | `development` or `production`, set by the image; `test` when run by Vitest.     |
 
 Nitro listens on port 3000 inside the container; the host port comes from `PORT` (see [deployment.md](deployment.md)).
 
