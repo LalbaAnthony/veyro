@@ -32,6 +32,24 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    # The integration tests create and migrate veyro_test on this server.
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: veyro
+          POSTGRES_PASSWORD: veyro
+          POSTGRES_DB: veyro
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U veyro -d veyro"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://veyro:veyro@localhost:5432/veyro
+      NODE_ENV: test
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
