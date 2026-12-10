@@ -13,7 +13,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx server/migrate.ts"
+    "db:migrate": "tsx server/migrate.ts",
+    "db:seed": "tsx server/db/seed.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
@@ -25,6 +26,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
     "@nuxt/eslint": "^1.17.0",
     "@types/node": "^22.20.8",
     "drizzle-kit": "^0.31.11",
