@@ -16,6 +16,7 @@ Veyro aggregates tech articles from 18 public sources on the server and shows th
 - `server/`: Nitro server; `server/api/` and `server/middleware/` are the only modules allowed to import h3 or Nitro.
 - `shared/`: isomorphic code, run in the browser and in Node.
 - `server/db/`: Drizzle schema, SQL migrations (`migrations/`), insert function shared by the aggregator and the seeder; `server/migrate.ts` applies the migrations.
+- `server/aggregator/`: aggregator process (`main.ts`), fetch policy, normalization, collection, purge; `server/sources/registry.ts`: endpoints and adapters of the sources. `tests/fixtures/sources/`: real responses recorded per source.
 - `tests/`: Vitest projects `unit/` (Node), `integration/` (Node, real PostgreSQL) and `app/` (happy-dom).
 - Each source root has its own `types/` and `validation/`.
 - `docs/`: specifications, architecture, development, deployment, delivery plan.
@@ -28,6 +29,7 @@ Development environment (first run: `cp .env.example .env`):
 docker compose --profile dev up --build --watch
 docker compose --profile dev exec app-dev npm test
 docker compose --profile dev exec app-dev npm run db:seed
+docker compose --profile dev exec aggregator-dev npm run aggregate
 ```
 
 On the host, after `npm ci` (`npm test` also runs the integration tests, which need `DATABASE_URL`):
@@ -82,6 +84,8 @@ npx vitest run tests/unit/server/validation/env.test.ts
 - `docker compose --profile dev down -v` deletes the dev database volume; production is never handled from this repository.
 - Run `npm run db:generate` on the host: `develop.watch` syncs one way, so a migration generated inside `app-dev` never reaches the repository. drizzle-kit does not manage extensions: `CREATE EXTENSION unaccent` was added by hand to the first migration.
 - Migrations run when `app-dev` starts (`Dockerfile.dev`): a new migration is applied by restarting `app-dev`.
+- `npm run aggregate` polls only the sources whose `next_allowed_at` (`source_states`) has passed: within an hour of the last collection it polls nothing.
+- Adapter tests read the recorded responses of `tests/fixtures/sources/`; fetch tests use a local HTTP stub. No test reaches the real sources.
 
 ## References
 
