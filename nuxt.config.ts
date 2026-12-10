@@ -1,0 +1,94 @@
+import { defineNuxtConfig } from 'nuxt/config';
+
+// Compiler options of the typescript-strict skill (docs/development.md, "TypeScript conventions").
+// Nuxt and Nitro merge user tsconfig options into their defaults with defu, which concatenates
+// arrays such as `lib` and `types`: the options are therefore applied by the hooks that generate
+// the tsconfigs, which replace the values instead of merging them.
+const STRICT_OPTIONS = {
+  strict: true,
+  target: 'es2024',
+  verbatimModuleSyntax: true,
+  isolatedModules: true,
+  noUncheckedIndexedAccess: true,
+  exactOptionalPropertyTypes: true,
+  noImplicitOverride: true,
+  noImplicitReturns: true,
+  noFallthroughCasesInSwitch: true,
+  noPropertyAccessFromIndexSignature: true,
+  forceConsistentCasingInFileNames: true,
+  skipLibCheck: true,
+};
+
+// Client (app/) and shared/: the skill's "Vite app" column.
+const BROWSER_OPTIONS = {
+  ...STRICT_OPTIONS,
+  lib: ['es2024', 'dom', 'dom.iterable'],
+  module: 'esnext',
+  moduleResolution: 'bundler',
+  types: ['vite/client'],
+};
+
+// Server: Node APIs, bundled by Nitro and esbuild, hence the bundler resolution.
+const SERVER_OPTIONS = {
+  ...STRICT_OPTIONS,
+  lib: ['es2024'],
+  module: 'esnext',
+  moduleResolution: 'bundler',
+  types: ['node'],
+};
+
+// Configuration files run by Node: the skill's "Node" column.
+const NODE_OPTIONS = {
+  ...STRICT_OPTIONS,
+  lib: ['es2024'],
+  module: 'nodenext',
+  moduleResolution: 'nodenext',
+  types: ['node'],
+};
+
+// Paths are relative to the build directory (.nuxt/), where the tsconfigs are written.
+const APP_TESTS = ['../tests/app/**/*'];
+const SERVER_TESTS = ['../tests/unit/**/*', '../tests/integration/**/*'];
+const CONFIG_FILES = ['../vitest.config.ts'];
+
+export default defineNuxtConfig({
+  compatibilityDate: '2026-12-10',
+  ssr: false,
+  srcDir: 'app/',
+  modules: ['@nuxt/eslint'],
+  imports: {
+    autoImport: false,
+  },
+  components: {
+    dirs: [],
+  },
+  app: {
+    head: {
+      title: 'Veyro',
+    },
+  },
+  nitro: {
+    preset: 'node-server',
+    imports: false,
+    hooks: {
+      'types:extend'(types) {
+        const tsConfig = (types.tsConfig ??= {});
+        tsConfig.compilerOptions = { ...tsConfig.compilerOptions, ...SERVER_OPTIONS };
+        tsConfig.include = [...(tsConfig.include ?? []), ...SERVER_TESTS];
+      },
+    },
+  },
+  typescript: {
+    strict: true,
+    typeCheck: false,
+  },
+  hooks: {
+    'prepare:types'({ tsConfig, sharedTsConfig, nodeTsConfig }) {
+      tsConfig.compilerOptions = { ...tsConfig.compilerOptions, ...BROWSER_OPTIONS };
+      tsConfig.include = [...(tsConfig.include ?? []), ...APP_TESTS];
+      sharedTsConfig.compilerOptions = { ...sharedTsConfig.compilerOptions, ...BROWSER_OPTIONS };
+      nodeTsConfig.compilerOptions = { ...nodeTsConfig.compilerOptions, ...NODE_OPTIONS };
+      nodeTsConfig.include = [...(nodeTsConfig.include ?? []), ...CONFIG_FILES];
+    },
+  },
+});
