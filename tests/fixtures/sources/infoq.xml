@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+  <channel>
+    <title>InfoQ</title>
+    <link>https://www.infoq.com</link>
+    <description>InfoQ feed</description>
+    <item>
+      <title>Preact 11 Reaches Stable with Finalised Migration Path and Expanded preact/compat Surface</title>
+      <link>https://www.infoq.com/news/2026/12/preact-11-stable/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</link>
+      <description>&lt;img src="https://res.infoq.com/news/2026/12/preact-11-stable/en/headerimage/generatedHeaderImage-1796898947791.jpg"/&gt;&lt;p&gt;Preact 11 reached stable release on 29 September 2026, with Hydration 2.0, default ref forwarding, and ESM-only bundling. Breaking changes include higher browser baselines, a TypeScript 5.1 minimum, removal of CommonJS and UMD bundles, a stricter useRef signature, and deferred useEffect cleanup. The compat layer adds use() and useEffectEvent(). An upgrade guide covers migration.&lt;/p&gt; &lt;i&gt;By Daniel Curtis&lt;/i&gt;</description>
+      <category>React</category>
+      <category>JavaScript Libraries</category>
+      <category>JavaScript</category>
+      <category>Web Development</category>
+      <category>TypeScript</category>
+      <category>Development</category>
+      <category>news</category>
+      <pubDate>Thu, 10 Dec 2026 13:25:00 GMT</pubDate>
+      <guid>https://www.infoq.com/news/2026/12/preact-11-stable/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</guid>
+      <dc:creator>Daniel Curtis</dc:creator>
+      <dc:date>2026-12-10T13:25:00Z</dc:date>
+      <dc:identifier>/news/2026/12/preact-11-stable/en</dc:identifier>
+    </item>
+    <item>
+      <title>How Software Developers Can Invest in Fundamentals to Grow and Remain Effective</title>
+      <link>https://www.infoq.com/news/2026/12/software-developers-fundamentals/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</link>
+      <description>&lt;img src="https://res.infoq.com/news/2026/12/software-developers-fundamentals/en/headerimage/header-1796382081145.jpg"/&gt;&lt;p&gt;Waves in programming haven't eliminated the need to understand problems; typing code was never the hardest part, Yinka Omole mentioned in his talk The Hidden Power of Boring Problems at QCon London. He suggested investing learning time in longer-half-life skills like problem decomposition and system design, and compound knowledge for lasting leverage.&lt;/p&gt; &lt;i&gt;By Ben Linders&lt;/i&gt;</description>
+      <category>Social Skills</category>
+      <category>Training / Certification</category>
+      <category>learning</category>
+      <category>Code Generation</category>
+      <category>QCon London 2026</category>
+      <category>Innovation</category>
+      <category>Artificial Intelligence</category>
+      <category>QCon Software Development Conference</category>
+      <category>Culture &amp; Methods</category>
+      <category>news</category>
+      <pubDate>Thu, 10 Dec 2026 11:36:00 GMT</pubDate>
+      <guid>https://www.infoq.com/news/2026/12/software-developers-fundamentals/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</guid>
+      <dc:creator>Ben Linders</dc:creator>
+      <dc:date>2026-12-10T11:36:00Z</dc:date>
+      <dc:identifier>/news/2026/12/software-developers-fundamentals/en</dc:identifier>
+    </item>
+    <item>
+      <title>Cloudflare Lets Websites Expose a Search Endpoint for AI Agents</title>
+      <link>https://www.infoq.com/news/2026/12/cloudflare-search-for-agents/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</link>
+      <description>&lt;img src="https://res.infoq.com/news/2026/12/cloudflare-search-for-agents/en/headerimage/generatedHeaderImage-1796121594371.jpg"/&gt;&lt;p&gt;Cloudflare has introduced Search for Agents, a toggle that indexes a website with AI Search and serves a /.well-known/search endpoint on the site's own domain, so AI agents can query its content instead of crawling page by page. The endpoint returns Markdown passages and supports the new HTTP QUERY method.&lt;/p&gt; &lt;i&gt;By Steef-Jan Wiggers&lt;/i&gt;</description>
+      <category>Cloud</category>
+      <category>Cloudflare</category>
+      <category>Large language models</category>
+      <category>HTTP</category>
+      <category>Web Development</category>
+      <category>Search</category>
+      <category>Agents</category>
+      <category>DevOps</category>
+      <category>AI, ML &amp; Data Engineering</category>
+      <category>Development</category>
+      <category>Architecture &amp; Design</category>
+      <category>news</category>
+      <pubDate>Thu, 10 Dec 2026 08:29:00 GMT</pubDate>
+      <guid>https://www.infoq.com/news/2026/12/cloudflare-search-for-agents/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</guid>
+      <dc:creator>Steef-Jan Wiggers</dc:creator>
+      <dc:date>2026-12-10T08:29:00Z</dc:date>
+      <dc:identifier>/news/2026/12/cloudflare-search-for-agents/en</dc:identifier>
+    </item>
+    <item>
+      <title>Hugging Face Introduces Container Repos to Host OCI Images Alongside Models</title>
+      <link>https://www.infoq.com/news/2026/12/huggingface-container-repos/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</link>
+      <description>&lt;img src="https://res.infoq.com/news/2026/12/huggingface-container-repos/en/headerimage/generatedHeaderImage-1796828368844.jpg"/&gt;&lt;p&gt;Hugging Face has added Container Repos, an OCI registry at cr.hf.co that sits next to models on the Hub and uses Xet to deduplicate image layers at the chunk level.&lt;/p&gt; &lt;i&gt;By Daniel Dominguez&lt;/i&gt;</description>
+      <category>Containers</category>
+      <category>Large language models</category>
+      <category>Hugging Face</category>
+      <category>Artificial Intelligence</category>
+      <category>Docker</category>
+      <category>AI, ML &amp; Data Engineering</category>
+      <category>news</category>
+      <pubDate>Wed, 09 Dec 2026 17:55:00 GMT</pubDate>
+      <guid>https://www.infoq.com/news/2026/12/huggingface-container-repos/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</guid>
+      <dc:creator>Daniel Dominguez</dc:creator>
+      <dc:date>2026-12-09T17:55:00Z</dc:date>
+      <dc:identifier>/news/2026/12/huggingface-container-repos/en</dc:identifier>
+    </item>
+    <item>
+      <title>PayPal MCP Gateway Handles 3.6M Tool Calls Across Nearly 200 Servers</title>
+      <link>https://www.infoq.com/news/2026/12/paypal-mcp-gateway-tool/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</link>
+      <description>&lt;img src="https://www.infoq.com/styles/static/images/logo/logo_bigger.jpg"/&gt;&lt;p&gt;PayPal has built an enterprise Model Context Protocol (MCP) gateway connecting nearly 200 servers and 3,318 tools. It centralizes connectivity, identity, authorization, and discovery while preserving caller permissions. One-click installation simplifies client integration, while semantic search reduces the tool definitions exposed to AI models.&lt;/p&gt; &lt;i&gt;By Leela Kumili&lt;/i&gt;</description>
+      <category>Agentic AI Architecture</category>
+      <category>Developer Experience</category>
+      <category>Model Context Protocol (MCP)</category>
+      <category>Service Discovery</category>
+      <category>Authentication</category>
+      <category>Identity Management</category>
+      <category>Paypal</category>
+      <category>Semantic Web</category>
+      <category>AI Architecture</category>
+      <category>Authorization</category>
+      <category>API Gateway</category>
+      <category>Development</category>
+      <category>AI, ML &amp; Data Engineering</category>
+      <category>Architecture &amp; Design</category>
+      <category>news</category>
+      <pubDate>Wed, 09 Dec 2026 14:08:00 GMT</pubDate>
+      <guid>https://www.infoq.com/news/2026/12/paypal-mcp-gateway-tool/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</guid>
+      <dc:creator>Leela Kumili</dc:creator>
+      <dc:date>2026-12-09T14:08:00Z</dc:date>
+      <dc:identifier>/news/2026/12/paypal-mcp-gateway-tool/en</dc:identifier>
+    </item>
+    <item>
+      <title>How Uber Tests Whether Agent Skills Improve Results</title>
+      <link>https://www.infoq.com/news/2026/12/uber-agent-skills/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</link>
+      <description>&lt;img src="https://res.infoq.com/news/2026/12/uber-agent-skills/en/headerimage/Uber-agent-skills-header-1796813977649.jpeg"/&gt;&lt;p&gt;Uber Engineering have recently described how it tests whether an agent skill improves results by running the same prompts with and without it in an isolated environment, with a judge picking the better answer without knowing which run used the skill. Uber also tests versions with parts of the skill removed to see which instructions still help as models change.&lt;/p&gt; &lt;i&gt;By Eran Stiller&lt;/i&gt;</description>
+      <category>Performance Evaluation</category>
+      <category>Agentic AI Architecture</category>
+      <category>Agents</category>
+      <category>AI, ML &amp; Data Engineering</category>
+      <category>Architecture &amp; Design</category>
+      <category>news</category>
+      <pubDate>Wed, 09 Dec 2026 11:40:00 GMT</pubDate>
+      <guid>https://www.infoq.com/news/2026/12/uber-agent-skills/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</guid>
+      <dc:creator>Eran Stiller</dc:creator>
+      <dc:date>2026-12-09T11:40:00Z</dc:date>
+      <dc:identifier>/news/2026/12/uber-agent-skills/en</dc:identifier>
+    </item>
+    <item>
+      <title>Presentation: Evolving Wise Architecture to Power a Global Account</title>
+      <link>https://www.infoq.com/presentations/wise-microservices-architecture-evolution-modularity/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</link>
+      <description>&lt;img src="https://res.infoq.com/presentations/wise-microservices-architecture-evolution-modularity/en/mediumimage/AndreiTognolo-medium-1794401917296.jpg"/&gt;&lt;p&gt;Andrei Tognolo explains how Wise transformed its monolithic architecture to power a global account with 900+ microservices. He discusses strategies for decoupling domain building blocks, key modularization patterns and red flags, and how engineering leaders navigate the balance between rapid feature delivery and architectural tech debt without falling into the trap of premature abstraction.&lt;/p&gt; &lt;i&gt;By Andrei Tognolo&lt;/i&gt;</description>
+      <category>Domain Driven Design</category>
+      <category>Microservices</category>
+      <category>Transcripts</category>
+      <category>Distributed Systems</category>
+      <category>QCon London 2026</category>
+      <category>Fintech</category>
+      <category>Leadership</category>
+      <category>Technical Debt</category>
+      <category>Development</category>
+      <category>Architecture &amp; Design</category>
+      <category>Culture &amp; Methods</category>
+      <category>presentation</category>
+      <pubDate>Wed, 09 Dec 2026 11:00:00 GMT</pubDate>
+      <guid>https://www.infoq.com/presentations/wise-microservices-architecture-evolution-modularity/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</guid>
+      <dc:creator>Andrei Tognolo</dc:creator>
+      <dc:date>2026-12-09T11:00:00Z</dc:date>
+      <dc:identifier>/presentations/wise-microservices-architecture-evolution-modularity/en</dc:identifier>
+    </item>
+    <item>
+      <title>Article: Turning Your Android App Into a Tool for AI Agents with AppFunctions</title>
+      <link>https://www.infoq.com/articles/android-appfunctions-agent-interface/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</link>
+      <description>&lt;img src="https://res.infoq.com/articles/android-appfunctions-agent-interface/en/headerimage/android-appfunctions-agent-interface-header-1796654741228.jpg"/&gt;&lt;p&gt;This article walks you through adopting Android AppFunctions to make your mobile app accessible to AI agents. It covers the benefits of this approach, key considerations, common pitfalls, how to make the most of automatic AppFunctions generation, how to test your integration, and recommended best practices.&lt;/p&gt; &lt;i&gt;By Andrii Veremiienko&lt;/i&gt;</description>
+      <category>Gemini</category>
+      <category>AI coding agents</category>
+      <category>Mobile</category>
+      <category>Agents</category>
+      <category>Android</category>
+      <category>Development</category>
+      <category>Architecture &amp; Design</category>
+      <category>article</category>
+      <pubDate>Wed, 09 Dec 2026 09:00:00 GMT</pubDate>
+      <guid>https://www.infoq.com/articles/android-appfunctions-agent-interface/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</guid>
+      <dc:creator>Andrii Veremiienko</dc:creator>
+      <dc:date>2026-12-09T09:00:00Z</dc:date>
+      <dc:identifier>/articles/android-appfunctions-agent-interface/en</dc:identifier>
+    </item>
+    <item>
+      <title>Laravel for Rust in Public Beta with Async Runtime and Compile-Time Safety</title>
+      <link>https://www.infoq.com/news/2026/12/laravel-rust-beta/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</link>
+      <description>&lt;img src="https://res.infoq.com/news/2026/12/laravel-rust-beta/en/headerimage/generatedHeaderImage-1796752030928.jpg"/&gt;&lt;p&gt;Laravel released Laravel for Rust in public beta. Built on Axum and Tokio, it offers compile-time checked routing, typed validation, durable workflows and a Rust-based WebSockets server. Laravel's benchmark claims 18 times the throughput of Laravel PHP, but a developer's test showed Symfony with JIT matching it. No migration path from PHP applications is described.&lt;/p&gt; &lt;i&gt;By Daniel Curtis&lt;/i&gt;</description>
+      <category>Web Development</category>
+      <category>Rust</category>
+      <category>AI Assisted Coding</category>
+      <category>PHP</category>
+      <category>Development</category>
+      <category>news</category>
+      <pubDate>Wed, 09 Dec 2026 06:44:00 GMT</pubDate>
+      <guid>https://www.infoq.com/news/2026/12/laravel-rust-beta/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</guid>
+      <dc:creator>Daniel Curtis</dc:creator>
+      <dc:date>2026-12-09T06:44:00Z</dc:date>
+      <dc:identifier>/news/2026/12/laravel-rust-beta/en</dc:identifier>
+    </item>
+    <item>
+      <title>Gemini Decisions API Answers Questions on Multimodal Inputs in Milliseconds without Generating Text</title>
+      <link>https://www.infoq.com/news/2026/12/gemini-decisions-api/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</link>
+      <description>&lt;img src="https://res.infoq.com/news/2026/12/gemini-decisions-api/en/headerimage/generatedHeaderImage-1796703211159.jpg"/&gt;&lt;p&gt;Google DeepMind released the Gemini Decisions API, which answers up to 1,000 yes/no, choice, and score questions per request about a shared multimodal input, returning calibrated probabilities. Google reports 150–250 ms median latency and $0.10 per million input tokens. Early tests show choice questions can confidently misroute off-topic inputs unless a scope check or "other" option is added.&lt;/p&gt; &lt;i&gt;By Hien Luu&lt;/i&gt;</description>
+      <category>Gemini</category>
+      <category>Agents</category>
+      <category>AI, ML &amp; Data Engineering</category>
+      <category>news</category>
+      <pubDate>Tue, 08 Dec 2026 20:49:00 GMT</pubDate>
+      <guid>https://www.infoq.com/news/2026/12/gemini-decisions-api/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</guid>
+      <dc:creator>Hien Luu</dc:creator>
+      <dc:date>2026-12-08T20:49:00Z</dc:date>
+      <dc:identifier>/news/2026/12/gemini-decisions-api/en</dc:identifier>
+    </item>
+    <item>
+      <title>Google Extends AI Studio to Support Full-Stack, Firebase-Powered Android Apps</title>
+      <link>https://www.infoq.com/news/2026/12/google-ai-studio-full-stack-apps/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</link>
+      <description>&lt;img src="https://res.infoq.com/news/2026/12/google-ai-studio-full-stack-apps/en/headerimage/cloudflare-ai-search-1796753669113.jpeg"/&gt;&lt;p&gt;Google has enhanced its browser-based Android development environment, Google AI Studio, to enable generating production-ready Kotlin Android apps featuring data persistence, user authentication, and AI capabilities. Based on a user's prompt, the Google AI Studio build agent generates clean, idiomatic Kotlin code and configures the necessary Google services.&lt;/p&gt; &lt;i&gt;By Sergio De Simone&lt;/i&gt;</description>
+      <category>AI coding agents</category>
+      <category>Mobile</category>
+      <category>Android</category>
+      <category>Kotlin</category>
+      <category>Google</category>
+      <category>Development</category>
+      <category>Architecture &amp; Design</category>
+      <category>news</category>
+      <pubDate>Tue, 08 Dec 2026 19:00:00 GMT</pubDate>
+      <guid>https://www.infoq.com/news/2026/12/google-ai-studio-full-stack-apps/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</guid>
+      <dc:creator>Sergio De Simone</dc:creator>
+      <dc:date>2026-12-08T19:00:00Z</dc:date>
+      <dc:identifier>/news/2026/12/google-ai-studio-full-stack-apps/en</dc:identifier>
+    </item>
+    <item>
+      <title>Google DeepMind Open-Sources CellGemma for Predicting Cell Responses</title>
+      <link>https://www.infoq.com/news/2026/12/cellgemma-google-deepmind/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</link>
+      <description>&lt;img src="https://res.infoq.com/news/2026/12/cellgemma-google-deepmind/en/headerimage/generatedHeaderImage-1796752570830.jpg"/&gt;&lt;p&gt;Google DeepMind has open-sourced CellGemma, a biological foundation model that predicts how a cell's gene expression changes after a drug, gene edit, immune signal, or clinical treatment. The weights ship under Apache 2.0 on the Gemma 4 E4B architecture. Google DeepMind says the footprint is small enough for large virtual screens on a single workstation GPU, without a dedicated training cluster.&lt;/p&gt; &lt;i&gt;By Robert Krzaczyński&lt;/i&gt;</description>
+      <category>Large language models</category>
+      <category>Google DeepMind</category>
+      <category>Artificial Intelligence</category>
+      <category>AI, ML &amp; Data Engineering</category>
+      <category>news</category>
+      <pubDate>Tue, 08 Dec 2026 18:47:00 GMT</pubDate>
+      <guid>https://www.infoq.com/news/2026/12/cellgemma-google-deepmind/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</guid>
+      <dc:creator>Robert Krzaczyński</dc:creator>
+      <dc:date>2026-12-08T18:47:00Z</dc:date>
+      <dc:identifier>/news/2026/12/cellgemma-google-deepmind/en</dc:identifier>
+    </item>
+    <item>
+      <title>Amazon Releases Ergo, a 1.1T-Parameter Open-Weight Agentic Model</title>
+      <link>https://www.infoq.com/news/2026/12/amazon-ergo/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</link>
+      <description>&lt;img src="https://res.infoq.com/news/2026/12/amazon-ergo/en/headerimage/generatedHeaderImage-1796485003466.jpg"/&gt;&lt;p&gt;Amazon recently unveiled their open-weight agentic reasoning model Ergo. Ergo is a 1.1T parameter mixture-of-experts (MoE) model that outperforms other U.S. open-weight models on seven coding benchmarks and beats all open-weight models on four.&lt;/p&gt; &lt;i&gt;By Anthony Alford&lt;/i&gt;</description>
+      <category>AI coding agents</category>
+      <category>Amazon</category>
+      <category>AWS</category>
+      <category>AI, ML &amp; Data Engineering</category>
+      <category>news</category>
+      <pubDate>Tue, 08 Dec 2026 15:00:00 GMT</pubDate>
+      <guid>https://www.infoq.com/news/2026/12/amazon-ergo/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</guid>
+      <dc:creator>Anthony Alford</dc:creator>
+      <dc:date>2026-12-08T15:00:00Z</dc:date>
+      <dc:identifier>/news/2026/12/amazon-ergo/en</dc:identifier>
+    </item>
+    <item>
+      <title>OpenAI Builds AI-Powered Performance Factory to Keep ChatGPT Running Fast</title>
+      <link>https://www.infoq.com/news/2026/12/openai-performance-factory/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</link>
+      <description>&lt;img src="https://res.infoq.com/news/2026/12/openai-performance-factory/en/headerimage/generatedHeaderImage-1796133198379.jpg"/&gt;&lt;p&gt;OpenAI has developed an autonomous performance engineering system that uses Codex agents to investigate and help resolve performance regressions across ChatGPT.&lt;/p&gt; &lt;i&gt;By Craig Risi&lt;/i&gt;</description>
+      <category>Software Engineering</category>
+      <category>OpenAI</category>
+      <category>AI Development</category>
+      <category>Artificial Intelligence</category>
+      <category>ChatGPT</category>
+      <category>DevOps</category>
+      <category>AI, ML &amp; Data Engineering</category>
+      <category>news</category>
+      <pubDate>Tue, 08 Dec 2026 12:00:00 GMT</pubDate>
+      <guid>https://www.infoq.com/news/2026/12/openai-performance-factory/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</guid>
+      <dc:creator>Craig Risi</dc:creator>
+      <dc:date>2026-12-08T12:00:00Z</dc:date>
+      <dc:identifier>/news/2026/12/openai-performance-factory/en</dc:identifier>
+    </item>
+    <item>
+      <title>Article Series: Engineering on Shifting Ground: Building Dependable AI Systems</title>
+      <link>https://www.infoq.com/articles/engineering-shifting-ground-article-series/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</link>
+      <description>&lt;img src="https://res.infoq.com/articles/engineering-shifting-ground-article-series/en/headerimage/engineering-shifting-ground-article-series-header-1796221187432.jpg"/&gt;&lt;p&gt;This series presents QCon AI Engineering capstone projects on building dependable AI systems despite variable outputs and changing models. Three articles cover adverse drug event extraction, suspicious activity report drafting, and Form I-9 reviews. They address reliability checks, evidence grounding, release gates, human review, and tamper-evident decision records.&lt;/p&gt; &lt;i&gt;By Hien Luu&lt;/i&gt;</description>
+      <category>Agentic AI Architecture</category>
+      <category>Machine Learning</category>
+      <category>Large language models</category>
+      <category>Article Series</category>
+      <category>Software Engineering</category>
+      <category>Distributed Systems</category>
+      <category>Reliability</category>
+      <category>QCon Certification Program</category>
+      <category>AI Engineering Certification</category>
+      <category>Fintech</category>
+      <category>AI Architecture</category>
+      <category>Artificial Intelligence</category>
+      <category>AI, ML &amp; Data Engineering</category>
+      <category>article</category>
+      <pubDate>Tue, 08 Dec 2026 10:00:00 GMT</pubDate>
+      <guid>https://www.infoq.com/articles/engineering-shifting-ground-article-series/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global</guid>
+      <dc:creator>Hien Luu</dc:creator>
+      <dc:date>2026-12-08T10:00:00Z</dc:date>
+      <dc:identifier>/articles/engineering-shifting-ground-article-series/en</dc:identifier>
+    </item>
+  </channel>
+</rss>
