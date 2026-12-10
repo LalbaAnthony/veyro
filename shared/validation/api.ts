@@ -1,17 +1,13 @@
 import { z } from 'zod';
 import { LANGUAGES } from '../catalog/languages';
 import { base64urlToBytes, bytesToBase64url } from '../text/base64url';
+import { characterCount } from '../text/length';
 import type { FeedCursor } from '../types/api';
 
 // Schemas of the API contract (docs/architecture.md, "API contract"), used by the handlers to read
 // requests and by the client to read responses.
 
-// "Characters" are code points, as PostgreSQL's char_length counts them; String#length counts
-// UTF-16 code units, two for an emoji.
-function characterCount(text: string): number {
-  return Array.from(text).length;
-}
-
+// A string of `min` to `max` characters, counted in code points.
 function text(min: number, max: number) {
   return z
     .string()

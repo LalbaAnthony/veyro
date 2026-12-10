@@ -6,4 +6,5 @@ COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
 COPY . .
 EXPOSE 3000
-CMD ["npm", "run", "dev"]
+# Migrations are applied before the dev server listens: a failure stops the container.
+CMD ["sh", "-c", "npm run db:migrate && exec npm run dev"]

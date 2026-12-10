@@ -15,7 +15,8 @@ Veyro aggregates tech articles from 18 public sources on the server and shows th
 - `app/`: Nuxt client (`srcDir`).
 - `server/`: Nitro server; `server/api/` and `server/middleware/` are the only modules allowed to import h3 or Nitro.
 - `shared/`: isomorphic code, run in the browser and in Node.
-- `tests/`: Vitest projects `unit/` (Node) and `app/` (happy-dom).
+- `server/db/`: Drizzle schema, SQL migrations (`migrations/`), insert function shared by the aggregator and the seeder; `server/migrate.ts` applies the migrations.
+- `tests/`: Vitest projects `unit/` (Node), `integration/` (Node, real PostgreSQL) and `app/` (happy-dom).
 - Each source root has its own `types/` and `validation/`.
 - `docs/`: specifications, architecture, development, deployment, delivery plan.
 
@@ -26,15 +27,16 @@ Development environment (first run: `cp .env.example .env`):
 ```bash
 docker compose --profile dev up --build --watch
 docker compose --profile dev exec app-dev npm test
+docker compose --profile dev exec app-dev npm run db:seed
 ```
 
-On the host, after `npm ci`:
+On the host, after `npm ci` (`npm test` also runs the integration tests, which need `DATABASE_URL`):
 
 ```bash
 npm run lint
 npm run typecheck
-npm test
-npx vitest run --project unit
+npm run db:generate
+npx vitest run --project unit --project app
 npx vitest run tests/unit/server/validation/env.test.ts
 ```
 
@@ -42,7 +44,7 @@ npx vitest run tests/unit/server/validation/env.test.ts
 
 - Work is split into the lots of `docs/delivery-plan.md`; each lot lists its scope, its tests and its definition of done.
 - Branches start from `develop`, are named `<type>/<description>` and are merged into `develop` through a pull request. A production release is a pull request from `develop` to `main`.
-- CI (`.github/workflows/checks.flow.yml`, on pull requests to `develop` and `main` and on pushes to `develop`): `npm audit --audit-level=critical`, then `npm run lint` and `npm run typecheck`, then `npm test`. `actionlint.flow.yml` lints the workflows when `.github/workflows/` changes.
+- CI (`.github/workflows/checks.flow.yml`, on pull requests to `develop` and `main` and on pushes to `develop`): `npm audit --audit-level=critical`, then `npm run lint` and `npm run typecheck`, then `npm test` against a `postgres:18-alpine` service. `actionlint.flow.yml` lints the workflows when `.github/workflows/` changes.
 
 ## Conventions
 
@@ -62,7 +64,8 @@ npx vitest run tests/unit/server/validation/env.test.ts
 
 ## Testing
 
-- Vitest, configured in `vitest.config.ts`: project `unit` runs `tests/unit/**/*.test.ts` in Node, project `app` runs `tests/app/**/*.test.ts` in happy-dom.
+- Vitest, configured in `vitest.config.ts`: project `unit` runs `tests/unit/**/*.test.ts` in Node, project `integration` runs `tests/integration/**/*.test.ts` in Node against PostgreSQL, project `app` runs `tests/app/**/*.test.ts` in happy-dom.
+- The `integration` project creates and migrates `<database>_test` on the server of `DATABASE_URL` (`tests/integration/support/`) and empties it before each test; its files run one at a time. It never touches the development database.
 - Tests are type-checked through the Nuxt tsconfigs: `tests/app/` with the client, `tests/unit/` and `tests/integration/` with the server (see `nuxt.config.ts`).
 
 ## Environment
@@ -77,6 +80,8 @@ npx vitest run tests/unit/server/validation/env.test.ts
 - The `develop.watch` entries of `docker-compose.yml` list the synced folders and files: a new top-level folder or configuration file needs its own entry.
 - PostgreSQL 18 images store data under `/var/lib/postgresql/18/docker`: the `db-data` volume is mounted on `/var/lib/postgresql`, not on `/var/lib/postgresql/data`.
 - `docker compose --profile dev down -v` deletes the dev database volume; production is never handled from this repository.
+- Run `npm run db:generate` on the host: `develop.watch` syncs one way, so a migration generated inside `app-dev` never reaches the repository. drizzle-kit does not manage extensions: `CREATE EXTENSION unaccent` was added by hand to the first migration.
+- Migrations run when `app-dev` starts (`Dockerfile.dev`): a new migration is applied by restarting `app-dev`.
 
 ## References
 
