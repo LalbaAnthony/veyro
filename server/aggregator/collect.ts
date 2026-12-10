@@ -1,5 +1,6 @@
 import { insertSourceArticles } from '../db/articles';
 import { sourceStates } from '../db/schema';
+import { endpointAt } from '../sources/registry';
 import { log } from '../log';
 import type {
   CollectionAttempt,
@@ -33,10 +34,10 @@ async function saveState(db: Database, sourceId: string, state: SourceState): Pr
 
 
 async function attempt(deps: CollectorDependencies, entry: RegistryEntry, previous: SourceState, now: Date): Promise<CollectionAttempt> {
-  const response = await deps.fetch(entry.endpoint, { etag: previous.etag, lastModified: previous.lastModified });
+  const response = await deps.fetch(endpointAt(entry, now), { etag: previous.etag, lastModified: previous.lastModified });
   switch (response.kind) {
     case 'ok': {
-      const parsed = ADAPTERS[entry.adapter](response.body);
+      const parsed = ADAPTERS[entry.adapter](response.body, now);
       const items = parsed.items
         .map((item) => normalizeFeedItem(item, { baseUrl: response.url, now }))
         .filter((item) => item !== null);
@@ -98,7 +99,7 @@ export async function collectSources(deps: CollectorDependencies, registry: read
   const states = await loadStates(deps.db);
   const due = registry.filter((entry) => isDue(states.get(entry.sourceId) ?? INITIAL_SOURCE_STATE, now));
   const reports: SourceReport[] = [];
-  await runPool(due, { concurrency: MAX_PARALLEL_SOURCES, keyOf: (entry) => new URL(entry.endpoint).host }, async (entry) => {
+  await runPool(due, { concurrency: MAX_PARALLEL_SOURCES, keyOf: (entry) => new URL(endpointAt(entry, now)).host }, async (entry) => {
     try {
       reports.push(await collectSource(deps, entry, states.get(entry.sourceId) ?? INITIAL_SOURCE_STATE));
     } catch (error) {
