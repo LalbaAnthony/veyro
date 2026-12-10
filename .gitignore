@@ -9,6 +9,9 @@
 # Environment (docs/development.md: copied from .env.example, never committed)
 .env
 
+# Personal Compose overrides (docs/development.md)
+docker-compose.override.yml
+
 # Dependencies and build output
 node_modules/
 .nuxt/

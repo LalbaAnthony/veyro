@@ -1,0 +1,23 @@
+name: Actionlint
+
+on:
+  pull_request:
+    paths: [.github/workflows/**]
+  push:
+    branches: [develop, main]
+    paths: [.github/workflows/**]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # The image bundles shellcheck, which actionlint runs on every `run:` script.
+      - run: docker run --rm --volume "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12 -color
