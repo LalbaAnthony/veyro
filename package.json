@@ -14,9 +14,12 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx server/migrate.ts",
-    "db:seed": "tsx server/db/seed.ts"
+    "db:seed": "tsx server/db/seed.ts",
+    "aggregate": "tsx server/aggregator/main.ts --once",
+    "aggregator:dev": "tsx watch server/aggregator/main.ts"
   },
   "dependencies": {
+    "croner": "^11.1.0",
     "drizzle-orm": "^0.45.4",
     "entities": "^9.0.0",
     "fast-xml-parser": "^5.12.1",
