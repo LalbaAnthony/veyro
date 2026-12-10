@@ -49,7 +49,7 @@ const NODE_OPTIONS = {
 // Paths are relative to the build directory (.nuxt/), where the tsconfigs are written.
 const APP_TESTS = ['../tests/app/**/*'];
 const SERVER_TESTS = ['../tests/unit/**/*', '../tests/integration/**/*'];
-const CONFIG_FILES = ['../vitest.config.ts'];
+const CONFIG_FILES = ['../vitest.config.ts', '../drizzle.config.ts'];
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-10',
