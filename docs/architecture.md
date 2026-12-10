@@ -139,7 +139,7 @@ Losing this table (a wipe) only results in an immediate, unconditional collectio
 The identifier is computed as follows (`shared/text/url.ts`, tested against real-world cases):
 
 1. Parse the URL; reject any scheme other than `http` and `https`.
-2. Remove the fragment and the `utm_*`, `fbclid`, `gclid`, `mc_cid`, `mc_eid`, `ref`, `ref_src` parameters. Sort the remaining parameters. This cleaned URL is the `url` column.
+2. Remove the fragment and the `utm_*`, `fbclid`, `gclid`, `mc_cid`, `mc_eid`, `ref`, `ref_src` parameters, whatever the case of their name. Sort the remaining parameters by name, keeping their encoding and the relative order of parameters that share a name. This cleaned URL is the `url` column.
 3. Deduplication key: lowercase host without the `www.` prefix, port removed if it is the default one, path without a trailing slash (except for the root), sorted parameters. The scheme is not part of it.
 4. `id`: SHA-256 of the key, first 16 bytes encoded as base64url (22 characters).
 
