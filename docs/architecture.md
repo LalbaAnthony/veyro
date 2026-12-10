@@ -147,7 +147,7 @@ Inserts use `INSERT ... ON CONFLICT (id) DO NOTHING`: the first source collected
 
 ## API contract
 
-Same origin as the SPA, no CORS. JSON responses, `Cache-Control: no-store`. All input is validated by the schemas in `shared/validation/api.ts`. Errors:
+Same origin as the SPA, no CORS. JSON responses, `Cache-Control: no-store`. All input is validated by the schemas in `shared/validation/api.ts`. Text lengths are counted in characters, that is Unicode code points, as PostgreSQL's `char_length` counts them. Errors:
 
 ```json
 { "error": { "code": "invalid_request", "message": "..." } }
