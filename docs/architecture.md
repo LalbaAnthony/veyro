@@ -139,7 +139,7 @@ Losing this table (a wipe) only results in an immediate, unconditional collectio
 The identifier is computed as follows (`shared/text/url.ts`, tested against real-world cases):
 
 1. Parse the URL; reject any scheme other than `http` and `https`.
-2. Remove the fragment and the `utm_*`, `fbclid`, `gclid`, `mc_cid`, `mc_eid`, `ref`, `ref_src` parameters. Sort the remaining parameters. This cleaned URL is the `url` column.
+2. Remove the fragment and the `utm_*`, `fbclid`, `gclid`, `mc_cid`, `mc_eid`, `ref`, `ref_src` parameters, whatever the case of their name. Sort the remaining parameters by name, keeping their encoding and the relative order of parameters that share a name. This cleaned URL is the `url` column.
 3. Deduplication key: lowercase host without the `www.` prefix, port removed if it is the default one, path without a trailing slash (except for the root), sorted parameters. The scheme is not part of it.
 4. `id`: SHA-256 of the key, first 16 bytes encoded as base64url (22 characters).
 
@@ -147,7 +147,7 @@ Inserts use `INSERT ... ON CONFLICT (id) DO NOTHING`: the first source collected
 
 ## API contract
 
-Same origin as the SPA, no CORS. JSON responses, `Cache-Control: no-store`. All input is validated by the schemas in `shared/validation/api.ts`. Errors:
+Same origin as the SPA, no CORS. JSON responses, `Cache-Control: no-store`. All input is validated by the schemas in `shared/validation/api.ts`. Text lengths are counted in characters, that is Unicode code points, as PostgreSQL's `char_length` counts them. Errors:
 
 ```json
 { "error": { "code": "invalid_request", "message": "..." } }
@@ -268,7 +268,7 @@ Keyset pagination, never offset: an article collected or purged between two page
 
 ### Excluded keywords
 
-`shared/text/normalize.ts` produces the comparison form: NFD decomposition, diacritics stripped, lowercase, whitespace collapsed. It is used for `match_text` (computed on insert), for keywords on the server side and for filtering the reserve on the client side. A keyword matches if it is bounded on each side by the start or end of the text, or by a character that is neither a letter nor a digit (PREF-05). In SQL: `match_text ~ ('(^|[^[:alnum:]])' || <escaped keyword> || '($|[^[:alnum:]])')`. A test checks that the SQL and TypeScript implementations give the same results on a shared set of cases.
+`shared/text/normalize.ts` produces the comparison form: NFD decomposition, diacritics stripped, lowercase, whitespace collapsed. It is used for `match_text` (computed on insert), for keywords on the server side and for filtering the reserve on the client side. `match_text` holds the normalized title and the normalized excerpt joined by a line break, so that a phrase never spans both. A keyword matches if it is bounded on each side by the start or end of the text, or by a character that is neither a letter nor a digit (PREF-05). In SQL: `match_text ~ ('(^|[^[:alnum:]])' || <escaped keyword> || '($|[^[:alnum:]])')`. A test checks that the SQL and TypeScript implementations give the same results on a shared set of cases.
 
 ## Search
 
@@ -338,7 +338,7 @@ Full content is never stored: it is only used to produce an excerpt of at most 5
 
 ### Adding a source
 
-1. Add an entry to the catalog in `shared/catalog/sources.ts`: identifier, name, root URL, access type, language, themes.
+1. Add the identifier to the `SourceId` type in `shared/types/catalog.ts`, then an entry to the catalog in `shared/catalog/sources.ts`: identifier, name, root URL, access type, language, themes.
 2. Add an entry to the registry in `server/sources/registry.ts`: endpoint, adapter, minimum interval, filter.
 3. Record a real response in `tests/fixtures/sources/<id>.xml|json` and test the adapter against that fixture.
 4. Update section 4 of the [specifications](specifications.md) and the table above.
