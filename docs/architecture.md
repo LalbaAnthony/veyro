@@ -297,13 +297,13 @@ Keyset pagination, never offset: an article collected or purged between two page
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | 200                                | Parse, insert, `consecutive_failures = 0`, `next_allowed_at = now + minimum interval`.                    |
 | 304                                | Nothing new; same update as a success.                                                                    |
-| 429 or 503 with `Retry-After`      | `next_allowed_at = now + Retry-After`, capped at 24 h.                                                    |
+| 429 or 503 with `Retry-After`      | `next_allowed_at = now + Retry-After`, capped at 24 h; `consecutive_failures` unchanged.                  |
 | Other error, timeout, invalid body | `consecutive_failures + 1`, `next_allowed_at = now + min(interval × 2^failures, 24 h)`, `last_error` set. |
 
 5. Parsing: XML through fast-xml-parser, then RSS 2.0 / Atom 1.0 Zod schemas (`server/validation/feeds.ts`); JSON APIs through their own Zod schemas (`server/validation/apis.ts`). An invalid item is skipped and counted; it does not fail the source.
 6. Normalization: tags stripped from title and excerpt, entities decoded, whitespace collapsed; excerpt cut at 500 characters on the last whole word, followed by "…"; date clamped (ART-02); URLs normalized (see Article identity).
 7. Insertion in one transaction per source, `ON CONFLICT (id) DO NOTHING`.
-8. Logging: one JSON line per source, `{ level, msg, sourceId, status, fetched, inserted, skipped, durationMs }`, on standard output.
+8. Logging: one JSON line per source, `{ level, msg, sourceId, status, fetched, inserted, skipped, durationMs, error }`, on standard output. `status` is `ok`, `not_modified`, `deferred` (`Retry-After`) or `failed`; `skipped` counts invalid items and duplicates; `error` is null unless the source failed.
 
 ### Collection registry
 

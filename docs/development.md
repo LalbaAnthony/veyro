@@ -41,7 +41,7 @@ Compose interpolates the whole file regardless of the active profile: the variab
 
 - Hot reload through `develop.watch`: `sync` of `app/`, `server/`, `shared/`, `i18n/`, `public/`, `tests/`, `nuxt.config.ts`, `vitest.config.ts`, `eslint.config.js` and `drizzle.config.ts` into the container, `rebuild` on `package-lock.json` and `Dockerfile.dev`. Files are written inside the container, so the Nuxt dev server and `tsx watch` receive native file events, with no polling on a Windows or macOS host. A new top-level folder or configuration file needs its own `sync` entry.
 - The HMR websocket goes through the dev server's port; no other port is published.
-- `aggregator-dev` queries the real sources from the development machine, honoring the same intervals as in production. The seeder's fake articles and real articles coexist in the dev database.
+- `aggregator-dev` queries the real sources from the development machine, honoring the same intervals as in production. The seeder's fake articles and real articles coexist in the dev database. Its `develop.watch` syncs `server/` and `shared/`, and `tsx watch` restarts it on change; a restart polls only the sources whose `next_allowed_at` has passed, so `npm run aggregate` within the hour polls nothing.
 - Database access: `docker compose --profile dev exec db psql -U veyro veyro`. To publish the Postgres port on the host, use a personal `docker-compose.override.yml` (ignored by Git).
 
 ## npm scripts

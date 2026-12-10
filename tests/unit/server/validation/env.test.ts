@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseServerEnv } from '../../../../server/validation/env';
+import { parseAggregatorEnv, parseServerEnv } from '../../../../server/validation/env';
 
 const VALID = {
   DATABASE_URL: 'postgres://veyro:s3cret@db:5432/veyro',
@@ -49,5 +49,19 @@ describe('parseServerEnv', () => {
     }
     expect(message).toMatch(/DATABASE_URL[\s\S]*NODE_ENV/);
     expect(message).not.toMatch(/s3cret|staging/);
+  });
+});
+
+describe('parseAggregatorEnv', () => {
+  it('reads the public URL included in the User-Agent (AGG-02)', () => {
+    expect(parseAggregatorEnv({ ...VALID, PUBLIC_URL: 'https://veyro.example' })).toEqual({ ...VALID, PUBLIC_URL: 'https://veyro.example' });
+  });
+
+  it('requires PUBLIC_URL', () => {
+    expect(() => parseAggregatorEnv(VALID)).toThrow(/PUBLIC_URL/);
+  });
+
+  it('rejects a PUBLIC_URL that is not http(s)', () => {
+    expect(() => parseAggregatorEnv({ ...VALID, PUBLIC_URL: 'ftp://veyro.example' })).toThrow(/PUBLIC_URL: must be an http/);
   });
 });

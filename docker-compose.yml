@@ -62,6 +62,33 @@ services:
         - action: rebuild
           path: Dockerfile.dev
 
+  aggregator-dev:
+    profiles: [dev]
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    init: true
+    command: ["npm", "run", "aggregator:dev"]
+    environment:
+      DATABASE_URL: postgres://veyro:${DB_PASSWORD}@db:5432/veyro
+      PUBLIC_URL: ${NUXT_PUBLIC_URL}
+    depends_on:
+      # Healthy once the migrations are applied.
+      app-dev:
+        condition: service_healthy
+    develop:
+      watch:
+        - action: sync
+          path: ./server
+          target: /app/server
+        - action: sync
+          path: ./shared
+          target: /app/shared
+        - action: rebuild
+          path: package-lock.json
+        - action: rebuild
+          path: Dockerfile.dev
+
   db:
     image: postgres:18-alpine
     profiles: [dev, prod]
