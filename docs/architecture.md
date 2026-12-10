@@ -268,7 +268,7 @@ Keyset pagination, never offset: an article collected or purged between two page
 
 ### Excluded keywords
 
-`shared/text/normalize.ts` produces the comparison form: NFD decomposition, diacritics stripped, lowercase, whitespace collapsed. It is used for `match_text` (computed on insert), for keywords on the server side and for filtering the reserve on the client side. A keyword matches if it is bounded on each side by the start or end of the text, or by a character that is neither a letter nor a digit (PREF-05). In SQL: `match_text ~ ('(^|[^[:alnum:]])' || <escaped keyword> || '($|[^[:alnum:]])')`. A test checks that the SQL and TypeScript implementations give the same results on a shared set of cases.
+`shared/text/normalize.ts` produces the comparison form: NFD decomposition, diacritics stripped, lowercase, whitespace collapsed. It is used for `match_text` (computed on insert), for keywords on the server side and for filtering the reserve on the client side. `match_text` holds the normalized title and the normalized excerpt joined by a line break, so that a phrase never spans both. A keyword matches if it is bounded on each side by the start or end of the text, or by a character that is neither a letter nor a digit (PREF-05). In SQL: `match_text ~ ('(^|[^[:alnum:]])' || <escaped keyword> || '($|[^[:alnum:]])')`. A test checks that the SQL and TypeScript implementations give the same results on a shared set of cases.
 
 ## Search
 
