@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Nuxt 4 as a SPA (`ssr: false`), installable as a PWA (@vite-pwa/nuxt), i18n through @nuxtjs/i18n, strict TypeScript. Choices fixed in [docs/architecture.md](docs/architecture.md#stack). No component library or CSS framework has been chosen yet.
+Nuxt 4 as a SPA (`ssr: false`), installable as a PWA (@vite-pwa/nuxt), i18n through @nuxtjs/i18n, strict TypeScript, styling with Tailwind CSS and native CSS as a complement. Choices fixed in [docs/architecture.md](docs/architecture.md#stack). No component library has been chosen yet.
 
 ## Users
 

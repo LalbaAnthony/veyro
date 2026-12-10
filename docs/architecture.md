@@ -50,6 +50,7 @@ flowchart LR
 | Database access | Drizzle ORM, drizzle-kit, postgres.js driver                    | TypeScript schema, versioned SQL migrations.                                   |
 | PWA             | @vite-pwa/nuxt (Workbox, `generateSW`)                          |                                                                                |
 | i18n            | @nuxtjs/i18n                                                    | FR, EN.                                                                        |
+| Styling         | Tailwind CSS 4 via `@tailwindcss/vite`, native CSS as needed    | `@nuxtjs/tailwindcss` is ruled out: it supports Tailwind 3 only.               |
 | Client storage  | IndexedDB via `idb`, localStorage                               |                                                                                |
 | Scheduling      | croner                                                          | Inside the aggregator process.                                                 |
 | XML             | fast-xml-parser                                                 | RSS 2.0 and Atom 1.0, then validated by Zod.                                   |
@@ -64,6 +65,7 @@ flowchart LR
 .
 ├── app/                   # Nuxt client (srcDir)
 │   ├── pages/  components/  composables/  layouts/
+│   ├── assets/css/        # Tailwind entry point, DESIGN.md tokens, native CSS
 │   ├── storage/           # IndexedDB and localStorage access
 │   ├── types/
 │   └── validation/        # browser storage reads, import file
@@ -408,6 +410,14 @@ Import validates the whole file with Zod before writing anything (FAV-05).
 
 @nuxtjs/i18n, `no_prefix` strategy, `fr` and `en` locales, browser language detection on first launch with fallback to `en` (PREF-08). Messages live in `i18n/locales/*.json` and are loaded eagerly given their small size.
 
+### Styling
+
+- Tailwind CSS 4, compiled at build time by `@tailwindcss/vite` into a stylesheet served by Veyro: no third-party resource (NFR-03) and nothing outside `style-src 'self'`.
+- Single entry point `app/assets/css/main.css`: `@import "tailwindcss"`, then the [DESIGN.md](../DESIGN.md) tokens in `@theme`: colors, font family, type scale, radii, the overlaid panel shadow, breakpoints `medium` (600 px) and `expanded` (1024 px). Tailwind's default colors, radii, shadows and breakpoints are reset (`--color-*: initial` and the equivalent for each namespace), so that only DESIGN.md values exist as utilities. Spacing keeps Tailwind's 4 px base, which matches the DESIGN.md rhythm.
+- Light and dark: the `dark:` variant follows `prefers-color-scheme`, Tailwind's default, with no class toggle.
+- Native CSS complements the utilities where they fall short, in the components' `<style scoped>` blocks or in `main.css` (for example the Archivo `@font-face` declarations).
+- Tailwind 4 requires Safari 16.4, Chrome 111 and Firefox 128 or later. The platforms of PLAT-01 are above that; on older untested browsers (PLAT-02), the styling is not guaranteed.
+
 ## Security
 
 - No HTML from a source is ever rendered: text interpolation only, with the ESLint rule `vue/no-v-html` set to error.
@@ -449,3 +459,4 @@ Nitro listens on port 3000 inside the container; the host port comes from `PORT`
 - Identifier derived from the URL: local user data outlives the disposable database.
 - No images, no full content: strict CSP with no third-party domain, minimal local storage, no content reproduction concerns.
 - In-memory rate limiting: a single `app` instance; counters reset on restart, which is acceptable for a small circle of users.
+- Tailwind CSS for styling, with native CSS as a complement: decision of the project owner (2026-12-10). The design tokens exist once in code, in `@theme`, derived from DESIGN.md.

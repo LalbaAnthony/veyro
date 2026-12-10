@@ -195,6 +195,17 @@ components:
     backgroundColor: "{colors.cover}"
     textColor: "{colors.ink}"
     padding: "14px 16px"
+  button-row:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sm}"
+    size: "48px"
+  overflow-menu:
+    backgroundColor: "{colors.cover}"
+    textColor: "{colors.ink}"
+    typography: "{typography.meta}"
+    rounded: "{rounded.sm}"
+    padding: "4px 0"
   notice:
     backgroundColor: "{colors.shell-raised}"
     textColor: "{colors.shell-ink}"
@@ -304,11 +315,11 @@ Rhythm: 4 px step (4, 6, 8, 12, 16, 20, 24, 32). List rows have 14 × 16 px inne
 
 ## Elevation & Depth
 
-A flat system. Depth comes from the contrast between the cover and the near-black background, never from a shadow. Non-blocking notices stand out through the raised near-black. Only overlaid panels, if any (Clear all confirmation), carry a shadow, provisional until one is built.
+A flat system. Depth comes from the contrast between the cover and the near-black background, never from a shadow. Non-blocking notices stand out through the raised near-black. Only overlaid panels carry a shadow: the Clear all confirmation and the overflow menu of list rows, provisional until one is built.
 
 ### Shadow Vocabulary
 
-- **Overlaid panel** (`box-shadow: 0 12px 32px rgba(11, 10, 16, 0.45)`): confirmation dialog above the content. Provisional.
+- **Overlaid panel** (`box-shadow: 0 12px 32px rgba(11, 10, 16, 0.45)`): confirmation dialog and overflow menu above the content. Provisional.
 
 ### Named Rules
 
@@ -316,7 +327,7 @@ A flat system. Depth comes from the contrast between the cover and the near-blac
 
 ## Shapes
 
-Sharp corners for everything that belongs to print: cover, band, cartouche (0). A slight softness for everything that gets touched: buttons, navigation items, notices (2 px). No pill-shaped element. A single 1 px rule, between the title and the date. Icons are line icons, 1.75 px stroke on a 24 grid, rounded caps and joins, displayed at 22 px. The Feed icon is a cover with its band, drawn with the same stroke.
+Sharp corners for everything that belongs to print: cover, band, cartouche (0). A slight softness for everything that gets touched: buttons, navigation items, notices, menus (2 px). No pill-shaped element. A single 1 px rule, between the title and the date. Icons are line icons, 1.75 px stroke on a 24 grid, rounded caps and joins, displayed at 22 px. The Feed icon is a cover with its band, drawn with the same stroke.
 
 ## Components
 
@@ -345,7 +356,11 @@ The band carried into lists: a small field in the theme color, 22 px high, theme
 
 ### List row
 
-Search, History and Favorites: cartouches and source on the first line, title in 17 px semibold, date below, Favorite action on the right. Cover background, separating rule.
+Search, History and Favorites: cartouches and source on the first line, title in 17 px semibold, date below. The title is the link to the original. On the right, stacked and vertically centered, two 48 × 48 px icon buttons with an accessible name: Favorite (pressed state as on the cover), then More actions (⋯), which opens the overflow menu. A row thus offers the four article actions of ART-05. Cover background, separating rule.
+
+### Overflow menu
+
+Share and Discussion of a list row, in that order; Discussion is absent when the source has none. The More actions button stays even when the menu only holds Share, so that every row keeps the same layout. A panel anchored to the button, on the cover color (dimmed cover in dark mode), 2 px corners, overlaid panel shadow; 44 px items, icon then label in the meta style. The menu closes on a choice, on Escape and on a tap outside, and focus returns to the button. Provisional until built.
 
 ### Non-blocking notice
 
@@ -362,6 +377,7 @@ The logo is shown on a near-black background only (its square merges into the ba
 - **Do** set every article in the cover template: band (22 %, 96 to 184 px), title, 1 px rule, date, cut excerpt, actions in the thumb zone.
 - **Do** give each band its text color (near-black, white on AI violet) and check a contrast of at least 4.5 for any new color.
 - **Do** keep the order Favorite, Share, Discussion, and offer Previous and Next at every screen size.
+- **Do** offer the four article actions wherever an article appears (ART-05): open the original, Favorite, Share, and Discussion when the source has one.
 - **Do** carry the source's `lang` attribute on every cover and every list row.
 - **Do** style the browser surfaces: selection in AI violet (#715EE6) with white text, focus ring in the ink color of the surface.
 
