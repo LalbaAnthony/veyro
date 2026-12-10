@@ -1,27 +1,27 @@
 # Veyro — Architecture
 
-Document de conception : ce que le système est, et pourquoi. Les exigences citées (`FEED-04`...) renvoient aux [spécifications](specifications.md). Le développement local est décrit dans [development.md](development.md), la production dans [deployment.md](deployment.md).
+Design document: what the system is, and why. The requirements cited here (`FEED-04`...) refer to the [specifications](specifications.md). Local development is described in [development.md](development.md), production in [deployment.md](deployment.md).
 
-## Vue d'ensemble
+## Overview
 
 ```mermaid
 flowchart LR
-  subgraph Browser[Navigateur]
-    SPA[SPA Nuxt]
+  subgraph Browser[Browser]
+    SPA[Nuxt SPA]
     SW[Service worker]
     Store[(IndexedDB + localStorage)]
     SPA --- SW
     SPA --- Store
   end
   subgraph VPS
-    Apache[Apache : TLS, reverse proxy]
-    subgraph Compose[docker compose, profil prod]
-      App[app-prod : Nitro, SPA + /api]
-      Agg[aggregator-prod : collecte et purge]
-      DB[(db : PostgreSQL 18)]
+    Apache[Apache: TLS, reverse proxy]
+    subgraph Compose[docker compose, prod profile]
+      App[app-prod: Nitro, SPA + /api]
+      Agg[aggregator-prod: collection and purge]
+      DB[(db: PostgreSQL 18)]
     end
   end
-  Sources[(Sources RSS / Atom / API)]
+  Sources[(RSS / Atom / API sources)]
   SPA -- HTTPS --> Apache
   Apache -- "127.0.0.1:PORT" --> App
   App --> DB
@@ -29,59 +29,59 @@ flowchart LR
   Agg -- HTTPS --> Sources
 ```
 
-| Composant      | Rôle                                                                                                                                                                         |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SPA Nuxt       | Interface (fil, recherche, historique, favoris, sources, préférences, à propos). Détient toutes les données utilisateur.                                                     |
-| Service worker | Précache du shell et des assets pour le hors ligne. Ne met jamais en cache les réponses de `/api`.                                                                           |
-| `app` (Nitro)  | Sert la SPA et l'API JSON (`/api/feed`, `/api/search`, `/api/health`). Applique les migrations au démarrage. Sans état hormis le compteur de limitation de débit en mémoire. |
-| `aggregator`   | Processus Node distinct, même image que `app` : collecte horaire des sources, purge nocturne.                                                                                |
-| `db`           | PostgreSQL. Jetable : articles et état de collecte uniquement (P-03).                                                                                                        |
-| Apache         | Sur l'hôte, hors Docker. Termine le TLS et proxifie tout le trafic vers `app`.                                                                                               |
+| Component      | Role                                                                                                                                                                  |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nuxt SPA       | User interface (feed, search, history, favorites, sources, preferences, about). Holds all user data.                                                                  |
+| Service worker | Precaches the shell and assets for offline use. Never caches `/api` responses.                                                                                        |
+| `app` (Nitro)  | Serves the SPA and the JSON API (`/api/feed`, `/api/search`, `/api/health`). Applies migrations on startup. Stateless apart from the in-memory rate limiting counter. |
+| `aggregator`   | Separate Node process, same image as `app`: hourly collection of sources, nightly purge.                                                                              |
+| `db`           | PostgreSQL. Disposable: articles and collection state only (P-03).                                                                                                    |
+| Apache         | On the host, outside Docker. Terminates TLS and proxies all traffic to `app`.                                                                                         |
 
 ## Stack
 
-| Élément          | Choix                                                           | Note                                                                                  |
-| ---------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Runtime          | Node 26 (LTS active), image `node:26-alpine`                    | `engines.node` : `>=22` (skill typescript-strict).                                    |
-| Framework        | Nuxt 4, `ssr: false`, preset Nitro `node-server`                | API en routes serveur Nitro dans le même service.                                     |
-| Langage          | TypeScript `~6.0`                                               | TypeScript 7 est exclu tant que typescript-eslint ne le supporte pas (peer `<6.1.0`). |
-| Validation       | Zod 4                                                           | Toutes les entrées brutes (voir [development.md](development.md#entrées-brutes)).     |
-| Base             | PostgreSQL 18, image `postgres:18-alpine`, extension `unaccent` | La 19.0 date du 2026-11-19, trop récente.                                             |
-| Accès base       | Drizzle ORM, drizzle-kit, driver postgres.js                    | Schéma TypeScript, migrations SQL versionnées.                                        |
-| PWA              | @vite-pwa/nuxt (Workbox, `generateSW`)                          |                                                                                       |
-| i18n             | @nuxtjs/i18n                                                    | FR, EN.                                                                               |
-| Stockage client  | IndexedDB via `idb`, localStorage                               |                                                                                       |
-| Planification    | croner                                                          | Dans le processus agrégateur.                                                         |
-| XML              | fast-xml-parser                                                 | RSS 2.0 et Atom 1.0, validés ensuite par Zod.                                         |
-| Bundles Node     | esbuild                                                         | `dist/aggregator.mjs`, `dist/migrate.mjs`.                                            |
-| Tests            | Vitest, Playwright                                              |                                                                                       |
-| Données factices | @faker-js/faker                                                 | Dépendance de dev uniquement.                                                         |
-| Lint             | ESLint, typescript-eslint, @nuxt/eslint                         |                                                                                       |
+| Item            | Choice                                                          | Note                                                                           |
+| --------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Runtime         | Node 26 (active LTS), `node:26-alpine` image                    | `engines.node`: `>=22` (typescript-strict skill).                              |
+| Framework       | Nuxt 4, `ssr: false`, Nitro `node-server` preset                | API as Nitro server routes in the same service.                                |
+| Language        | TypeScript `~6.0`                                               | TypeScript 7 is ruled out until typescript-eslint supports it (peer `<6.1.0`). |
+| Validation      | Zod 4                                                           | All raw input (see [development.md](development.md#raw-input)).                |
+| Database        | PostgreSQL 18, `postgres:18-alpine` image, `unaccent` extension | 19.0 was released on 2026-11-19, too recent.                                   |
+| Database access | Drizzle ORM, drizzle-kit, postgres.js driver                    | TypeScript schema, versioned SQL migrations.                                   |
+| PWA             | @vite-pwa/nuxt (Workbox, `generateSW`)                          |                                                                                |
+| i18n            | @nuxtjs/i18n                                                    | FR, EN.                                                                        |
+| Client storage  | IndexedDB via `idb`, localStorage                               |                                                                                |
+| Scheduling      | croner                                                          | Inside the aggregator process.                                                 |
+| XML             | fast-xml-parser                                                 | RSS 2.0 and Atom 1.0, then validated by Zod.                                   |
+| Node bundles    | esbuild                                                         | `dist/aggregator.mjs`, `dist/migrate.mjs`.                                     |
+| Tests           | Vitest, Playwright                                              |                                                                                |
+| Fake data       | @faker-js/faker                                                 | Dev dependency only.                                                           |
+| Lint            | ESLint, typescript-eslint, @nuxt/eslint                         |                                                                                |
 
-## Structure du dépôt
+## Repository layout
 
 ```
 .
-├── app/                   # client Nuxt (srcDir)
+├── app/                   # Nuxt client (srcDir)
 │   ├── pages/  components/  composables/  layouts/
-│   ├── storage/           # accès IndexedDB et localStorage
+│   ├── storage/           # IndexedDB and localStorage access
 │   ├── types/
-│   └── validation/        # lecture du stockage navigateur, fichier d'import
+│   └── validation/        # browser storage reads, import file
 ├── server/
-│   ├── api/               # handlers Nitro : feed.post.ts, search.get.ts, health.get.ts
-│   ├── middleware/        # limitation de débit, en-têtes
+│   ├── api/               # Nitro handlers: feed.post.ts, search.get.ts, health.get.ts
+│   ├── middleware/        # rate limiting, headers
 │   ├── db/                # schema.ts, client.ts, migrations/, seed.ts
-│   ├── feed/  search/     # logique métier des requêtes
-│   ├── aggregator/        # main.ts, scheduler, fetch, adaptateurs, purge
-│   ├── sources/           # registre de collecte (endpoints, intervalles, filtres)
+│   ├── feed/  search/     # query business logic
+│   ├── aggregator/        # main.ts, scheduler, fetch, adapters, purge
+│   ├── sources/           # collection registry (endpoints, intervals, filters)
 │   ├── migrate.ts
 │   ├── types/
-│   └── validation/        # variables d'environnement, charges utiles des sources
-├── shared/                # code isomorphe, client et serveur
-│   ├── catalog/           # catalogue des sources et thèmes, calcul de visibilité
-│   ├── text/              # normalisation de texte, correspondance des mots-clés
+│   └── validation/        # environment variables, source payloads
+├── shared/                # isomorphic code, client and server
+│   ├── catalog/           # source and theme catalog, visibility computation
+│   ├── text/              # text normalization, keyword matching
 │   ├── types/
-│   └── validation/        # schémas du contrat d'API
+│   └── validation/        # API contract schemas
 ├── i18n/locales/          # fr.json, en.json
 ├── public/
 ├── tests/                 # unit/, integration/, app/, e2e/, fixtures/, types/
@@ -92,75 +92,75 @@ flowchart LR
 └── nuxt.config.ts  drizzle.config.ts  eslint.config.js  vitest.config.ts  playwright.config.ts  package.json
 ```
 
-- Les modules de `server/` hors `server/api/` et `server/middleware/` n'importent rien de Nitro ni de h3 : l'agrégateur, le script de migration et le seeder les réutilisent hors du serveur Nitro.
-- `shared/` ne contient que du code exécutable dans le navigateur et dans Node.
+- Modules under `server/` other than `server/api/` and `server/middleware/` import nothing from Nitro or h3: the aggregator, the migration script and the seeder reuse them outside the Nitro server.
+- `shared/` contains only code that runs both in the browser and in Node.
 
-## Modèle de données
+## Data model
 
-Base `veyro`, utilisateur `veyro`. Le catalogue des sources vit dans le code : il n'y a pas de table `sources`.
+Database `veyro`, user `veyro`. The source catalog lives in code: there is no `sources` table.
 
-### Table `articles`
+### `articles` table
 
-| Colonne          | Type          | Contraintes                                | Rôle                                                                                 |
-| ---------------- | ------------- | ------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `id`             | `text`        | clé primaire                               | Identifiant stable dérivé de l'URL normalisée (voir plus bas).                       |
-| `url`            | `text`        | non nul                                    | URL de l'original, `http`/`https` uniquement, paramètres de suivi retirés.           |
-| `discussion_url` | `text`        | nullable                                   | Page de discussion (SRC-05).                                                         |
-| `source_id`      | `text`        | non nul                                    | Identifiant du catalogue, vérifié à l'insertion.                                     |
-| `language`       | `text`        | non nul, `CHECK (language IN ('fr','en'))` | Langue de la source au moment de la collecte ; choisit la configuration plein texte. |
-| `title`          | `text`        | non nul, 300 caractères au plus            | Texte brut.                                                                          |
-| `excerpt`        | `text`        | nullable, 500 caractères au plus           | Texte brut.                                                                          |
-| `published_at`   | `timestamptz` | non nul                                    | ART-02.                                                                              |
-| `collected_at`   | `timestamptz` | non nul, défaut `now()`                    | Borne les sessions (FEED-03).                                                        |
-| `match_text`     | `text`        | non nul                                    | Titre et extrait normalisés pour les mots-clés exclus.                               |
-| `search_vector`  | `tsvector`    | non nul                                    | Index plein texte, calculé à l'insertion.                                            |
+| Column           | Type          | Constraints                                 | Role                                                                            |
+| ---------------- | ------------- | ------------------------------------------- | ------------------------------------------------------------------------------- |
+| `id`             | `text`        | primary key                                 | Stable identifier derived from the normalized URL (see below).                  |
+| `url`            | `text`        | not null                                    | URL of the original, `http`/`https` only, tracking parameters removed.          |
+| `discussion_url` | `text`        | nullable                                    | Discussion page (SRC-05).                                                       |
+| `source_id`      | `text`        | not null                                    | Catalog identifier, checked on insert.                                          |
+| `language`       | `text`        | not null, `CHECK (language IN ('fr','en'))` | Language of the source at collection time; selects the full-text configuration. |
+| `title`          | `text`        | not null, at most 300 characters            | Plain text.                                                                     |
+| `excerpt`        | `text`        | nullable, at most 500 characters            | Plain text.                                                                     |
+| `published_at`   | `timestamptz` | not null                                    | ART-02.                                                                         |
+| `collected_at`   | `timestamptz` | not null, default `now()`                   | Bounds sessions (FEED-03).                                                      |
+| `match_text`     | `text`        | not null                                    | Normalized title and excerpt, for excluded keyword matching.                    |
+| `search_vector`  | `tsvector`    | not null                                    | Full-text index, computed on insert.                                            |
 
-Index : `(published_at DESC, id)`, `(source_id, published_at DESC)`, `GIN (search_vector)`.
+Indexes: `(published_at DESC, id)`, `(source_id, published_at DESC)`, `GIN (search_vector)`.
 
-### Table `source_states`
+### `source_states` table
 
-| Colonne                | Type                   | Rôle                                              |
-| ---------------------- | ---------------------- | ------------------------------------------------- |
-| `source_id`            | `text`, clé primaire   |                                                   |
-| `last_attempt_at`      | `timestamptz` nullable |                                                   |
-| `last_success_at`      | `timestamptz` nullable |                                                   |
-| `next_allowed_at`      | `timestamptz` nullable | Avant cette date, la source n'est pas interrogée. |
-| `etag`                 | `text` nullable        | Requête conditionnelle `If-None-Match`.           |
-| `last_modified`        | `text` nullable        | Requête conditionnelle `If-Modified-Since`.       |
-| `consecutive_failures` | `integer`, défaut 0    | Espacement après échec.                           |
-| `last_error`           | `text` nullable        | Diagnostic, visible dans les journaux et en base. |
+| Column                 | Type                   | Role                                                  |
+| ---------------------- | ---------------------- | ----------------------------------------------------- |
+| `source_id`            | `text`, primary key    |                                                       |
+| `last_attempt_at`      | `timestamptz` nullable |                                                       |
+| `last_success_at`      | `timestamptz` nullable |                                                       |
+| `next_allowed_at`      | `timestamptz` nullable | The source is not polled before this time.            |
+| `etag`                 | `text` nullable        | `If-None-Match` conditional request.                  |
+| `last_modified`        | `text` nullable        | `If-Modified-Since` conditional request.              |
+| `consecutive_failures` | `integer`, default 0   | Backoff after failure.                                |
+| `last_error`           | `text` nullable        | Diagnostics, visible in the logs and in the database. |
 
-La perte de cette table (vidage) se traduit seulement par une collecte immédiate et non conditionnelle de chaque source.
+Losing this table (a wipe) only results in an immediate, unconditional collection of every source.
 
-### Identité des articles
+### Article identity
 
-L'identifiant est calculé ainsi (`shared/text/url.ts`, testé sur des cas réels) :
+The identifier is computed as follows (`shared/text/url.ts`, tested against real-world cases):
 
-1. Parser l'URL ; rejeter tout schéma autre que `http` et `https`.
-2. Retirer le fragment, les paramètres `utm_*`, `fbclid`, `gclid`, `mc_cid`, `mc_eid`, `ref`, `ref_src`. Trier les paramètres restants. Cette URL nettoyée est la colonne `url`.
-3. Clé de dédoublonnage : hôte en minuscules sans préfixe `www.`, port retiré s'il est par défaut, chemin sans barre finale (hors racine), paramètres triés. Le schéma n'en fait pas partie.
-4. `id` : SHA-256 de la clé, 16 premiers octets encodés en base64url (22 caractères).
+1. Parse the URL; reject any scheme other than `http` and `https`.
+2. Remove the fragment and the `utm_*`, `fbclid`, `gclid`, `mc_cid`, `mc_eid`, `ref`, `ref_src` parameters. Sort the remaining parameters. This cleaned URL is the `url` column.
+3. Deduplication key: lowercase host without the `www.` prefix, port removed if it is the default one, path without a trailing slash (except for the root), sorted parameters. The scheme is not part of it.
+4. `id`: SHA-256 of the key, first 16 bytes encoded as base64url (22 characters).
 
-L'insertion fait `INSERT ... ON CONFLICT (id) DO NOTHING` : la première source collectée est retenue et le doublon est ignoré entièrement (ART-03). L'identifiant ne dépend que de l'URL, il survit donc au vidage de la base (ART-04).
+Inserts use `INSERT ... ON CONFLICT (id) DO NOTHING`: the first source collected wins and the duplicate is ignored entirely (ART-03). The identifier depends only on the URL, so it survives a database wipe (ART-04).
 
-## Contrat d'API
+## API contract
 
-Même origine que la SPA, pas de CORS. Réponses JSON, `Cache-Control: no-store`. Toute entrée est validée par les schémas de `shared/validation/api.ts`. Erreurs :
+Same origin as the SPA, no CORS. JSON responses, `Cache-Control: no-store`. All input is validated by the schemas in `shared/validation/api.ts`. Errors:
 
 ```json
 { "error": { "code": "invalid_request", "message": "..." } }
 ```
 
-| Statut | `code`              | Cas                                                               |
-| ------ | ------------------- | ----------------------------------------------------------------- |
-| 400    | `invalid_request`   | Corps ou paramètres invalides.                                    |
-| 400    | `invalid_cursor`    | Curseur illisible ; le client démarre une nouvelle session.       |
-| 413    | `payload_too_large` | Corps de plus de 128 Kio.                                         |
-| 429    | `rate_limited`      | Limite de débit atteinte, avec en-tête `Retry-After` en secondes. |
-| 500    | `internal_error`    |                                                                   |
-| 503    | `unavailable`       | Base injoignable.                                                 |
+| Status | `code`              | When                                                        |
+| ------ | ------------------- | ----------------------------------------------------------- |
+| 400    | `invalid_request`   | Invalid body or parameters.                                 |
+| 400    | `invalid_cursor`    | Unreadable cursor; the client starts a new session.         |
+| 413    | `payload_too_large` | Body larger than 128 KiB.                                   |
+| 429    | `rate_limited`      | Rate limit reached, with a `Retry-After` header in seconds. |
+| 500    | `internal_error`    |                                                             |
+| 503    | `unavailable`       | Database unreachable.                                       |
 
-Objet article renvoyé par l'API (`ArticleDto`) :
+Article object returned by the API (`ArticleDto`):
 
 ```json
 {
@@ -169,198 +169,201 @@ Objet article renvoyé par l'API (`ArticleDto`) :
   "discussionUrl": "https://news.ycombinator.com/item?id=1",
   "sourceId": "hacker-news",
   "title": "...",
-  "excerpt": "... ou null",
+  "excerpt": "... or null",
   "publishedAt": "2026-12-09T08:00:00.000Z"
 }
 ```
 
 ### `POST /api/feed`
 
-POST et non GET : le corps porte la liste des articles vus, trop longue pour une URL, et la réponse n'est jamais cacheable.
+POST rather than GET: the body carries the list of seen articles, too long for a URL, and the response is never cacheable.
 
 ```json
 {
-  "session": { "seed": "base64url, 16 octets", "asOf": "2026-12-09T10:00:00.000Z ou null" },
-  "cursor": "opaque ou null",
+  "session": {
+    "seed": "base64url, 16 bytes",
+    "asOf": "2026-12-09T10:00:00.000Z or null"
+  },
+  "cursor": "opaque or null",
   "preferences": {
     "disabledSources": ["the-verge"],
     "disabledLanguages": ["en"],
     "disabledThemes": ["news"],
     "excludedKeywords": ["crypto"]
   },
-  "exclude": ["<id d'article>"]
+  "exclude": ["<article id>"]
 }
 ```
 
-| Champ           | Règle                                                                                                                                                                                                                                                        |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `session.seed`  | Généré par le client au démarrage de la session (FEED-01), 16 octets aléatoires.                                                                                                                                                                             |
-| `session.asOf`  | `null` à la première requête de la session : le serveur fixe l'instant de référence à `now()` et le renvoie ; le client le renvoie ensuite tel quel.                                                                                                         |
-| `cursor`        | `null` pour la première page.                                                                                                                                                                                                                                |
-| `preferences.*` | Listes de désactivation (PREF-02 à PREF-05). Identifiants inconnus du serveur ignorés : le client peut avoir une version du catalogue différente pendant un déploiement. 100 entrées au plus par liste, mots-clés limités à 50 entrées de 1 à 50 caractères. |
-| `exclude`       | Identifiants des articles vus dont la date de publication est dans la fenêtre récente, 3 000 au plus (les plus récents).                                                                                                                                     |
+| Field           | Rule                                                                                                                                                                                                                                                     |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `session.seed`  | Generated by the client when the session starts (FEED-01), 16 random bytes.                                                                                                                                                                              |
+| `session.asOf`  | `null` on the first request of the session: the server sets the reference time to `now()` and returns it; the client then sends it back unchanged.                                                                                                       |
+| `cursor`        | `null` for the first page.                                                                                                                                                                                                                               |
+| `preferences.*` | Lists of disabled items (PREF-02 to PREF-05). Identifiers unknown to the server are ignored: the client may run a different catalog version during a deployment. At most 100 entries per list; keywords are limited to 50 entries of 1 to 50 characters. |
+| `exclude`       | Identifiers of seen articles whose publication date falls within the recent window, at most 3,000 (the most recent ones).                                                                                                                                |
 
-Réponse : `{ "asOf": "...", "articles": [ArticleDto], "nextCursor": "opaque ou null" }`. Une page contient 50 articles ; une page incomplète avec `nextCursor` à `null` signifie que les deux phases sont épuisées (FEED-12).
+Response: `{ "asOf": "...", "articles": [ArticleDto], "nextCursor": "opaque or null" }`. A page holds 50 articles; a partial page with `nextCursor` set to `null` means both phases are exhausted (FEED-12).
 
 ### `GET /api/search`
 
-| Paramètre  | Règle                                             |
-| ---------- | ------------------------------------------------- |
-| `q`        | 2 à 200 caractères, syntaxe SEARCH-02.            |
-| `sources`  | Optionnel, identifiants séparés par des virgules. |
-| `language` | Optionnel, `fr` ou `en`.                          |
-| `themes`   | Optionnel, identifiants séparés par des virgules. |
-| `page`     | 1 à 25, défaut 1.                                 |
+| Parameter  | Rule                                   |
+| ---------- | -------------------------------------- |
+| `q`        | 2 to 200 characters, SEARCH-02 syntax. |
+| `sources`  | Optional, comma-separated identifiers. |
+| `language` | Optional, `fr` or `en`.                |
+| `themes`   | Optional, comma-separated identifiers. |
+| `page`     | 1 to 25, default 1.                    |
 
-Réponse : `{ "articles": [ArticleDto], "page": 1, "hasMore": true }`, 20 articles par page. Aucune préférence n'est transmise (SEARCH-05).
+Response: `{ "articles": [ArticleDto], "page": 1, "hasMore": true }`, 20 articles per page. No preferences are sent (SEARCH-05).
 
 ### `GET /api/health`
 
-`200 { "status": "ok" }` si la base répond, `503` sinon. Utilisé par le healthcheck Docker, exempt de limitation de débit.
+`200 { "status": "ok" }` if the database responds, `503` otherwise. Used by the Docker healthcheck, exempt from rate limiting.
 
-### Limitation de débit
+### Rate limiting
 
-Middleware Nitro, fenêtre fixe d'une minute par adresse IP, compteurs en mémoire (une seule instance de `app`) : 60 requêtes pour `/api/feed`, 30 pour `/api/search` (NFR-01). L'adresse IP est la dernière entrée de `X-Forwarded-For`, celle qu'ajoute Apache ; les entrées précédentes sont fournies par le client et ignorées. Ce choix n'est sûr que parce que le port de `app` n'écoute que sur `127.0.0.1` (voir [deployment.md](deployment.md)). Un démarrage de session consomme 4 requêtes (200 articles par pages de 50).
+Nitro middleware, fixed one-minute window per IP address, in-memory counters (single `app` instance): 60 requests for `/api/feed`, 30 for `/api/search` (NFR-01). The IP address is the last entry of `X-Forwarded-For`, the one Apache appends; earlier entries are supplied by the client and ignored. This is only safe because the `app` port listens on `127.0.0.1` only (see [deployment.md](deployment.md)). Starting a session uses 4 requests (200 articles in pages of 50).
 
-## Algorithme du fil
+## Feed algorithm
 
-### Ensemble éligible
+### Eligible set
 
-Pour une requête donnée, un article est éligible si :
+For a given request, an article is eligible if:
 
-- `collected_at <= asOf` (FEED-03) ;
-- `source_id` appartient aux sources visibles, calculées par `shared/catalog/visibility.ts` à partir du catalogue et des préférences (PREF-06) ; une source retirée du catalogue n'est jamais visible (SRC-06) ;
-- aucun mot-clé exclu ne correspond à `match_text` ;
-- `id` n'est pas dans `exclude`.
+- `collected_at <= asOf` (FEED-03);
+- `source_id` belongs to the visible sources, computed by `shared/catalog/visibility.ts` from the catalog and the preferences (PREF-06); a source removed from the catalog is never visible (SRC-06);
+- no excluded keyword matches `match_text`;
+- `id` is not in `exclude`.
 
-### Phase 1 : fenêtre récente, mélange pondéré
+### Phase 1: recent window, weighted shuffle
 
-Articles éligibles avec `published_at > asOf - 72 h`, triés par une clé de tirage pondéré (méthode Efraimidis–Spirakis) :
+Eligible articles with `published_at > asOf - 72 h`, sorted by a weighted sampling key (Efraimidis–Spirakis method):
 
-- `u` : valeur uniforme dans ]0, 1[ dérivée de `md5(seed || id)`, déterministe pour une session ;
-- `age_h` : `(asOf - published_at)` en heures, borné à 0 ;
-- poids `w = 2^(-age_h / 24)`, soit une demi-vie de 24 heures (FEED-04) ;
-- clé `ln(u) / w`, triée décroissante, `id` croissant en départage.
+- `u`: uniform value in the open interval (0, 1), derived from `md5(seed || id)`, deterministic within a session;
+- `age_h`: `(asOf - published_at)` in hours, clamped to a minimum of 0;
+- weight `w = 2^(-age_h / 24)`, i.e. a 24-hour half-life (FEED-04);
+- key `ln(u) / w`, sorted descending, ties broken by ascending `id`.
 
-La clé ne dépend que de `seed`, `asOf` et de l'article : l'ordre est stable entre les pages d'une session et ne dépend pas des préférences, ce qui permet de les changer en cours de session sans invalider le curseur (FEED-15). La fenêtre contient de l'ordre d'un millier d'articles : la clé est calculée à chaque requête, sans index dédié.
+The key depends only on `seed`, `asOf` and the article: the order is stable across the pages of a session and does not depend on preferences, so they can change mid-session without invalidating the cursor (FEED-15). The window holds on the order of a thousand articles: the key is computed on every request, without a dedicated index.
 
-### Phase 2 : antéchronologique
+### Phase 2: reverse chronological
 
-Articles éligibles avec `published_at <= asOf - 72 h`, triés par `published_at DESC, id DESC`. Une page qui épuise la phase 1 est complétée avec la phase 2 dans la même réponse.
+Eligible articles with `published_at <= asOf - 72 h`, sorted by `published_at DESC, id DESC`. A page that exhausts phase 1 is filled up with phase 2 articles in the same response.
 
-### Curseur
+### Cursor
 
-Pagination par clé (keyset), jamais par décalage : un article collecté ou purgé entre deux pages ne provoque ni doublon ni saut. Le curseur est du JSON encodé en base64url, validé par Zod à la réception :
+Keyset pagination, never offset: an article collected or purged between two pages causes neither duplicates nor gaps. The cursor is base64url-encoded JSON, validated by Zod on receipt:
 
-- phase 1 : `{ "v": 1, "phase": 1, "key": <nombre>, "id": "<id>" }` ;
-- phase 2 : `{ "v": 1, "phase": 2, "publishedAt": "<ISO>", "id": "<id>" }`.
+- phase 1: `{ "v": 1, "phase": 1, "key": <number>, "id": "<id>" }`;
+- phase 2: `{ "v": 1, "phase": 2, "publishedAt": "<ISO>", "id": "<id>" }`.
 
-### Exclusion des articles vus
+### Excluding seen articles
 
-- Phase 1 : exclusion côté serveur, par `exclude`. La liste est bornée par la fenêtre, et la réserve se remplit ainsi d'articles non vus en 4 requêtes.
-- Phase 2 : filtrage côté client. La densité d'articles vus y est faible ; une page entièrement filtrée déclenche la page suivante.
-- Le client filtre aussi la réserve à chaque article vu ailleurs (recherche, historique, favoris).
+- Phase 1: server-side exclusion, through `exclude`. The list is bounded by the window, so the reserve fills with unseen articles within 4 requests.
+- Phase 2: client-side filtering. Seen articles are sparse there; a page that is entirely filtered out triggers the next one.
+- The client also filters the reserve whenever an article is seen elsewhere (search, history, favorites).
 
-### Mots-clés exclus
+### Excluded keywords
 
-`shared/text/normalize.ts` produit la forme de comparaison : décomposition NFD, suppression des diacritiques, minuscules, espaces compactés. Elle sert à `match_text` (calculé à l'insertion), aux mots-clés côté serveur et au filtrage de la réserve côté client. Un mot-clé correspond s'il est entouré de début ou fin de texte, ou d'un caractère qui n'est ni lettre ni chiffre (PREF-05). En SQL : `match_text ~ ('(^|[^[:alnum:]])' || <mot-clé échappé> || '($|[^[:alnum:]])')`. Un test vérifie que les implémentations SQL et TypeScript donnent les mêmes résultats sur un jeu de cas commun.
+`shared/text/normalize.ts` produces the comparison form: NFD decomposition, diacritics stripped, lowercase, whitespace collapsed. It is used for `match_text` (computed on insert), for keywords on the server side and for filtering the reserve on the client side. A keyword matches if it is bounded on each side by the start or end of the text, or by a character that is neither a letter nor a digit (PREF-05). In SQL: `match_text ~ ('(^|[^[:alnum:]])' || <escaped keyword> || '($|[^[:alnum:]])')`. A test checks that the SQL and TypeScript implementations give the same results on a shared set of cases.
 
-## Recherche
+## Search
 
-- `search_vector` est calculé à l'insertion : `setweight(to_tsvector(cfg, unaccent(title)), 'A') || setweight(to_tsvector(cfg, unaccent(coalesce(excerpt, ''))), 'B')`, avec `cfg` à `french` ou `english` selon `language`. C'est une colonne ordinaire et non générée, car `unaccent` n'est pas `IMMUTABLE`. Un changement de cette formule impose une migration qui recalcule la colonne.
-- Requête : `websearch_to_tsquery('french', unaccent(q)) || websearch_to_tsquery('english', unaccent(q))`. La langue de la requête est inconnue ; l'union des deux analyses trouve les articles de chaque langue avec leur propre racinisation.
-- Tri : `ts_rank_cd(search_vector, query) DESC, published_at DESC, id DESC`. Pagination par décalage, bornée à 25 pages : l'ordre par pertinence ne se prête pas au keyset et la profondeur est limitée.
-- Filtres : `source_id = ANY(...)`, `language = ...`, et thèmes traduits en liste de sources via le catalogue. Seules les sources du catalogue sont interrogées (SRC-06).
+- `search_vector` is computed on insert: `setweight(to_tsvector(cfg, unaccent(title)), 'A') || setweight(to_tsvector(cfg, unaccent(coalesce(excerpt, ''))), 'B')`, with `cfg` set to `french` or `english` according to `language`. It is a regular column rather than a generated one, because `unaccent` is not `IMMUTABLE`. Changing this formula requires a migration that recomputes the column.
+- Query: `websearch_to_tsquery('french', unaccent(q)) || websearch_to_tsquery('english', unaccent(q))`. The language of the query is unknown; the union of both parses finds articles in each language with their own stemming.
+- Sort: `ts_rank_cd(search_vector, query) DESC, published_at DESC, id DESC`. Offset pagination, capped at 25 pages: relevance ordering does not lend itself to keyset pagination, and the depth is limited.
+- Filters: `source_id = ANY(...)`, `language = ...`, and themes translated into a list of sources through the catalog. Only catalog sources are queried (SRC-06).
 
-## Agrégateur
+## Aggregator
 
-### Exécution
+### Runtime
 
-- Processus : `node dist/aggregator.mjs` en production, `tsx watch server/aggregator/main.ts` en développement. L'option `--once` exécute une collecte et termine.
-- Planification croner, protégée contre le chevauchement : collecte `0 * * * *` (UTC) et au démarrage (AGG-01) ; purge `0 3 * * *` (Europe/Paris) : `DELETE FROM articles WHERE published_at < now() - interval '90 days'` (AGG-03).
-- Une seule instance tourne. Monter le service à plusieurs répliques dupliquerait les collectes.
+- Process: `node dist/aggregator.mjs` in production, `tsx watch server/aggregator/main.ts` in development. The `--once` option runs a single collection and exits.
+- Scheduling with croner, protected against overlapping runs: collection at `0 * * * *` (UTC) and on startup (AGG-01); purge at `0 3 * * *` (Europe/Paris): `DELETE FROM articles WHERE published_at < now() - interval '90 days'` (AGG-03).
+- Only one instance runs. Scaling the service to several replicas would duplicate collections.
 
-### Collecte d'une source
+### Collecting a source
 
-1. Une source est due si `next_allowed_at` est nul ou passé.
-2. Quatre sources au plus en parallèle, jamais deux requêtes simultanées vers le même hôte.
-3. Requête HTTPS uniquement, 5 redirections au plus (HTTPS uniquement), délai de 15 s, corps de 5 Mio au plus. En-têtes : `User-Agent: VeyroBot/1.0 (+<PUBLIC_URL>)`, `If-None-Match` et `If-Modified-Since` depuis `source_states`.
-4. Réponse :
+1. A source is due if `next_allowed_at` is null or in the past.
+2. At most four sources in parallel, never two concurrent requests to the same host.
+3. HTTPS requests only, at most 5 redirects (HTTPS only), 15 s timeout, body of at most 5 MiB. Headers: `User-Agent: VeyroBot/1.0 (+<PUBLIC_URL>)`, `If-None-Match` and `If-Modified-Since` from `source_states`.
+4. Response:
 
-| Réponse                                     | Effet                                                                                                           |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| 200                                         | Analyse, insertion, `consecutive_failures = 0`, `next_allowed_at = now + intervalle minimal`.                   |
-| 304                                         | Rien de nouveau ; même mise à jour qu'un succès.                                                                |
-| 429 ou 503 avec `Retry-After`               | `next_allowed_at = now + Retry-After`, plafonné à 24 h.                                                         |
-| Autre erreur, délai dépassé, corps invalide | `consecutive_failures + 1`, `next_allowed_at = now + min(intervalle × 2^échecs, 24 h)`, `last_error` renseigné. |
+| Response                           | Effect                                                                                                    |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 200                                | Parse, insert, `consecutive_failures = 0`, `next_allowed_at = now + minimum interval`.                    |
+| 304                                | Nothing new; same update as a success.                                                                    |
+| 429 or 503 with `Retry-After`      | `next_allowed_at = now + Retry-After`, capped at 24 h.                                                    |
+| Other error, timeout, invalid body | `consecutive_failures + 1`, `next_allowed_at = now + min(interval × 2^failures, 24 h)`, `last_error` set. |
 
-5. Analyse : XML par fast-xml-parser puis schémas Zod RSS 2.0 / Atom 1.0 (`server/validation/feeds.ts`) ; API JSON par leurs schémas Zod (`server/validation/apis.ts`). Un élément invalide est ignoré et compté ; il ne fait pas échouer la source.
-6. Normalisation : titre et extrait débarrassés des balises, entités décodées, espaces compactés ; extrait coupé à 500 caractères au dernier mot entier, suivi de « … » ; date bornée (ART-02) ; URLs normalisées (identité des articles).
-7. Insertion par source dans une transaction, `ON CONFLICT (id) DO NOTHING`.
-8. Journal : une ligne JSON par source, `{ level, msg, sourceId, status, fetched, inserted, skipped, durationMs }`, sur la sortie standard.
+5. Parsing: XML through fast-xml-parser, then RSS 2.0 / Atom 1.0 Zod schemas (`server/validation/feeds.ts`); JSON APIs through their own Zod schemas (`server/validation/apis.ts`). An invalid item is skipped and counted; it does not fail the source.
+6. Normalization: tags stripped from title and excerpt, entities decoded, whitespace collapsed; excerpt cut at 500 characters on the last whole word, followed by "…"; date clamped (ART-02); URLs normalized (see Article identity).
+7. Insertion in one transaction per source, `ON CONFLICT (id) DO NOTHING`.
+8. Logging: one JSON line per source, `{ level, msg, sourceId, status, fetched, inserted, skipped, durationMs }`, on standard output.
 
-### Registre de collecte
+### Collection registry
 
-Intervalle minimal de 60 minutes pour toutes les sources : aucune ne publie de limite plus contraignante pour un usage horaire. Hacker News via Algolia documente 10 000 requêtes par heure et par IP.
+Minimum interval of 60 minutes for all sources: none publishes a stricter limit for hourly use. Hacker News via Algolia documents 10,000 requests per hour per IP.
 
-| Source                  | Endpoint                                                                                                                    | Adaptateur   | Filtre et correspondances                                                                                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `hacker-news`           | `https://hn.algolia.com/api/v1/search_by_date?tags=story&numericFilters=points>=250,created_at_i>{now-72h}&hitsPerPage=100` | `hn-algolia` | `url` : `hit.url`, à défaut la page de l'item. `discussionUrl` : page de l'item si `hit.url` existe. Extrait : `story_text` en texte brut. Date : `created_at`. |
-| `lobsters`              | `https://lobste.rs/hottest.json`                                                                                            | `lobsters`   | `url` : `url`, à défaut `comments_url`. `discussionUrl` : `comments_url` si `url` existe. Extrait : `description`. Date : `created_at`.                         |
-| `dev-community`         | `https://dev.to/api/articles?top=3&per_page=100`                                                                            | `forem`      | `public_reactions_count >= 50`, filtré par Veyro. Extrait : `description`. Date : `published_timestamp`.                                                        |
-| `journal-du-hacker`     | `https://www.journalduhacker.net/rss`                                                                                       | `rss`        | `<link>` : article externe ; `<comments>` : discussion.                                                                                                         |
-| `ars-technica`          | `https://feeds.arstechnica.com/arstechnica/technology-lab`                                                                  | `rss`        |                                                                                                                                                                 |
-| `the-register`          | `https://www.theregister.com/headlines.atom`                                                                                | `rss`        | Sert du RSS 2.0 malgré l'extension.                                                                                                                             |
-| `techcrunch`            | `https://techcrunch.com/feed/`                                                                                              | `rss`        |                                                                                                                                                                 |
-| `the-verge`             | `https://www.theverge.com/rss/index.xml`                                                                                    | `atom`       | Sert de l'Atom malgré le chemin.                                                                                                                                |
-| `le-monde-informatique` | `https://www.lemondeinformatique.fr/flux-rss/thematique/toutes-les-actualites/rss.xml`                                      | `rss`        |                                                                                                                                                                 |
-| `zdnet-fr`              | `https://www.zdnet.fr/feeds/rss/actualites/`                                                                                | `rss`        |                                                                                                                                                                 |
-| `linuxfr`               | `https://linuxfr.org/news.atom`                                                                                             | `atom`       |                                                                                                                                                                 |
-| `cert-fr`               | `https://www.cert.ssi.gouv.fr/feed/`                                                                                        | `rss`        |                                                                                                                                                                 |
-| `krebs-on-security`     | `https://krebsonsecurity.com/feed/`                                                                                         | `rss`        |                                                                                                                                                                 |
-| `simon-willison`        | `https://simonwillison.net/atom/everything/`                                                                                | `atom`       |                                                                                                                                                                 |
-| `github-blog`           | `https://github.blog/feed/`                                                                                                 | `rss`        |                                                                                                                                                                 |
-| `infoq`                 | `https://feed.infoq.com/`                                                                                                   | `rss`        |                                                                                                                                                                 |
-| `korben`                | `https://korben.info/feed`                                                                                                  | `rss`        |                                                                                                                                                                 |
-| `developpez`            | `https://www.developpez.com/index/rss`                                                                                      | `rss`        |                                                                                                                                                                 |
+| Source                  | Endpoint                                                                                                                    | Adapter      | Filter and mappings                                                                                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hacker-news`           | `https://hn.algolia.com/api/v1/search_by_date?tags=story&numericFilters=points>=250,created_at_i>{now-72h}&hitsPerPage=100` | `hn-algolia` | `url`: `hit.url`, falling back to the item page. `discussionUrl`: the item page if `hit.url` exists. Excerpt: `story_text` as plain text. Date: `created_at`. |
+| `lobsters`              | `https://lobste.rs/hottest.json`                                                                                            | `lobsters`   | `url`: `url`, falling back to `comments_url`. `discussionUrl`: `comments_url` if `url` exists. Excerpt: `description`. Date: `created_at`.                    |
+| `dev-community`         | `https://dev.to/api/articles?top=3&per_page=100`                                                                            | `forem`      | `public_reactions_count >= 50`, filtered by Veyro. Excerpt: `description`. Date: `published_timestamp`.                                                       |
+| `journal-du-hacker`     | `https://www.journalduhacker.net/rss`                                                                                       | `rss`        | `<link>`: external article; `<comments>`: discussion.                                                                                                         |
+| `ars-technica`          | `https://feeds.arstechnica.com/arstechnica/technology-lab`                                                                  | `rss`        |                                                                                                                                                               |
+| `the-register`          | `https://www.theregister.com/headlines.atom`                                                                                | `rss`        | Serves RSS 2.0 despite the extension.                                                                                                                         |
+| `techcrunch`            | `https://techcrunch.com/feed/`                                                                                              | `rss`        |                                                                                                                                                               |
+| `the-verge`             | `https://www.theverge.com/rss/index.xml`                                                                                    | `atom`       | Serves Atom despite the path.                                                                                                                                 |
+| `le-monde-informatique` | `https://www.lemondeinformatique.fr/flux-rss/thematique/toutes-les-actualites/rss.xml`                                      | `rss`        |                                                                                                                                                               |
+| `zdnet-fr`              | `https://www.zdnet.fr/feeds/rss/actualites/`                                                                                | `rss`        |                                                                                                                                                               |
+| `linuxfr`               | `https://linuxfr.org/news.atom`                                                                                             | `atom`       |                                                                                                                                                               |
+| `cert-fr`               | `https://www.cert.ssi.gouv.fr/feed/`                                                                                        | `rss`        |                                                                                                                                                               |
+| `krebs-on-security`     | `https://krebsonsecurity.com/feed/`                                                                                         | `rss`        |                                                                                                                                                               |
+| `simon-willison`        | `https://simonwillison.net/atom/everything/`                                                                                | `atom`       |                                                                                                                                                               |
+| `github-blog`           | `https://github.blog/feed/`                                                                                                 | `rss`        |                                                                                                                                                               |
+| `infoq`                 | `https://feed.infoq.com/`                                                                                                   | `rss`        |                                                                                                                                                               |
+| `korben`                | `https://korben.info/feed`                                                                                                  | `rss`        |                                                                                                                                                               |
+| `developpez`            | `https://www.developpez.com/index/rss`                                                                                      | `rss`        |                                                                                                                                                               |
 
-Correspondances des adaptateurs génériques :
+Generic adapter mappings:
 
-- `rss` : `link` ; `title` ; extrait depuis `description`, à défaut `content:encoded` tronqué ; date `pubDate`, à défaut `dc:date` ; `comments` en lien discussion.
-- `atom` : `link[rel=alternate]` (à défaut le premier `link`) ; `title` ; extrait depuis `summary`, à défaut `content` tronqué ; date `published`, à défaut `updated`.
+- `rss`: `link`; `title`; excerpt from `description`, falling back to truncated `content:encoded`; date from `pubDate`, falling back to `dc:date`; `comments` as the discussion link.
+- `atom`: `link[rel=alternate]` (falling back to the first `link`); `title`; excerpt from `summary`, falling back to truncated `content`; date from `published`, falling back to `updated`.
 
-Le contenu intégral n'est jamais stocké : il ne sert qu'à produire un extrait de 500 caractères au plus quand la source ne fournit pas de résumé.
+Full content is never stored: it is only used to produce an excerpt of at most 500 characters when the source provides no summary.
 
-### Ajouter une source
+### Adding a source
 
-1. Entrée dans le catalogue `shared/catalog/sources.ts` : identifiant, nom, URL racine, type d'accès, langue, thèmes.
-2. Entrée dans le registre `server/sources/registry.ts` : endpoint, adaptateur, intervalle minimal, filtre.
-3. Réponse réelle enregistrée dans `tests/fixtures/sources/<id>.xml|json` et test de l'adaptateur sur cette fixture.
-4. Mise à jour de la section 4 des [spécifications](specifications.md) et du tableau ci-dessus.
+1. Add an entry to the catalog in `shared/catalog/sources.ts`: identifier, name, root URL, access type, language, themes.
+2. Add an entry to the registry in `server/sources/registry.ts`: endpoint, adapter, minimum interval, filter.
+3. Record a real response in `tests/fixtures/sources/<id>.xml|json` and test the adapter against that fixture.
+4. Update section 4 of the [specifications](specifications.md) and the table above.
 
-Une source exigeant une clé d'API recevrait sa clé par une variable d'environnement de l'agrégateur ; aucune source du catalogue actuel n'en exige.
+A source requiring an API key would receive it through an environment variable of the aggregator; no source in the current catalog requires one.
 
 ## Client
 
-### Stockage local
+### Local storage
 
-| Donnée                           | Support                                         | Borne                            | Contenu                                                                                |
-| -------------------------------- | ----------------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------- |
-| Préférences                      | localStorage `veyro:preferences`                |                                  | `{ version: 1, disabledSources, disabledLanguages, disabledThemes, excludedKeywords }` |
-| Bandeau d'installation iOS fermé | localStorage `veyro:ios-install-hint-dismissed` |                                  | booléen                                                                                |
-| Langue d'interface               | cookie de @nuxtjs/i18n                          |                                  | `fr` ou `en`                                                                           |
-| Session                          | IndexedDB, store `session`                      | 1 enregistrement                 | `{ seed, asOf, cursor, exhausted }`                                                    |
-| Réserve                          | IndexedDB, store `queue`                        | 200 articles                     | `ArticleDto` et rang dans la session                                                   |
-| Articles vus                     | IndexedDB, store `seen`                         | publiés il y a moins de 90 jours | `{ id, publishedAt, seenAt }`                                                          |
-| Historique                       | IndexedDB, store `history`                      | 500 entrées                      | `ArticleSnapshot` et `viewedAt`                                                        |
-| Favoris                          | IndexedDB, store `favorites`                    |                                  | `ArticleSnapshot` et `addedAt`                                                         |
+| Data                         | Storage                                         | Limit                           | Content                                                                                |
+| ---------------------------- | ----------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------- |
+| Preferences                  | localStorage `veyro:preferences`                |                                 | `{ version: 1, disabledSources, disabledLanguages, disabledThemes, excludedKeywords }` |
+| Dismissed iOS install banner | localStorage `veyro:ios-install-hint-dismissed` |                                 | boolean                                                                                |
+| UI language                  | @nuxtjs/i18n cookie                             |                                 | `fr` or `en`                                                                           |
+| Session                      | IndexedDB, `session` store                      | 1 record                        | `{ seed, asOf, cursor, exhausted }`                                                    |
+| Reserve                      | IndexedDB, `queue` store                        | 200 articles                    | `ArticleDto` and rank in the session                                                   |
+| Seen articles                | IndexedDB, `seen` store                         | published less than 90 days ago | `{ id, publishedAt, seenAt }`                                                          |
+| History                      | IndexedDB, `history` store                      | 500 entries                     | `ArticleSnapshot` and `viewedAt`                                                       |
+| Favorites                    | IndexedDB, `favorites` store                    |                                 | `ArticleSnapshot` and `addedAt`                                                        |
 
-- `ArticleSnapshot` est un `ArticleDto` complété du nom de la source, pour rester lisible si la source quitte le catalogue.
-- Base IndexedDB `veyro`, version de schéma 1, évolutions dans le callback `upgrade` d'`idb`.
-- Toute lecture passe par `app/validation/storage.ts`. Un enregistrement invalide est écarté et signalé par `console.warn` ; des préférences invalides sont remplacées par les valeurs par défaut, avec le même signalement.
-- `navigator.storage.persist()` est appelé au premier favori (FAV-06).
+- `ArticleSnapshot` is an `ArticleDto` plus the source name, so that it stays readable if the source leaves the catalog.
+- IndexedDB database `veyro`, schema version 1, schema changes in the `upgrade` callback of `idb`.
+- Every read goes through `app/validation/storage.ts`. An invalid record is discarded and reported with `console.warn`; invalid preferences are replaced by the defaults and reported the same way.
+- `navigator.storage.persist()` is called when the first favorite is added (FAV-06).
 
-### Format d'export des favoris
+### Favorites export format
 
 ```json
 {
@@ -383,66 +386,66 @@ Une source exigeant une clé d'API recevrait sa clé par une variable d'environn
 }
 ```
 
-L'import valide le fichier entier avec Zod avant toute écriture (FAV-05).
+Import validates the whole file with Zod before writing anything (FAV-05).
 
-### Cycle de vie du fil
+### Feed lifecycle
 
-- Lancement à froid = chargement du document JavaScript. Au démarrage, si le réseau répond, une session démarre : nouveau `seed`, réserve vidée, première page demandée, premier article affiché, puis réserve complétée par pages de 50 en arrière-plan. Si la première requête échoue pour cause réseau, le fil bascule sur la réserve existante (FEED-02).
-- La réserve est rechargée dès qu'elle descend sous 100 articles non vus, tant que `nextCursor` n'est pas nul.
-- Article vu : minuterie de 2 000 ms sur l'article courant, suspendue par `visibilitychange` (FEED-08). À l'échéance : écriture dans `seen` et `history`, retrait du store `queue`. L'article reste dans la liste en mémoire de la session pour le retour en arrière.
-- Changement de préférences : la réserve est filtrée avec les fonctions de `shared/catalog/visibility.ts` et `shared/text/` ; les pages suivantes partent avec les nouvelles préférences et le même curseur.
-- Rendu : conteneur à défilement vertical avec accrochage CSS (`scroll-snap-type: y mandatory`) et `overscroll-behavior-y: contain` contre le tirer-pour-rafraîchir (FEED-09). La molette est interceptée pour avancer d'un seul article par geste, avec anti-rebond (FEED-10). Seuls l'article courant et ses voisins immédiats sont rendus dans le DOM.
-- État du fil dans un composable singleton ; pas de bibliothèque de store.
+- Cold start = loading the JavaScript document. On startup, if the network responds, a session starts: new `seed`, reserve cleared, first page requested, first article displayed, then the reserve is filled up in pages of 50 in the background. If the first request fails because of the network, the feed falls back to the existing reserve (FEED-02).
+- The reserve is refilled as soon as it drops below 100 unseen articles, as long as `nextCursor` is not null.
+- Seen article: 2,000 ms timer on the current article, paused on `visibilitychange` (FEED-08). When it fires: write to `seen` and `history`, remove from the `queue` store. The article stays in the session's in-memory list so the user can go back to it.
+- Preference change: the reserve is filtered with the functions from `shared/catalog/visibility.ts` and `shared/text/`; subsequent pages are requested with the new preferences and the same cursor.
+- Rendering: vertical scroll container with CSS scroll snapping (`scroll-snap-type: y mandatory`) and `overscroll-behavior-y: contain` to prevent pull-to-refresh (FEED-09). The mouse wheel is intercepted to advance exactly one article per gesture, with debouncing (FEED-10). Only the current article and its immediate neighbors are rendered in the DOM.
+- Feed state lives in a singleton composable; no store library.
 
 ### Service worker
 
-- Le shell SPA est prérendu au build (`nitro.prerender.routes: ['/']`) et précaché avec les assets, les messages i18n et les icônes. Les navigations retombent sur ce shell (`navigateFallback`), sauf `/api/`.
-- `/api/` n'est jamais mis en cache par le service worker : les données hors ligne viennent d'IndexedDB.
-- Pas de `skipWaiting` : la nouvelle version attend la fermeture de toutes les fenêtres et s'active au lancement suivant (PWA-03).
-- La configuration runtime publique de Nuxt n'est pas utilisée : le client n'a besoin d'aucune valeur d'environnement, et l'image reste identique quel que soit l'environnement.
+- The SPA shell is prerendered at build time (`nitro.prerender.routes: ['/']`) and precached along with the assets, i18n messages and icons. Navigations fall back to this shell (`navigateFallback`), except `/api/`.
+- `/api/` is never cached by the service worker: offline data comes from IndexedDB.
+- No `skipWaiting`: the new version waits until all windows are closed and activates on the next launch (PWA-03).
+- Nuxt's public runtime config is not used: the client needs no environment values, and the image stays identical whatever the environment.
 
 ### i18n
 
-@nuxtjs/i18n, stratégie `no_prefix`, locales `fr` et `en`, détection de la langue du navigateur au premier lancement avec repli sur `en` (PREF-08). Messages dans `i18n/locales/*.json`, chargés d'emblée vu leur taille.
+@nuxtjs/i18n, `no_prefix` strategy, `fr` and `en` locales, browser language detection on first launch with fallback to `en` (PREF-08). Messages live in `i18n/locales/*.json` and are loaded eagerly given their small size.
 
-## Sécurité
+## Security
 
-- Aucun HTML venant d'une source n'est rendu : interpolation texte uniquement, règle ESLint `vue/no-v-html` en erreur.
-- Liens externes : `http`/`https` uniquement (vérifié à la collecte), `target="_blank"` et `rel="noopener noreferrer"`.
-- En-têtes posés par Nitro sur toutes les réponses :
+- No HTML from a source is ever rendered: text interpolation only, with the ESLint rule `vue/no-v-html` set to error.
+- External links: `http`/`https` only (checked at collection time), `target="_blank"` and `rel="noopener noreferrer"`.
+- Headers set by Nitro on every response:
 
-| En-tête                   | Valeur                                                                                                                                                                                                                                    |
+| Header                    | Value                                                                                                                                                                                                                                     |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'` |
 | `X-Content-Type-Options`  | `nosniff`                                                                                                                                                                                                                                 |
 | `Referrer-Policy`         | `strict-origin-when-cross-origin`                                                                                                                                                                                                         |
 | `Permissions-Policy`      | `camera=(), microphone=(), geolocation=()`                                                                                                                                                                                                |
-| `X-Robots-Tag`            | `noindex, nofollow` (ABOUT-03), avec un `robots.txt` qui interdit tout                                                                                                                                                                    |
+| `X-Robots-Tag`            | `noindex, nofollow` (ABOUT-03), with a `robots.txt` that disallows everything                                                                                                                                                             |
 
-- Si le shell Nuxt contient un script inline, son empreinte SHA-256 est ajoutée à `script-src` au build. Un test Playwright échoue sur toute violation CSP signalée dans la console.
-- HSTS est posé par Apache.
-- Cache : assets `/_nuxt/*` versionnés en `public, max-age=31536000, immutable` ; shell, `sw.js` et manifeste en `no-cache` ; `/api` en `no-store`.
-- Le corps des requêtes est limité à 128 Kio par Nitro et par Apache.
-- Ni les corps de requête ni les préférences ne sont journalisés (P-02).
-- PostgreSQL n'est joignable que depuis le réseau Docker du projet.
+- If the Nuxt shell contains an inline script, its SHA-256 hash is added to `script-src` at build time. A Playwright test fails on any CSP violation reported in the console.
+- HSTS is set by Apache.
+- Caching: versioned `/_nuxt/*` assets as `public, max-age=31536000, immutable`; shell, `sw.js` and manifest as `no-cache`; `/api` as `no-store`.
+- Request bodies are limited to 128 KiB by both Nitro and Apache.
+- Neither request bodies nor preferences are logged (P-02).
+- PostgreSQL is reachable only from the project's Docker network.
 
 ## Configuration
 
-Les variables d'environnement sont lues une seule fois au démarrage par `server/validation/env.ts` ; une valeur manquante ou invalide arrête le processus avec un message explicite.
+Environment variables are read once at startup by `server/validation/env.ts`; a missing or invalid value stops the process with an explicit message.
 
-| Variable       | Services            | Rôle                                                                                  |
-| -------------- | ------------------- | ------------------------------------------------------------------------------------- |
-| `DATABASE_URL` | `app`, `aggregator` | Composée dans `docker-compose.yml` : `postgres://veyro:${DB_PASSWORD}@db:5432/veyro`. |
-| `PUBLIC_URL`   | `aggregator`        | Valeur de `NUXT_PUBLIC_URL`, citée dans le `User-Agent`.                              |
-| `NODE_ENV`     | tous                | `development` ou `production`, fixé par l'image.                                      |
+| Variable       | Services            | Role                                                                            |
+| -------------- | ------------------- | ------------------------------------------------------------------------------- |
+| `DATABASE_URL` | `app`, `aggregator` | Built in `docker-compose.yml`: `postgres://veyro:${DB_PASSWORD}@db:5432/veyro`. |
+| `PUBLIC_URL`   | `aggregator`        | Value of `NUXT_PUBLIC_URL`, included in the `User-Agent`.                       |
+| `NODE_ENV`     | all                 | `development` or `production`, set by the image.                                |
 
-Nitro écoute sur le port 3000 dans le conteneur ; le port hôte vient de `PORT` (voir [deployment.md](deployment.md)).
+Nitro listens on port 3000 inside the container; the host port comes from `PORT` (see [deployment.md](deployment.md)).
 
-## Choix et justifications
+## Decisions and rationale
 
-- Une seule image pour `app` et `aggregator`, deux commandes : le code métier (base, normalisation, catalogue) est partagé sans paquet intermédiaire, et Docker Hub n'héberge qu'un dépôt.
-- Migrations appliquées par `app` avant d'écouter : son healthcheck ne passe qu'une fois le schéma à jour, et `aggregator` attend ce healthcheck. Aucun service ponctuel n'est nécessaire, et un vidage du volume se répare par un simple redémarrage.
-- Catalogue embarqué dans le client : la page Sources fonctionne hors ligne et aucun endpoint `/api/sources` n'existe. Le client et le serveur calculent la visibilité avec le même module.
-- Identifiant dérivé de l'URL : les données utilisateur locales survivent au caractère jetable de la base.
-- Pas d'image, pas de contenu intégral : CSP stricte sans domaine tiers, stockage local minimal, aucune question de reproduction de contenu.
-- Limitation de débit en mémoire : une seule instance de `app` ; les compteurs se réinitialisent au redémarrage, ce qui est acceptable pour un cercle restreint.
+- A single image for `app` and `aggregator`, two commands: the business code (database, normalization, catalog) is shared without an intermediate package, and Docker Hub hosts only one repository.
+- Migrations are applied by `app` before it starts listening: its healthcheck only passes once the schema is up to date, and `aggregator` waits for that healthcheck. No one-off service is needed, and a wiped volume is repaired by a simple restart.
+- Catalog bundled into the client: the Sources page works offline and there is no `/api/sources` endpoint. Client and server compute visibility with the same module.
+- Identifier derived from the URL: local user data outlives the disposable database.
+- No images, no full content: strict CSP with no third-party domain, minimal local storage, no content reproduction concerns.
+- In-memory rate limiting: a single `app` instance; counters reset on restart, which is acceptable for a small circle of users.

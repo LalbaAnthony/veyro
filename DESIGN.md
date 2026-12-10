@@ -1,0 +1,377 @@
+---
+name: Veyro
+description: Tech news in a vertical feed, one article at a time, no account.
+colors:
+  shell: "#0B0A10"
+  shell-raised: "#1A1922"
+  shell-line: "#3A3845"
+  shell-ink: "#F5F6FA"
+  shell-ink-muted: "#A9A7B6"
+  cover: "#F5F6FA"
+  cover-dark: "#26252F"
+  ink: "#0B0A10"
+  ink-muted: "#4D4A5A"
+  ink-dark: "#ECEBF2"
+  ink-muted-dark: "#A9A7B6"
+  band-neutral: "#D6D5DE"
+  band-neutral-dark: "#3A3845"
+  danger: "#B3321C"
+  danger-dark: "#FF8A73"
+  theme-dev: "#5693CE"
+  theme-ai: "#715EE6"
+  theme-infra: "#40BFB9"
+  theme-oss: "#2AEBA5"
+  theme-security: "#E2492D"
+  theme-news: "#E8A93A"
+  on-theme-ai: "#FFFFFF"
+typography:
+  cover-title:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "clamp(25px, 7vw, 36px)"
+    fontWeight: 600
+    lineHeight: 1.12
+    letterSpacing: "-0.015em"
+  band-source:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "clamp(20px, 5.8vw, 24px)"
+    fontWeight: 600
+    lineHeight: 1.15
+    letterSpacing: "-0.005em"
+  band-label:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 600
+    lineHeight: 1
+    letterSpacing: "0.08em"
+  list-title:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 600
+    lineHeight: 1.32
+  body:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1.5
+  meta:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.3
+  small:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: 1.35
+  button:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 600
+    lineHeight: 1
+    letterSpacing: "0.005em"
+  action-label:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "12px"
+    fontWeight: 600
+    lineHeight: 1
+    letterSpacing: "0.01em"
+  nav-label:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "11.5px"
+    fontWeight: 600
+    lineHeight: 1
+  cartouche:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "11.5px"
+    fontWeight: 600
+    lineHeight: 1
+    letterSpacing: "0.08em"
+rounded:
+  none: "0"
+  sm: "2px"
+spacing:
+  2xs: "4px"
+  xs: "6px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "20px"
+  2xl: "24px"
+  3xl: "32px"
+components:
+  cover:
+    backgroundColor: "{colors.cover}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+    padding: "22px 20px 14px"
+  cover-dark:
+    backgroundColor: "{colors.cover-dark}"
+    textColor: "{colors.ink-dark}"
+    rounded: "{rounded.none}"
+  band-dev:
+    backgroundColor: "{colors.theme-dev}"
+    textColor: "{colors.ink}"
+    padding: "14px 20px 16px"
+  band-ai:
+    backgroundColor: "{colors.theme-ai}"
+    textColor: "{colors.on-theme-ai}"
+    padding: "14px 20px 16px"
+  band-infra:
+    backgroundColor: "{colors.theme-infra}"
+    textColor: "{colors.ink}"
+    padding: "14px 20px 16px"
+  band-oss:
+    backgroundColor: "{colors.theme-oss}"
+    textColor: "{colors.ink}"
+    padding: "14px 20px 16px"
+  band-security:
+    backgroundColor: "{colors.theme-security}"
+    textColor: "{colors.ink}"
+    padding: "14px 20px 16px"
+  band-news:
+    backgroundColor: "{colors.theme-news}"
+    textColor: "{colors.ink}"
+    padding: "14px 20px 16px"
+  band-neutral:
+    backgroundColor: "{colors.band-neutral}"
+    textColor: "{colors.ink}"
+    padding: "14px 20px 16px"
+  band-neutral-dark:
+    backgroundColor: "{colors.band-neutral-dark}"
+    textColor: "{colors.ink-dark}"
+    padding: "14px 20px 16px"
+  button-primary:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.cover}"
+    typography: "{typography.button}"
+    rounded: "{rounded.sm}"
+    height: "52px"
+  button-primary-dark:
+    backgroundColor: "{colors.ink-dark}"
+    textColor: "{colors.shell}"
+    typography: "{typography.button}"
+    rounded: "{rounded.sm}"
+    height: "52px"
+  button-action:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    typography: "{typography.action-label}"
+    rounded: "{rounded.sm}"
+    width: "72px"
+    height: "54px"
+  button-step:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sm}"
+    width: "48px"
+    height: "54px"
+  button-step-shell:
+    backgroundColor: "transparent"
+    textColor: "{colors.shell-ink}"
+    rounded: "{rounded.sm}"
+    size: "48px"
+  tab-bar:
+    backgroundColor: "{colors.shell}"
+    textColor: "{colors.shell-ink-muted}"
+    typography: "{typography.nav-label}"
+    height: "60px"
+  tab-active:
+    textColor: "{colors.shell-ink}"
+  rail-link:
+    backgroundColor: "transparent"
+    textColor: "{colors.shell-ink-muted}"
+    rounded: "{rounded.sm}"
+    padding: "0 12px"
+    height: "44px"
+  rail-link-active:
+    backgroundColor: "{colors.shell-raised}"
+    textColor: "{colors.shell-ink}"
+  cartouche:
+    typography: "{typography.cartouche}"
+    rounded: "{rounded.none}"
+    padding: "0 7px"
+    height: "22px"
+  list-row:
+    backgroundColor: "{colors.cover}"
+    textColor: "{colors.ink}"
+    padding: "14px 16px"
+  notice:
+    backgroundColor: "{colors.shell-raised}"
+    textColor: "{colors.shell-ink}"
+    rounded: "{rounded.sm}"
+    padding: "12px 14px"
+---
+
+<!-- PRE-BUILD: written before any app code, at the user's request (2026-12-10). Values were checked on a throwaway HTML specimen (390 × 844, 375 × 667, 1440 × 900, light and dark), not on the app. Refresh this file from the built app with /impeccable document once the feed surface exists. -->
+
+# Design System: Veyro
+
+## Overview
+
+**Creative North Star: "The pocket paperback series"**
+
+Every article is set in the same cover template, like the volumes of a pocket paperback series: a flat band of strong color at the top, the title at a fixed position, a rule, the date, the excerpt. From one article to the next only the band color changes, so the eye knows where each piece of information sits before reading anything. The cold-white cover rests on the logo's near-black, which also carries all of the navigation.
+
+The system serves an Operate screen: judge an article at a glance, then open it or move on. The paperback world lends four things and only these: type (a single typeface, capitals reserved for labels), palette (six theme fields on a neutral ground), density (one cover per screen, plenty of air) and one signature move (the fixed template). Layout, navigation and controls stay the mobile web standards: tab bar, sidebar navigation, buttons.
+
+Rejections confirmed by the user: the terminal or hacker costume (black background with a monospace font, phosphor green, blinking prompt), news-site urgency, the overlaid icon column of social networks.
+
+**Key Characteristics:**
+
+- A single cover template, never varied.
+- Six theme fields, the only vivid color in the system.
+- Cold-white cover on near-black; a dimmed cover in dark mode, bands unchanged.
+- One typeface, Archivo, two weights (400 and 600), self-hosted.
+- Sharp corners, no shadow on covers, no texture.
+
+## Colors
+
+A "full palette" of six named roles, confined to the bands, on a cold neutral base with two poles: the logo's near-black and the covers' cold white.
+
+### Primary
+
+- **Dev blue** (#5693CE): band and cartouche for the dev theme. Taken from the logo.
+- **AI violet** (#715EE6): band and cartouche for the AI theme, the only field that carries white text. Taken from the logo; also the text selection background.
+- **Infra turquoise** (#40BFB9): band and cartouche for the infra theme. Taken from the logo.
+- **Open source green** (#2AEBA5): band and cartouche for the open source theme. Taken from the logo.
+- **Security vermilion** (#E2492D): band and cartouche for the security theme.
+- **Tech news ochre** (#E8A93A): band and cartouche for the tech news theme.
+
+### Neutral
+
+- **Logo near-black** (#0B0A10): app background around the covers, tab bar, sidebar navigation; ink of light covers and of the primary button.
+- **Raised near-black** (#1A1922): active item of the sidebar navigation, background of non-blocking notices.
+- **Line on dark** (#3A3845): outline of buttons placed on the dark background; neutral band in dark mode.
+- **Cold white** (#F5F6FA): cover in light mode, list rows, text on the dark background.
+- **Dimmed cover** (#26252F): cover in dark mode.
+- **Secondary ink** (#4D4A5A in light mode, #A9A7B6 in dark mode and on the dark background): date, excerpt, inactive tabs.
+- **Light ink** (#ECEBF2): text and primary button on the dimmed cover.
+- **Neutral band** (#D6D5DE in light mode, #3A3845 in dark mode): band of the state covers (loading, end, offline, no source, error).
+- **Error red** (#B3321C in light mode, #FF8A73 in dark mode): error text and confirmation of destructive actions (Clear all). Never as a field.
+
+### Named Rules
+
+**The Band-Only Rule.** The six theme colors appear only in cover bands, list cartouches and the theme markers of the Sources and Preferences pages. Never as text, button, icon or page background.
+
+**The Ink-on-Band Rule.** Band text is near-black, except on AI violet, which takes white. Measured contrast: dev 6.07, AI 4.72, infra 8.80, open source 12.70, security 4.91, tech news 9.55. A new theme color only comes in with its ratio checked at 4.5 or more.
+
+**The Cold Cover Rule.** The light cover is a cold white, never cream, paper or ivory.
+
+## Typography
+
+**Display Font:** Archivo (with system-ui, sans-serif)
+
+**Body Font:** Archivo (with system-ui, sans-serif)
+
+**Character:** A working grotesque, crisp and slightly narrow, that holds long titles on a phone and stays legible at small sizes. Self-hosted variable file (about 25 KB for the Latin subset, 23 KB for Latin Extended), used at 400 and 600 only.
+
+### Hierarchy
+
+- **Cover title** (600, clamp 25 to 36 px, line height 1.12, tracking −0.015 em): the article title, always at the same position. 36 px on desktop. A 150-character title fits in 6 lines on a 375 × 667 screen.
+- **Band source** (600, clamp 20 to 24 px, line height 1.15): the source name, at the bottom left of the first field, in its original case.
+- **Band label** (600, 13 px, tracking 0.08 em, capitals): the theme name, at the top left of each field.
+- **Body** (400, 16 px, line height 1.5, 68 characters per line at most): the excerpt, in secondary ink.
+- **Meta** (400, 15 px): the date, under the rule.
+- **List title** (600, 17 px, line height 1.32): the title in Search, History and Favorites rows.
+- **Button** (600, 17 px): the primary button. Action labels (600, 12 px) under the icons. Tab labels (600, 11.5 px).
+- **Cartouche** (600, 11.5 px, tracking 0.08 em, capitals): the theme in lists.
+
+### Named Rules
+
+**The Original Case Rule.** Titles and source names keep their original case: in capitals, `eBPF`, `iOS` or `useEffect` become wrong. Capitals are reserved for the theme labels of bands and cartouches.
+
+**The No-Eyebrow Rule.** No small-capitals label above a heading outside the band. The band is a structural field, not a decorative tag.
+
+**The French Spacing Rule.** In the French locale, a narrow no-break space before « ; ! ? », a no-break space before « : », inside « » quotes and between a number and its unit (3 h, 40 s, 52 min).
+
+## Layout
+
+One cover per screen. On mobile, the cover fills the space between the top safe area and the tab bar, with an 8 px near-black margin. The template, from top to bottom: band (22 % of the height, between 96 and 184 px), title 22 px below the band, a 1 px ink rule 16 px below the title, date, excerpt, then the action footer in the thumb zone. Inner margins of 20 px.
+
+The band has one field per theme of the source: a single full-width field, or two side by side in a 2 : 1 ratio. The source sits in the first one.
+
+The excerpt takes the remaining space and is cut at the last full line, with an ellipsis. Never any scrolling inside a cover. If not a single line is left, the excerpt disappears. Without an excerpt, the space stays empty and nothing moves.
+
+Action footer: the full-width primary button "Open article", then a row with Favorite, Share, Discussion (last, absent when the source has none), and Previous and Next on the right.
+
+Breakpoints: compact below 600 px (tab bar, full-screen cover); medium from 600 to 1023 px (tab bar, paperback-format cover centered, provisional); expanded from 1024 px (240 px sidebar navigation, 11 : 18 paperback-format cover centered on the height, 32 px margins, Previous and Next to the right of the cover and not inside it).
+
+Rhythm: 4 px step (4, 6, 8, 12, 16, 20, 24, 32). List rows have 14 × 16 px inner padding, separated by a rule at 14 % of the ink.
+
+### Named Rules
+
+**The Fixed Template Rule.** No cover departs from the template: the title always starts at the same place and no information moves with the length of the content. The excerpt gets cut, it never pushes anything.
+
+## Elevation & Depth
+
+A flat system. Depth comes from the contrast between the cover and the near-black background, never from a shadow. Non-blocking notices stand out through the raised near-black. Only overlaid panels, if any (Clear all confirmation), carry a shadow, provisional until one is built.
+
+### Shadow Vocabulary
+
+- **Overlaid panel** (`box-shadow: 0 12px 32px rgba(11, 10, 16, 0.45)`): confirmation dialog above the content. Provisional.
+
+### Named Rules
+
+**The Flat Cover Rule.** No shadow, gradient or texture on covers, bands and cartouches.
+
+## Shapes
+
+Sharp corners for everything that belongs to print: cover, band, cartouche (0). A slight softness for everything that gets touched: buttons, navigation items, notices (2 px). No pill-shaped element. A single 1 px rule, between the title and the date. Icons are line icons, 1.75 px stroke on a 24 grid, rounded caps and joins, displayed at 22 px. The Feed icon is a cover with its band, drawn with the same stroke.
+
+## Components
+
+### Buttons
+
+- **Shape:** almost sharp corners (2 px).
+- **Primary:** "Open article" and state actions (Refresh, Retry), ink background and cold-white text in light mode, light-ink background and near-black text in dark mode. 52 px high, full width, icon after the label. One per screen.
+- **Action:** Favorite, Share, Discussion. Icon above the label, no background or outline, 72 × 54 px. Pressed Favorite: filled icon, `aria-pressed`.
+- **Step:** Previous and Next, icon only with an accessible name, 48 × 54 px inside the cover on mobile; 48 × 48 px with a 1 px outline (#3A3845) next to the cover on desktop.
+- **Focus:** a 2 px ring, offset by 2 px, in the ink color of the surface it is drawn on (near-black on the cover, cold white on the dark background), with a 5 px halo in the surface color.
+- **Transitions:** 150 ms ease-out on color, no motion animation.
+
+### Cards / Containers
+
+- **Cover:** the only container of the feed. Sharp corners, cold-white or dimmed background, no shadow, no border. Inner margins of 20 px.
+- **State cover:** same template, neutral band, the message takes the place of the title, at most one primary action.
+
+### Navigation
+
+- **Tab bar (mobile):** five tabs, Feed, Search, Favorites, History, More. Near-black background, 60 px plus the bottom safe area. Icon above an 11.5 px label. Inactive in secondary ink, active in cold white with a 24 × 3 px mark at the top of the tab.
+- **Sidebar navigation (desktop):** 240 px, 32 px logo and the Veyro name at the top, then Feed, Search, Favorites, History, a separator, Sources, Preferences, About. 44 px items, active on the raised near-black.
+
+### Cartouche
+
+The band carried into lists: a small field in the theme color, 22 px high, theme name in 11.5 px capitals, sharp corners, one per theme, at the start of the row, followed by the source name.
+
+### List row
+
+Search, History and Favorites: cartouches and source on the first line, title in 17 px semibold, date below, Favorite action on the right. Cover background, separating rule.
+
+### Non-blocking notice
+
+Rate limiting, installation prompt on iOS, copy confirmation: a raised near-black strip with cold-white text, 15 px, 2 px corners, placed above the tab bar; an outlined Close button when the notice can be dismissed.
+
+### Brand mark
+
+The logo is shown on a near-black background only (its square merges into the background, only the arcs remain visible): at the top of the sidebar navigation, in the app icon and on the About page. Never on a cover.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** set every article in the cover template: band (22 %, 96 to 184 px), title, 1 px rule, date, cut excerpt, actions in the thumb zone.
+- **Do** give each band its text color (near-black, white on AI violet) and check a contrast of at least 4.5 for any new color.
+- **Do** keep the order Favorite, Share, Discussion, and offer Previous and Next at every screen size.
+- **Do** carry the source's `lang` attribute on every cover and every list row.
+- **Do** style the browser surfaces: selection in AI violet (#715EE6) with white text, focus ring in the ink color of the surface.
+
+### Don't:
+
+- **Don't** set a title or a source name in capitals.
+- **Don't** show a counter, a progress indicator or a "seen" mark in the feed.
+- **Don't** use the terminal costume: decorative monospace font, phosphor green, blinking prompt.
+- **Don't** borrow news-site urgency: "breaking", red badges, scrolling ticker.
+- **Don't** overlay an icon column on the content the way social networks do.
+- **Don't** mark a list row's theme with a side bar: the cartouche carries it.
+- **Don't** add a shadow, rounded corners, a gradient or a paper texture to a cover.
+- **Don't** repeat the logo on covers.

@@ -1,119 +1,119 @@
-# Veyro — Déploiement et exploitation
+# Veyro — Deployment and operations
 
-Production sur un VPS unique : Docker Compose pour les services, Apache sur l'hôte en frontal. Il n'y a pas d'environnement intermédiaire : `develop` est validée par la CI, `main` est déployée. La conception est décrite dans [architecture.md](architecture.md), l'environnement local dans [development.md](development.md).
+Production runs on a single VPS: Docker Compose for the services, with Apache on the host as the front end. There is no staging environment: `develop` is validated by CI, `main` is deployed. The design is described in [architecture.md](architecture.md), the local environment in [development.md](development.md).
 
 ## Image
 
-- Une seule image, publique sur Docker Hub : `docker.io/<DOCKERHUB_USERNAME>/veyro-app:<sha>-<run_id>`, plateforme `linux/amd64`. Le tag associe le SHA complet du commit et l'identifiant du run GitHub Actions qui l'a construite : un même commit reconstruit par le redéploiement mensuel reçoit un nouveau tag, et un tag publié n'est jamais réécrit. Aucun tag `latest`.
-- Chaque build tire à nouveau l'image de base (`build --pull`) : `node:26-alpine` suit les correctifs de Node 26 et d'Alpine.
-- `Dockerfile.prod`, multi-étapes : installation des dépendances (`npm ci`, cache BuildKit), build (`npm run build`), puis étape d'exécution sur `node:26-alpine` qui ne contient que `.output/` (Nitro, dépendances serveur incluses), `dist/aggregator.mjs`, `dist/migrate.mjs` et `server/db/migrations/`. Aucun `node_modules` à l'exécution, utilisateur non root `node`, `NODE_ENV=production`.
-- L'image ne contient aucun secret et aucune valeur propre à l'environnement : elle peut être publique.
+- A single image, public on Docker Hub: `docker.io/<DOCKERHUB_USERNAME>/veyro-app:<sha>-<run_id>`, platform `linux/amd64`. The tag combines the full commit SHA with the ID of the GitHub Actions run that built it: the same commit rebuilt by the monthly redeploy gets a new tag, and a published tag is never overwritten. No `latest` tag.
+- Every build pulls the base image again (`build --pull`): `node:26-alpine` tracks Node 26 and Alpine patches.
+- `Dockerfile.prod`, multi-stage: dependency installation (`npm ci`, BuildKit cache), build (`npm run build`), then a runtime stage on `node:26-alpine` that contains only `.output/` (Nitro, server dependencies included), `dist/aggregator.mjs`, `dist/migrate.mjs` and `server/db/migrations/`. No `node_modules` at runtime, non-root user `node`, `NODE_ENV=production`.
+- The image contains no secrets and no environment-specific values, so it can be public.
 
-## Services de production
+## Production services
 
-`docker-compose.yml`, profil `prod` :
+`docker-compose.yml`, `prod` profile:
 
-| Service           | Commande                                                      | Ports                    | Dépend de                               | Healthcheck                                          |
+| Service           | Command                                                       | Ports                    | Depends on                              | Healthcheck                                          |
 | ----------------- | ------------------------------------------------------------- | ------------------------ | --------------------------------------- | ---------------------------------------------------- |
-| `app-prod`        | `node dist/migrate.mjs`, puis `node .output/server/index.mjs` | `127.0.0.1:${PORT}:3000` | `db` sain                               | `wget -q --spider http://127.0.0.1:3000/api/health`  |
-| `aggregator-prod` | `node dist/aggregator.mjs`                                    | aucun                    | `app-prod` sain (migrations appliquées) | aucun : il ne sert pas de trafic et rien n'en dépend |
-| `db`              | image `postgres:18-alpine`                                    | aucun                    |                                         | `pg_isready`                                         |
+| `app-prod`        | `node dist/migrate.mjs`, then `node .output/server/index.mjs` | `127.0.0.1:${PORT}:3000` | `db` healthy                            | `wget -q --spider http://127.0.0.1:3000/api/health`  |
+| `aggregator-prod` | `node dist/aggregator.mjs`                                    | none                     | `app-prod` healthy (migrations applied) | none: it serves no traffic and nothing depends on it |
+| `db`              | `postgres:18-alpine` image                                    | none                     |                                         | `pg_isready`                                         |
 
-- Tous les services : `restart: unless-stopped` ; `init: true` pour `app-prod` et `aggregator-prod`.
-- `app-prod` n'écoute que sur `127.0.0.1` : Docker publie ses ports en contournant le pare-feu de l'hôte (UFW), une publication sur toutes les interfaces exposerait l'app sans TLS et permettrait de falsifier `X-Forwarded-For`, donc de contourner la limitation de débit.
-- Volume nommé `db-data` pour PostgreSQL ; utilisateur et base `veyro` codés en dur dans le Compose, mot de passe depuis `${DB_PASSWORD}`.
-- Journaux Docker en `json-file` avec rotation (`max-size: 10m`, `max-file: 3`) sur les trois services, sinon ils croissent sans limite sur le disque du VPS.
+- All services: `restart: unless-stopped`; `init: true` for `app-prod` and `aggregator-prod`.
+- `app-prod` listens on `127.0.0.1` only: Docker publishes ports by bypassing the host firewall (UFW), so publishing on all interfaces would expose the app without TLS and allow `X-Forwarded-For` to be spoofed, and therefore rate limiting to be bypassed.
+- Named volume `db-data` for PostgreSQL; the `veyro` user and database are hardcoded in the Compose file, the password comes from `${DB_PASSWORD}`.
+- Docker logs use `json-file` with rotation (`max-size: 10m`, `max-file: 3`) on all three services; otherwise they grow without bound on the VPS disk.
 
-## Fichier `.env` de production
+## Production `.env` file
 
-Écrit par la CI à chaque déploiement dans `DEPLOY_PATH`, droits `600`. Il n'est jamais édité à la main : une modification passe par les secrets GitHub et un déploiement.
+Written by CI to `DEPLOY_PATH` on every deployment, with `600` permissions. It is never edited by hand: any change goes through the GitHub secrets and a deployment.
 
-| Variable          | Source                                     | Rôle                                                          |
-| ----------------- | ------------------------------------------ | ------------------------------------------------------------- |
-| `PORT`            | secret `PORT`                              | Port loopback de `app-prod`, cible du proxy Apache.           |
-| `DB_PASSWORD`     | secret `DB_PASSWORD`                       | Mot de passe PostgreSQL.                                      |
-| `NUXT_PUBLIC_URL` | secret `NUXT_PUBLIC_URL`                   | URL publique, transmise à l'agrégateur pour son `User-Agent`. |
-| `IMAGE_REGISTRY`  | `docker.io/` + secret `DOCKERHUB_USERNAME` |                                                               |
-| `IMAGE_TAG`       | `<sha>-<run_id>` du build déployé          |                                                               |
+| Variable          | Source                                     | Purpose                                                    |
+| ----------------- | ------------------------------------------ | ---------------------------------------------------------- |
+| `PORT`            | `PORT` secret                              | Loopback port of `app-prod`, target of the Apache proxy.   |
+| `DB_PASSWORD`     | `DB_PASSWORD` secret                       | PostgreSQL password.                                       |
+| `NUXT_PUBLIC_URL` | `NUXT_PUBLIC_URL` secret                   | Public URL, passed to the aggregator for its `User-Agent`. |
+| `IMAGE_REGISTRY`  | `docker.io/` + `DOCKERHUB_USERNAME` secret |                                                            |
+| `IMAGE_TAG`       | `<sha>-<run_id>` of the deployed build     |                                                            |
 
-- `DB_PASSWORD` ne contient que des caractères `[A-Za-z0-9]` (par exemple `openssl rand -hex 32`) : il est inséré tel quel dans `DATABASE_URL`, où un caractère spécial casserait l'URL.
-- Changer `DB_PASSWORD` ne change pas le mot de passe d'une base existante : PostgreSQL ne lit `POSTGRES_PASSWORD` qu'à l'initialisation du volume. Pour le changer, soit `ALTER USER veyro PASSWORD '...'` dans le conteneur `db` avant le déploiement, soit vidage de la base (section Exploitation).
+- `DB_PASSWORD` contains only `[A-Za-z0-9]` characters (for example `openssl rand -hex 32`): it is inserted as is into `DATABASE_URL`, where a special character would break the URL.
+- Changing `DB_PASSWORD` does not change the password of an existing database: PostgreSQL reads `POSTGRES_PASSWORD` only when the volume is initialized. To change it, either run `ALTER USER veyro PASSWORD '...'` in the `db` container before deploying, or wipe the database (Operations section).
 
-## Secrets GitHub
+## GitHub secrets
 
-Tous définis comme secrets du dépôt.
+All defined as repository secrets.
 
-| Secret               | Usage                                                                                                                               | Format                                                                                                                 |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `GITHUB_TOKEN`       | Fourni automatiquement par GitHub Actions, rien à créer. Permissions déclarées dans chaque workflow (`contents: read`).             |                                                                                                                        |
-| `DOCKERHUB_USERNAME` | Connexion Docker Hub, préfixe de l'image.                                                                                           | Nom d'utilisateur.                                                                                                     |
-| `DOCKERHUB_TOKEN`    | Connexion Docker Hub pour le push.                                                                                                  | Jeton d'accès personnel Docker Hub en lecture-écriture, jamais le mot de passe du compte.                              |
-| `SSH_HOST`           | Hôte du VPS.                                                                                                                        | Nom ou IP.                                                                                                             |
-| `SSH_PORT`           | Port SSH du VPS.                                                                                                                    | Entier.                                                                                                                |
-| `SSH_USER`           | Utilisateur de déploiement.                                                                                                         | Utilisateur dédié, membre du groupe `docker`.                                                                          |
-| `SSH_PRIVATE_KEY`    | Clé de déploiement.                                                                                                                 | Clé ed25519 dédiée, sans phrase de passe, dont la clé publique est la seule autorisée pour `SSH_USER`.                 |
-| `SSH_KNOWN_HOSTS`    | Vérification de l'empreinte du VPS. Sans lui, la CI devrait désactiver la vérification de clé d'hôte et accepter un serveur usurpé. | Sortie de `ssh-keyscan -p <SSH_PORT> <SSH_HOST>`, comparée à l'empreinte affichée sur le VPS avant d'être enregistrée. |
-| `PORT`               | `.env` de production.                                                                                                               | Entier, port libre sur l'hôte. Doit être identique à celui de `apache.conf`.                                           |
-| `NUXT_PUBLIC_URL`    | `.env` de production.                                                                                                               | `https://veyro.example.fr`, sans barre finale.                                                                         |
-| `DB_PASSWORD`        | `.env` de production.                                                                                                               | 64 caractères hexadécimaux.                                                                                            |
-| `DEPLOY_PATH`        | Répertoire du VPS qui reçoit `docker-compose.yml` et `.env`.                                                                        | Chemin absolu, par exemple `/opt/veyro`, appartenant à `SSH_USER`.                                                     |
+| Secret               | Usage                                                                                                                          | Format                                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `GITHUB_TOKEN`       | Provided automatically by GitHub Actions, nothing to create. Permissions declared in each workflow (`contents: read`).         |                                                                                                                            |
+| `DOCKERHUB_USERNAME` | Docker Hub login, image prefix.                                                                                                | Username.                                                                                                                  |
+| `DOCKERHUB_TOKEN`    | Docker Hub login for the push.                                                                                                 | Read-write Docker Hub personal access token, never the account password.                                                   |
+| `SSH_HOST`           | VPS host.                                                                                                                      | Hostname or IP.                                                                                                            |
+| `SSH_PORT`           | VPS SSH port.                                                                                                                  | Integer.                                                                                                                   |
+| `SSH_USER`           | Deployment user.                                                                                                               | Dedicated user, member of the `docker` group.                                                                              |
+| `SSH_PRIVATE_KEY`    | Deployment key.                                                                                                                | Dedicated ed25519 key, without a passphrase, whose public key is the only one authorized for `SSH_USER`.                   |
+| `SSH_KNOWN_HOSTS`    | Verification of the VPS fingerprint. Without it, CI would have to disable host key checking and would accept a spoofed server. | Output of `ssh-keyscan -p <SSH_PORT> <SSH_HOST>`, checked against the fingerprint displayed on the VPS before being saved. |
+| `PORT`               | Production `.env`.                                                                                                             | Integer, a free port on the host. Must be identical to the one in `apache.conf`.                                           |
+| `NUXT_PUBLIC_URL`    | Production `.env`.                                                                                                             | `https://veyro.example.fr`, without a trailing slash.                                                                      |
+| `DB_PASSWORD`        | Production `.env`.                                                                                                             | 64 hexadecimal characters.                                                                                                 |
+| `DEPLOY_PATH`        | VPS directory that receives `docker-compose.yml` and `.env`.                                                                   | Absolute path, for example `/opt/veyro`, owned by `SSH_USER`.                                                              |
 
-Tous ces secrets sont masqués dans les journaux d'Actions, y compris les valeurs non sensibles comme `PORT` ou `NUXT_PUBLIC_URL`.
+All these secrets are masked in Actions logs, including non-sensitive values such as `PORT` or `NUXT_PUBLIC_URL`.
 
 ## Workflows
 
-Conventions du skill github-actions : fichiers `*.flow.yml` (déclenchés par des événements) et `*.inc.yml` (réutilisables, `workflow_call` uniquement), dans `.github/workflows/`.
+Conventions of the github-actions skill: `*.flow.yml` files (triggered by events) and `*.inc.yml` files (reusable, `workflow_call` only), in `.github/workflows/`.
 
-| Fichier            | Déclencheur                                                                                                                     | Contenu                                                                                                                                                                                                                                                                                                              |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `checks.inc.yml`   | `workflow_call`, entrée `docker-build` (booléen, défaut `true`)                                                                 | Jobs `audit` (`npm audit --audit-level=critical`), `lint` (ESLint, `nuxt typecheck`), `test` (Vitest, service `postgres:18-alpine`), `e2e` (build de production, migrations, seeder, Playwright Chromium et WebKit), `image` (build de `Dockerfile.prod` sans push, si `docker-build`).                              |
-| `checks.flow.yml`  | `pull_request` vers `develop` et `main`, `push` sur `develop`                                                                   | Inclut `checks.inc.yml`. Concurrence par branche, `cancel-in-progress: true`.                                                                                                                                                                                                                                        |
-| `publish.inc.yml`  | `workflow_call`, entrée `image-tag`, secrets `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`                                            | Connexion Docker Hub, `docker compose --env-file .env.example --profile prod build --pull app-prod` puis `push app-prod`, avec `IMAGE_REGISTRY` et `IMAGE_TAG` fournis par l'environnement du job (prioritaires sur le fichier).                                                                                     |
-| `deploy.inc.yml`   | `workflow_call`, entrée `image-tag`, secrets SSH, `PORT`, `NUXT_PUBLIC_URL`, `DB_PASSWORD`, `DEPLOY_PATH`, `DOCKERHUB_USERNAME` | Clé et `known_hosts` écrits sur le runner, `docker-compose.yml` copié par `scp`, `.env` écrit par `ssh` (`umask 077`), puis sur le VPS : `docker compose --profile prod pull`, `docker compose --profile prod up -d --remove-orphans --wait`, `docker image prune -f`.                                               |
-| `release.flow.yml` | `push` sur `main` ; `schedule` le 1er de chaque mois à 04:17 UTC (`17 4 1 * *`) ; `workflow_dispatch`                           | Job `guard` qui échoue si `github.ref` n'est pas `refs/heads/main`, puis `checks.inc.yml` (`docker-build: false`), `publish.inc.yml` et `deploy.inc.yml`, avec `image-tag: ${{ github.sha }}-${{ github.run_id }}`. Concurrence `release`, `cancel-in-progress: false` : deux déploiements ne se chevauchent jamais. |
+| File               | Trigger                                                                                                                        | Contents                                                                                                                                                                                                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `checks.inc.yml`   | `workflow_call`, input `docker-build` (boolean, default `true`)                                                                | Jobs `audit` (`npm audit --audit-level=critical`), `lint` (ESLint, `nuxt typecheck`), `test` (Vitest, `postgres:18-alpine` service), `e2e` (production build, migrations, seeder, Playwright Chromium and WebKit), `image` (build of `Dockerfile.prod` without push, if `docker-build`).                   |
+| `checks.flow.yml`  | `pull_request` to `develop` and `main`, `push` to `develop`                                                                    | Includes `checks.inc.yml`. Per-branch concurrency, `cancel-in-progress: true`.                                                                                                                                                                                                                             |
+| `publish.inc.yml`  | `workflow_call`, input `image-tag`, secrets `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`                                            | Docker Hub login, `docker compose --env-file .env.example --profile prod build --pull app-prod` then `push app-prod`, with `IMAGE_REGISTRY` and `IMAGE_TAG` provided by the job environment (taking precedence over the file).                                                                             |
+| `deploy.inc.yml`   | `workflow_call`, input `image-tag`, SSH secrets, `PORT`, `NUXT_PUBLIC_URL`, `DB_PASSWORD`, `DEPLOY_PATH`, `DOCKERHUB_USERNAME` | Key and `known_hosts` written on the runner, `docker-compose.yml` copied with `scp`, `.env` written over `ssh` (`umask 077`), then on the VPS: `docker compose --profile prod pull`, `docker compose --profile prod up -d --remove-orphans --wait`, `docker image prune -f`.                               |
+| `release.flow.yml` | `push` to `main`; `schedule` on the 1st of each month at 04:17 UTC (`17 4 1 * *`); `workflow_dispatch`                         | `guard` job that fails if `github.ref` is not `refs/heads/main`, then `checks.inc.yml` (`docker-build: false`), `publish.inc.yml` and `deploy.inc.yml`, with `image-tag: ${{ github.sha }}-${{ github.run_id }}`. Concurrency group `release`, `cancel-in-progress: false`: two deployments never overlap. |
 
-- `checks.inc.yml` est inclus par deux flows ; `publish` et `deploy` sont des étapes standard isolées derrière une interface d'entrées et de secrets.
-- `publish` dépend de tous les jobs de `checks.inc.yml` : un seul en échec, `audit` compris, bloque la publication et donc le déploiement. Sur une pull request, le même échec bloque la fusion via les contrôles requis.
-- `--wait` fait échouer le job si un service n'atteint pas l'état sain : un déploiement cassé apparaît en rouge dans Actions.
-- SSH et SCP sont appelés directement sur le runner, sans action tierce. Les actions Docker officielles (`docker/login-action`, `docker/setup-buildx-action`) sont épinglées par SHA de commit.
-- `actionlint` est lancé sur `.github/workflows/` quand le dossier change.
+- `checks.inc.yml` is included by two flows; `publish` and `deploy` are standard stages isolated behind an interface of inputs and secrets.
+- `publish` depends on every job in `checks.inc.yml`: a single failure, `audit` included, blocks publishing and therefore deployment. On a pull request, the same failure blocks the merge through the required checks.
+- `--wait` fails the job if a service does not reach a healthy state: a broken deployment shows up red in Actions.
+- SSH and SCP are invoked directly on the runner, without any third-party action. The official Docker actions (`docker/login-action`, `docker/setup-buildx-action`) are pinned by commit SHA.
+- `actionlint` runs on `.github/workflows/` whenever that directory changes.
 
-### Audit des dépendances
+### Dependency audit
 
-- Le job `audit` exécute `npm audit --audit-level=critical` sur tout le lockfile, dépendances de dev comprises : les outils de build et de test s'exécutent en CI et dans l'étape de build de l'image. Il échoue dès qu'une vulnérabilité de gravité critique est connue ; les gravités inférieures sont affichées sans bloquer.
-- L'audit lit la base d'avis du registre npm au moment du run : un contrôle peut passer au rouge sans aucun changement de code, sur une pull request comme sur le redéploiement mensuel.
-- npm audit n'a pas de liste d'exceptions. Une vulnérabilité critique sans correctif se traite par la mise à jour ou le retrait de la dépendance, par un `overrides` dans `package.json` vers une version saine, ou par une modification explicite du seuil dans `checks.inc.yml`.
-- Une indisponibilité du service d'audit du registre fait échouer le job et bloque le déploiement ; il suffit de relancer le job.
+- The `audit` job runs `npm audit --audit-level=critical` against the whole lockfile, dev dependencies included: build and test tooling runs in CI and in the image build stage. It fails as soon as a critical-severity vulnerability is known; lower severities are reported without blocking.
+- The audit reads the npm registry advisory database at run time: a check can turn red without any code change, on a pull request as well as on the monthly redeploy.
+- npm audit has no exception list. An unfixed critical vulnerability is handled by updating or removing the dependency, by an `overrides` entry in `package.json` pointing to a safe version, or by an explicit change of the threshold in `checks.inc.yml`.
+- An outage of the registry audit service fails the job and blocks the deployment; re-running the job is enough.
 
-### Redéploiement mensuel
+### Monthly redeploy
 
-- Le 1er de chaque mois à 04:17 UTC, `release.flow.yml` exécute sur le dernier commit de `main` exactement la chaîne d'un push : contrôles (audit compris), publication, déploiement.
-- Objectif : appliquer les correctifs des images de base sans changement de code. L'image de l'app est reconstruite sur la dernière `node:26-alpine` (`build --pull`) ; sur le VPS, `docker compose --profile prod pull` récupère la dernière `postgres:18-alpine` et `up -d` recrée `db` si elle a changé. Les versions correctives de PostgreSQL 18 sont compatibles avec le volume existant.
-- Les dépendances npm ne changent pas : `npm ci` installe le `package-lock.json` commité. Les mettre à jour reste un changement de code.
-- Le redéploiement recrée les conteneurs dont l'image a changé : l'API est indisponible quelques secondes, pendant lesquelles la PWA continue sur sa réserve (FEED-16).
-- Une vulnérabilité critique sans correctif bloque aussi ce run, donc les correctifs des images de base, jusqu'à ce que l'audit repasse.
-- GitHub n'exécute `schedule` que sur la branche par défaut du dépôt, qui doit rester `main`. Si elle change, le job `guard` fait échouer le run au lieu de déployer une autre branche.
-- GitHub envoie l'échec d'un run planifié à la personne qui a modifié en dernier la ligne `cron` du workflow, pas à toute l'équipe.
-- La minute 17 évite le début d'heure, où GitHub retarde voire abandonne des runs planifiés sous forte charge.
-- Si le dépôt est public, GitHub désactive les workflows planifiés après 60 jours sans activité sur le dépôt : le redéploiement mensuel s'arrête jusqu'à sa réactivation dans l'onglet Actions.
-- `workflow_dispatch` lance la même chaîne à la main sur `main`, par exemple pour appliquer sans attendre le correctif d'une image de base.
+- On the 1st of each month at 04:17 UTC, `release.flow.yml` runs exactly the same pipeline as a push, on the latest commit of `main`: checks (audit included), publish, deployment.
+- Purpose: apply base image patches without any code change. The app image is rebuilt on the latest `node:26-alpine` (`build --pull`); on the VPS, `docker compose --profile prod pull` fetches the latest `postgres:18-alpine` and `up -d` recreates `db` if that image changed. PostgreSQL 18 patch releases are compatible with the existing volume.
+- npm dependencies do not change: `npm ci` installs the committed `package-lock.json`. Updating them remains a code change.
+- The redeploy recreates the containers whose image changed: the API is unavailable for a few seconds, during which the PWA keeps running on its reserve (FEED-16).
+- An unfixed critical vulnerability also blocks this run, and with it the base image patches, until the audit passes again.
+- GitHub runs `schedule` only on the repository's default branch, which must remain `main`. If it changes, the `guard` job fails the run instead of deploying another branch.
+- GitHub notifies the failure of a scheduled run to the person who last modified the workflow's `cron` line, not to the whole team.
+- Minute 17 avoids the top of the hour, when GitHub delays or even drops scheduled runs under heavy load.
+- If the repository is public, GitHub disables scheduled workflows after 60 days without activity on the repository: the monthly redeploy stops until it is re-enabled in the Actions tab.
+- `workflow_dispatch` runs the same pipeline manually on `main`, for example to apply a base image patch without waiting.
 
-## Prérequis sur le VPS
+## VPS prerequisites
 
-- Docker Engine et Compose 2.22 ou plus récent.
-- `SSH_USER` dédié au déploiement, authentification par clé uniquement, membre du groupe `docker`. Ce groupe équivaut à un accès root sur l'hôte : la clé de déploiement doit être traitée comme telle.
-- `DEPLOY_PATH` créé et appartenant à `SSH_USER`.
-- Apache 2.4 avec `mod_ssl`, `mod_proxy`, `mod_proxy_http`, `mod_headers` ; certificat TLS déjà géré sur l'hôte.
-- Sortie HTTPS autorisée vers Docker Hub et vers les sources.
+- Docker Engine and Compose 2.22 or later.
+- `SSH_USER` dedicated to deployment, key-based authentication only, member of the `docker` group. This group is equivalent to root access on the host: the deployment key must be treated as such.
+- `DEPLOY_PATH` created and owned by `SSH_USER`.
+- Apache 2.4 with `mod_ssl`, `mod_proxy`, `mod_proxy_http`, `mod_headers`; TLS certificate already managed on the host.
+- Outbound HTTPS allowed to Docker Hub and to the sources.
 
 ## Apache
 
-- `apache.conf`, à la racine du dépôt, est la copie versionnée du virtual host de production. La CI ne le déploie jamais. Toute modification est appliquée à la main sur le VPS (`apachectl configtest`, puis rechargement) et reportée dans le dépôt dans la même pull request, pour que les deux restent identiques.
-- Le port du proxy y est écrit en dur : il doit valoir le secret `PORT`. Changer l'un impose de changer l'autre.
-- Apache ne porte que le TLS, la redirection HTTP vers HTTPS, HSTS, la limite de taille de requête et le proxy. Les autres en-têtes de sécurité et de cache sont posés par l'app (voir [architecture.md](architecture.md#sécurité)).
-- `mod_proxy_http` ajoute l'IP du client en dernière position de `X-Forwarded-For`, que l'app utilise pour la limitation de débit.
+- `apache.conf`, at the repository root, is the version-controlled copy of the production virtual host. CI never deploys it. Any change is applied by hand on the VPS (`apachectl configtest`, then reload) and carried over to the repository in the same pull request, so that the two stay identical.
+- The proxy port is hardcoded in it: it must equal the `PORT` secret. Changing one requires changing the other.
+- Apache handles only TLS, the HTTP to HTTPS redirect, HSTS, the request size limit and the proxy. The other security and cache headers are set by the app (see [architecture.md](architecture.md#security)).
+- `mod_proxy_http` appends the client IP as the last entry of `X-Forwarded-For`, which the app uses for rate limiting.
 
-Contenu attendu, à remplacer par la copie réelle du serveur :
+Expected contents, to be replaced with the actual copy from the server:
 
 ```apache
 <VirtualHost *:80>
@@ -142,24 +142,24 @@ Contenu attendu, à remplacer par la copie réelle du serveur :
 </VirtualHost>
 ```
 
-## Premier déploiement
+## First deployment
 
-1. Enregistrement DNS du sous-domaine vers le VPS ; certificat TLS émis par l'outillage existant de l'hôte.
-2. Virtual host installé depuis `apache.conf`, `apachectl configtest`, rechargement d'Apache.
-3. Utilisateur de déploiement, clé publique autorisée, `DEPLOY_PATH` créé.
-4. Secrets GitHub créés (tableau ci-dessus).
-5. Push sur `main` : le workflow `release` teste, publie et déploie.
-6. Vérification : `docker compose --profile prod ps` dans `DEPLOY_PATH`, tous les services `running`, `app-prod` et `db` `healthy` ; les journaux de `aggregator-prod` montrent la première collecte.
+1. DNS record pointing the subdomain to the VPS; TLS certificate issued by the host's existing tooling.
+2. Virtual host installed from `apache.conf`, `apachectl configtest`, Apache reload.
+3. Deployment user, authorized public key, `DEPLOY_PATH` created.
+4. GitHub secrets created (table above).
+5. Push to `main`: the `release` workflow tests, publishes and deploys.
+6. Check: `docker compose --profile prod ps` in `DEPLOY_PATH`, all services `running`, `app-prod` and `db` `healthy`; the `aggregator-prod` logs show the first collection.
 
-## Retour arrière
+## Rollback
 
-- Méthode normale : `git revert` du commit fautif sur `main`. Le push déclenche un déploiement ordinaire.
-- Les migrations vont uniquement vers l'avant. Redéployer une image antérieure à une migration peut échouer sur le nouveau schéma ; dans ce cas, le revert doit inclure une migration inverse, ou la base est vidée (la base est jetable, avec les conséquences de AGG-06).
+- Standard method: `git revert` the faulty commit on `main`. The push triggers a regular deployment.
+- Migrations are forward-only. Redeploying an image that predates a migration can fail against the new schema; in that case, the revert must include a reverse migration, or the database is wiped (the database is disposable, with the consequences set out in AGG-06).
 
-## Exploitation
+## Operations
 
-- Journaux : `docker compose --profile prod logs -f app-prod aggregator-prod` dans `DEPLOY_PATH`. L'agrégateur écrit une ligne JSON par source et par collecte.
-- Supervision : journaux uniquement, sans alerte. Une source en échec ou un agrégateur arrêté passe inaperçu tant que personne ne consulte les journaux ; c'est une limite acceptée.
-- Collecte immédiate : `docker compose --profile prod exec aggregator-prod node dist/aggregator.mjs --once`.
-- Vider la base de production : `docker compose --profile prod down`, `docker volume rm veyro_db-data`, puis `docker compose --profile prod up -d --wait`. Les migrations recréent le schéma au démarrage de `app-prod` et l'agrégateur recollecte aussitôt. Conséquences fonctionnelles décrites en AGG-06. Opération destructive : à n'exécuter que sur décision explicite.
-- Disque : `docker image prune -f` à chaque déploiement ; à 90 jours de rétention, la base reste de l'ordre de quelques dizaines de Mo.
+- Logs: `docker compose --profile prod logs -f app-prod aggregator-prod` in `DEPLOY_PATH`. The aggregator writes one JSON line per source and per collection.
+- Monitoring: logs only, no alerting. A failing source or a stopped aggregator goes unnoticed as long as nobody reads the logs; this is an accepted limitation.
+- Immediate collection: `docker compose --profile prod exec aggregator-prod node dist/aggregator.mjs --once`.
+- Wiping the production database: `docker compose --profile prod down`, `docker volume rm veyro_db-data`, then `docker compose --profile prod up -d --wait`. Migrations recreate the schema when `app-prod` starts and the aggregator collects again right away. Functional consequences are described in AGG-06. Destructive operation: run it only on an explicit decision.
+- Disk: `docker image prune -f` on every deployment; with 90-day retention, the database stays on the order of a few tens of MB.

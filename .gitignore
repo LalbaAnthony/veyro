@@ -1,0 +1,26 @@
+# Claude Code: personal settings, and the Impeccable skill with its subagents, installed locally
+.claude/settings.local.json
+.claude/skills/
+.claude/agents/
+
+# Impeccable: local consent file
+.impeccable/config.local.json
+
+# Environment (docs/development.md: copied from .env.example, never committed)
+.env
+
+# Dependencies and build output
+node_modules/
+.nuxt/
+.output/
+.data/
+dist/
+
+# Tests
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Logs
+*.log

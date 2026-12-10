@@ -1,0 +1,559 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T11:25:33.420Z",
+  "title": "Design System: Veyro",
+  "extensions": {
+    "colorMeta": {
+      "shell": {
+        "role": "neutral",
+        "displayName": "Logo near-black",
+        "canonical": "oklch(14.9% 0.013 292.4)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#252527",
+          "#424146",
+          "#616067",
+          "#828189",
+          "#A5A4AA",
+          "#C9C9CC",
+          "#EEEEF0"
+        ]
+      },
+      "shell-raised": {
+        "role": "neutral",
+        "displayName": "Raised near-black",
+        "canonical": "oklch(21.9% 0.018 290.0)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#252528",
+          "#424148",
+          "#61606A",
+          "#82818B",
+          "#A5A4AC",
+          "#C9C8CD",
+          "#EEEEF0"
+        ]
+      },
+      "shell-line": {
+        "role": "neutral",
+        "displayName": "Line on dark",
+        "canonical": "oklch(34.8% 0.023 292.2)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#252429",
+          "#424149",
+          "#615F6C",
+          "#82808D",
+          "#A5A4AD",
+          "#C9C8CE",
+          "#EEEEF1"
+        ]
+      },
+      "shell-ink": {
+        "role": "neutral",
+        "displayName": "Cold white on dark",
+        "canonical": "oklch(97.4% 0.005 275.0)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252526",
+          "#414244",
+          "#606164",
+          "#818285",
+          "#A4A5A7",
+          "#C9C9CA",
+          "#EEEEEF"
+        ]
+      },
+      "shell-ink-muted": {
+        "role": "neutral",
+        "displayName": "Secondary ink on dark",
+        "canonical": "oklch(73.5% 0.021 292.0)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#252429",
+          "#424149",
+          "#615F6B",
+          "#82808D",
+          "#A5A4AD",
+          "#C9C8CE",
+          "#EEEEF0"
+        ]
+      },
+      "cover": {
+        "role": "neutral",
+        "displayName": "Cold white",
+        "canonical": "oklch(97.4% 0.005 275.0)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252526",
+          "#414244",
+          "#606164",
+          "#818285",
+          "#A4A5A7",
+          "#C9C9CA",
+          "#EEEEEF"
+        ]
+      },
+      "cover-dark": {
+        "role": "neutral",
+        "displayName": "Dimmed cover",
+        "canonical": "oklch(27.0% 0.018 289.7)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#252528",
+          "#424148",
+          "#61606A",
+          "#82818C",
+          "#A5A4AC",
+          "#C9C8CD",
+          "#EEEEF0"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Near-black ink",
+        "canonical": "oklch(14.9% 0.013 292.4)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#252527",
+          "#424146",
+          "#616067",
+          "#828189",
+          "#A5A4AA",
+          "#C9C9CC",
+          "#EEEEF0"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Secondary ink",
+        "canonical": "oklch(41.8% 0.027 293.8)",
+        "tonalRamp": [
+          "#0B0B0D",
+          "#252429",
+          "#42404A",
+          "#625F6D",
+          "#83808F",
+          "#A5A3AF",
+          "#C9C8CF",
+          "#EEEEF1"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Light ink",
+        "canonical": "oklch(94.3% 0.009 292.8)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#252527",
+          "#424145",
+          "#616066",
+          "#828187",
+          "#A5A4A8",
+          "#C9C9CB",
+          "#EEEEEF"
+        ]
+      },
+      "ink-muted-dark": {
+        "role": "neutral",
+        "displayName": "Secondary ink, dark mode",
+        "canonical": "oklch(73.5% 0.021 292.0)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#252429",
+          "#424149",
+          "#615F6B",
+          "#82808D",
+          "#A5A4AD",
+          "#C9C8CE",
+          "#EEEEF0"
+        ]
+      },
+      "band-neutral": {
+        "role": "neutral",
+        "displayName": "Neutral band",
+        "canonical": "oklch(87.6% 0.012 291.3)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#252527",
+          "#424146",
+          "#616067",
+          "#828188",
+          "#A5A4AA",
+          "#C9C9CC",
+          "#EEEEF0"
+        ]
+      },
+      "band-neutral-dark": {
+        "role": "neutral",
+        "displayName": "Neutral band, dark mode",
+        "canonical": "oklch(34.8% 0.023 292.2)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#252429",
+          "#424149",
+          "#615F6C",
+          "#82808D",
+          "#A5A4AD",
+          "#C9C8CE",
+          "#EEEEF1"
+        ]
+      },
+      "danger": {
+        "role": "error",
+        "displayName": "Error red",
+        "canonical": "oklch(51.2% 0.169 32.2)",
+        "tonalRamp": [
+          "#140705",
+          "#3E1811",
+          "#6F271B",
+          "#A43724",
+          "#CB5B46",
+          "#DF8C7B",
+          "#EFBBB0",
+          "#FEE9E5"
+        ]
+      },
+      "danger-dark": {
+        "role": "error",
+        "displayName": "Error red, dark mode",
+        "canonical": "oklch(75.7% 0.147 32.3)",
+        "tonalRamp": [
+          "#130806",
+          "#3B1A14",
+          "#6A2D21",
+          "#9D402F",
+          "#C3624F",
+          "#D89081",
+          "#EABDB3",
+          "#FDEAE5"
+        ]
+      },
+      "theme-dev": {
+        "role": "primary",
+        "displayName": "Dev blue",
+        "canonical": "oklch(64.7% 0.109 249.1)",
+        "tonalRamp": [
+          "#060C12",
+          "#152638",
+          "#234464",
+          "#316595",
+          "#5387B9",
+          "#84A9CE",
+          "#B6CCE3",
+          "#E6F0F9"
+        ]
+      },
+      "theme-ai": {
+        "role": "primary",
+        "displayName": "AI violet",
+        "canonical": "oklch(57.4% 0.198 284.7)",
+        "tonalRamp": [
+          "#0A0917",
+          "#221E46",
+          "#3D347F",
+          "#5B4BBD",
+          "#7A6EE4",
+          "#9D9AEF",
+          "#C3C3F7",
+          "#ECEDFE"
+        ]
+      },
+      "theme-infra": {
+        "role": "primary",
+        "displayName": "Infra turquoise",
+        "canonical": "oklch(73.5% 0.109 190.5)",
+        "tonalRamp": [
+          "#040D0D",
+          "#072B29",
+          "#044D4A",
+          "#06706C",
+          "#25948F",
+          "#71B3AF",
+          "#ACD2CF",
+          "#E3F2F1"
+        ]
+      },
+      "theme-oss": {
+        "role": "primary",
+        "displayName": "Open source green",
+        "canonical": "oklch(83.4% 0.175 162.0)",
+        "tonalRamp": [
+          "#020F08",
+          "#022D1C",
+          "#014F34",
+          "#04734E",
+          "#019A69",
+          "#5FBA90",
+          "#A4D7BD",
+          "#E0F4E9"
+        ]
+      },
+      "theme-security": {
+        "role": "primary",
+        "displayName": "Security vermilion",
+        "canonical": "oklch(61.8% 0.194 32.6)",
+        "tonalRamp": [
+          "#160704",
+          "#41150D",
+          "#752111",
+          "#AC2B13",
+          "#D45239",
+          "#E68774",
+          "#F4B9AC",
+          "#FFE9E4"
+        ]
+      },
+      "theme-news": {
+        "role": "primary",
+        "displayName": "Tech news ochre",
+        "canonical": "oklch(77.6% 0.142 77.4)",
+        "tonalRamp": [
+          "#100A03",
+          "#332103",
+          "#593C02",
+          "#815802",
+          "#AB770B",
+          "#C49E64",
+          "#DCC6A4",
+          "#F7EDDF"
+        ]
+      },
+      "on-theme-ai": {
+        "role": "neutral",
+        "displayName": "White on AI violet",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "cover-title": {
+        "displayName": "Cover title",
+        "purpose": "The article title, always at the same position; 36 px on desktop."
+      },
+      "band-source": {
+        "displayName": "Band source",
+        "purpose": "The source name, at the bottom left of the first field, in its original case."
+      },
+      "band-label": {
+        "displayName": "Band label",
+        "purpose": "The theme name in capitals, at the top left of each field."
+      },
+      "list-title": {
+        "displayName": "List title",
+        "purpose": "The title in Search, History and Favorites rows."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "The excerpt, cut at the last full line."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "The date, under the rule."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Source and date in lists."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "The primary button."
+      },
+      "action-label": {
+        "displayName": "Action label",
+        "purpose": "Favorite, Share, Discussion, under the icon."
+      },
+      "nav-label": {
+        "displayName": "Tab label",
+        "purpose": "Mobile tab bar."
+      },
+      "cartouche": {
+        "displayName": "Cartouche",
+        "purpose": "The theme in capitals in lists."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel",
+        "value": "0 12px 32px rgba(11, 10, 16, 0.45)",
+        "purpose": "Confirmation dialog above the content. Provisional."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "State changes of controls (color, background)."
+      },
+      {
+        "name": "duration-state",
+        "value": "150ms",
+        "purpose": "Duration of state changes; no motion animation."
+      },
+      {
+        "name": "feed-transition",
+        "value": "native scroll-snap",
+        "purpose": "Moving from one cover to the next: native scrolling with snapping, no added animation."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "0px"
+      },
+      {
+        "name": "medium",
+        "value": "600px"
+      },
+      {
+        "name": "expanded",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Cover",
+      "kind": "card",
+      "refersTo": "cover",
+      "description": "The fixed template of a feed article: theme band, title, rule, date, excerpt. Synthetic sample data.",
+      "html": "<article class=\"ds-cover\" lang=\"en\"><div class=\"ds-band\"><div class=\"ds-band-field ds-t-dev\"><span class=\"ds-band-label\">Dev</span><span class=\"ds-band-source\">Hacker News</span></div><div class=\"ds-band-field ds-t-news\"><span class=\"ds-band-label\">Tech news</span></div></div><div class=\"ds-cover-body\"><h2 class=\"ds-cover-title\">Why we stopped using useEffect for data fetching in our React Native app</h2><p class=\"ds-cover-meta\">5 hours ago</p></div></article>",
+      "css": ".ds-cover { font-family: Archivo, system-ui, sans-serif; width: 360px; background: #F5F6FA; color: #0B0A10; border-radius: 0; } .ds-band { display: flex; height: 140px; } .ds-band-field { display: flex; flex-direction: column; justify-content: space-between; padding: 14px 20px 16px; } .ds-band-field:first-child { flex: 2 1 0; } .ds-band-field + .ds-band-field { flex: 1 1 0; padding: 14px; } .ds-t-dev { background: #5693CE; color: #0B0A10; } .ds-t-news { background: #E8A93A; color: #0B0A10; } .ds-band-label { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1; } .ds-band-source { font-size: 22px; font-weight: 600; line-height: 1.15; } .ds-cover-body { padding: 22px 20px 20px; } .ds-cover-title { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.12; letter-spacing: -0.015em; } .ds-cover-meta { margin: 16px 0 0; padding-top: 10px; border-top: 1px solid #0B0A10; font-size: 15px; color: #4D4A5A; }"
+    },
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "\"Open article\" and the state actions; one per screen.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Open article <svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/></svg></button>",
+      "css": ".ds-btn-primary { font-family: Archivo, system-ui, sans-serif; width: 320px; height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 2px; background: #0B0A10; color: #F5F6FA; font-size: 17px; font-weight: 600; letter-spacing: 0.005em; cursor: pointer; transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-primary:hover { background: #26252F; } .ds-btn-primary:focus-visible { outline: 2px solid #0B0A10; outline-offset: 2px; box-shadow: 0 0 0 5px #F5F6FA; }"
+    },
+    {
+      "name": "Action buttons",
+      "kind": "button",
+      "refersTo": "button-action",
+      "description": "Favorite (pressed), Share, Discussion: icon above the label, no background.",
+      "html": "<div class=\"ds-actions\"><button class=\"ds-btn-action\" type=\"button\" aria-pressed=\"true\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6.5 3.5h11v17l-5.5-4-5.5 4z\"/></svg>Favorite</button><button class=\"ds-btn-action\" type=\"button\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5v11M7.5 8 12 3.5 16.5 8M5 13v6.5h14V13\"/></svg>Share</button><button class=\"ds-btn-action\" type=\"button\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16v11H9.5L4 20.5z\"/></svg>Discussion</button></div>",
+      "css": ".ds-actions { display: flex; padding: 8px; background: #F5F6FA; } .ds-btn-action { font-family: Archivo, system-ui, sans-serif; width: 72px; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; border-radius: 2px; background: transparent; color: #0B0A10; font-size: 12px; font-weight: 600; letter-spacing: 0.01em; cursor: pointer; transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-action:hover { background: rgba(11, 10, 16, 0.06); } .ds-btn-action[aria-pressed=\"true\"] svg { fill: currentColor; } .ds-btn-action:focus-visible { outline: 2px solid #0B0A10; outline-offset: 2px; }"
+    },
+    {
+      "name": "Theme cartouches",
+      "kind": "chip",
+      "refersTo": "cartouche",
+      "description": "The band carried into lists, one field per theme.",
+      "html": "<div class=\"ds-cartouches\"><span class=\"ds-cartouche\" style=\"background:#5693CE;color:#0B0A10\">Dev</span><span class=\"ds-cartouche\" style=\"background:#715EE6;color:#FFFFFF\">AI</span><span class=\"ds-cartouche\" style=\"background:#40BFB9;color:#0B0A10\">Infra</span><span class=\"ds-cartouche\" style=\"background:#2AEBA5;color:#0B0A10\">Open source</span><span class=\"ds-cartouche\" style=\"background:#E2492D;color:#0B0A10\">Security</span><span class=\"ds-cartouche\" style=\"background:#E8A93A;color:#0B0A10\">Tech news</span></div>",
+      "css": ".ds-cartouches { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; background: #F5F6FA; } .ds-cartouche { font-family: Archivo, system-ui, sans-serif; display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 0; font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }"
+    },
+    {
+      "name": "List row",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "Search, History, Favorites: cartouches and source, title, date, Favorite on the right.",
+      "html": "<div class=\"ds-row\"><div class=\"ds-row-tags\"><span class=\"ds-row-cartouche\">Security</span><span class=\"ds-row-source\">CERT-FR (ANSSI)</span></div><p class=\"ds-row-title\" lang=\"fr\">Multiples vulnérabilités dans le noyau Linux d'Ubuntu</p><p class=\"ds-row-date\">52 minutes ago</p><button class=\"ds-row-fav\" type=\"button\" aria-label=\"Favorite\" aria-pressed=\"false\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6.5 3.5h11v17l-5.5-4-5.5 4z\"/></svg></button></div>",
+      "css": ".ds-row { font-family: Archivo, system-ui, sans-serif; width: 358px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 16px; background: #F5F6FA; color: #0B0A10; border-bottom: 1px solid rgba(11, 10, 16, 0.14); } .ds-row-tags { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; } .ds-row-cartouche { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; background: #E2492D; color: #0B0A10; font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; } .ds-row-source { font-size: 13px; color: #4D4A5A; } .ds-row-title { grid-column: 1; margin: 2px 0 0; font-size: 17px; font-weight: 600; line-height: 1.32; } .ds-row-date { grid-column: 1; margin: 0; font-size: 13px; color: #4D4A5A; } .ds-row-fav { grid-column: 2; grid-row: 1 / span 3; align-self: center; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 2px; background: transparent; color: #0B0A10; cursor: pointer; } .ds-row-fav:hover { background: rgba(11, 10, 16, 0.06); } .ds-row-fav:focus-visible { outline: 2px solid #0B0A10; outline-offset: 2px; }"
+    },
+    {
+      "name": "Tab bar",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "Mobile navigation: Feed, Search, Favorites, History, More.",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"Main navigation\"><a class=\"ds-tab\" href=\"#\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"1\"/><path d=\"M5 8.5h14\"/></svg>Feed</a><a class=\"ds-tab\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"m16 16 4.5 4.5\"/></svg>Search</a><a class=\"ds-tab\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6.5 3.5h11v17l-5.5-4-5.5 4z\"/></svg>Favorites</a><a class=\"ds-tab\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></svg>History</a><a class=\"ds-tab\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"5.5\" cy=\"12\" r=\"1.25\"/><circle cx=\"12\" cy=\"12\" r=\"1.25\"/><circle cx=\"18.5\" cy=\"12\" r=\"1.25\"/></svg>More</a></nav>",
+      "css": ".ds-tabs { font-family: Archivo, system-ui, sans-serif; width: 390px; height: 60px; display: grid; grid-template-columns: repeat(5, 1fr); background: #0B0A10; } .ds-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #A9A7B6; font-size: 11.5px; font-weight: 600; text-decoration: none; transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-tab:hover { color: #F5F6FA; } .ds-tab[aria-current=\"page\"] { color: #F5F6FA; } .ds-tab[aria-current=\"page\"]::before { content: \"\"; position: absolute; top: 0; left: 50%; width: 24px; height: 3px; margin-left: -12px; background: #F5F6FA; } .ds-tab:focus-visible { outline: 2px solid #F5F6FA; outline-offset: -4px; }"
+    },
+    {
+      "name": "Sidebar navigation",
+      "kind": "nav",
+      "refersTo": "rail-link",
+      "description": "Desktop navigation from 1024 px, all seven pages.",
+      "html": "<nav class=\"ds-rail\" aria-label=\"Main navigation\"><a class=\"ds-rail-link\" href=\"#\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"1\"/><path d=\"M5 8.5h14\"/></svg>Feed</a><a class=\"ds-rail-link\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"m16 16 4.5 4.5\"/></svg>Search</a><a class=\"ds-rail-link\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6.5 3.5h11v17l-5.5-4-5.5 4z\"/></svg>Favorites</a><a class=\"ds-rail-link\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></svg>History</a></nav>",
+      "css": ".ds-rail { font-family: Archivo, system-ui, sans-serif; width: 240px; display: flex; flex-direction: column; gap: 2px; padding: 12px; background: #0B0A10; } .ds-rail-link { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 2px; color: #A9A7B6; font-size: 15px; font-weight: 600; text-decoration: none; transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-rail-link:hover { color: #F5F6FA; } .ds-rail-link[aria-current=\"page\"] { background: #1A1922; color: #F5F6FA; } .ds-rail-link:focus-visible { outline: 2px solid #F5F6FA; outline-offset: 2px; }"
+    },
+    {
+      "name": "Non-blocking notice",
+      "kind": "custom",
+      "refersTo": "notice",
+      "description": "Rate limiting, installation prompt on iOS, copy confirmation.",
+      "html": "<div class=\"ds-notice\" role=\"status\">Install Veyro: tap Share, then \"Add to Home Screen\". <button class=\"ds-notice-close\" type=\"button\">Close</button></div>",
+      "css": ".ds-notice { font-family: Archivo, system-ui, sans-serif; width: 358px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 2px; background: #1A1922; color: #F5F6FA; font-size: 15px; line-height: 1.35; } .ds-notice-close { font-family: Archivo, system-ui, sans-serif; margin-left: auto; height: 36px; padding: 0 12px; border: 1px solid #3A3845; border-radius: 2px; background: transparent; color: #F5F6FA; font-size: 14px; font-weight: 600; cursor: pointer; } .ds-notice-close:hover { border-color: #A9A7B6; } .ds-notice-close:focus-visible { outline: 2px solid #F5F6FA; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The pocket paperback series",
+    "overview": "Every article is set in the same cover template, like the volumes of a pocket paperback series: a flat band of strong color at the top, the title at a fixed position, a rule, the date, the excerpt. From one article to the next only the band color changes, so the eye knows where each piece of information sits before reading anything. The cold-white cover rests on the logo's near-black, which also carries all of the navigation.\n\nThe system serves an Operate screen: judge an article at a glance, then open it or move on. The paperback world lends four things and only these: type (a single typeface, capitals reserved for labels), palette (six theme fields on a neutral ground), density (one cover per screen, plenty of air) and one signature move (the fixed template). Layout, navigation and controls stay the mobile web standards: tab bar, sidebar navigation, buttons.\n\nRejections confirmed by the user: the terminal or hacker costume (black background with a monospace font, phosphor green, blinking prompt), news-site urgency, the overlaid icon column of social networks.",
+    "keyCharacteristics": [
+      "A single cover template, never varied.",
+      "Six theme fields, the only vivid color in the system.",
+      "Cold-white cover on near-black; a dimmed cover in dark mode, bands unchanged.",
+      "One typeface, Archivo, two weights (400 and 600), self-hosted.",
+      "Sharp corners, no shadow on covers, no texture."
+    ],
+    "rules": [
+      {
+        "name": "The Band-Only Rule",
+        "body": "The six theme colors appear only in cover bands, list cartouches and the theme markers of the Sources and Preferences pages. Never as text, button, icon or page background.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-on-Band Rule",
+        "body": "Band text is near-black, except on AI violet, which takes white. Measured contrast: dev 6.07, AI 4.72, infra 8.80, open source 12.70, security 4.91, tech news 9.55. A new theme color only comes in with its ratio checked at 4.5 or more.",
+        "section": "colors"
+      },
+      {
+        "name": "The Cold Cover Rule",
+        "body": "The light cover is a cold white, never cream, paper or ivory.",
+        "section": "colors"
+      },
+      {
+        "name": "The Original Case Rule",
+        "body": "Titles and source names keep their original case: in capitals, `eBPF`, `iOS` or `useEffect` become wrong. Capitals are reserved for the theme labels of bands and cartouches.",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Eyebrow Rule",
+        "body": "No small-capitals label above a heading outside the band. The band is a structural field, not a decorative tag.",
+        "section": "typography"
+      },
+      {
+        "name": "The French Spacing Rule",
+        "body": "In the French locale, a narrow no-break space before « ; ! ? », a no-break space before « : », inside « » quotes and between a number and its unit (3 h, 40 s, 52 min).",
+        "section": "typography"
+      },
+      {
+        "name": "The Fixed Template Rule",
+        "body": "No cover departs from the template: the title always starts at the same place and no information moves with the length of the content. The excerpt gets cut, it never pushes anything.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Cover Rule",
+        "body": "No shadow, gradient or texture on covers, bands and cartouches.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do set every article in the cover template: band (22 %, 96 to 184 px), title, 1 px rule, date, cut excerpt, actions in the thumb zone.",
+      "Do give each band its text color (near-black, white on AI violet) and check a contrast of at least 4.5 for any new color.",
+      "Do keep the order Favorite, Share, Discussion, and offer Previous and Next at every screen size.",
+      "Do carry the source's `lang` attribute on every cover and every list row.",
+      "Do style the browser surfaces: selection in AI violet (#715EE6) with white text, focus ring in the ink color of the surface."
+    ],
+    "donts": [
+      "Don't set a title or a source name in capitals.",
+      "Don't show a counter, a progress indicator or a \"seen\" mark in the feed.",
+      "Don't use the terminal costume: decorative monospace font, phosphor green, blinking prompt.",
+      "Don't borrow news-site urgency: \"breaking\", red badges, scrolling ticker.",
+      "Don't overlay an icon column on the content the way social networks do.",
+      "Don't mark a list row's theme with a side bar: the cartouche carries it.",
+      "Don't add a shadow, rounded corners, a gradient or a paper texture to a cover.",
+      "Don't repeat the logo on covers."
+    ]
+  }
+}

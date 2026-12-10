@@ -1,142 +1,142 @@
-# Veyro — Développement
+# Veyro — Development
 
-Environnement local, conventions de code, base de données et tests. La conception est décrite dans [architecture.md](architecture.md), la production dans [deployment.md](deployment.md).
+Local environment, code conventions, database and tests. The design is described in [architecture.md](architecture.md), production in [deployment.md](deployment.md).
 
-## Démarrage
+## Getting started
 
-Prérequis : Docker avec Compose 2.22 ou plus récent. Node 22 ou plus récent en local n'est utile qu'à l'éditeur et aux commandes lancées hors conteneur.
+Prerequisites: Docker with Compose 2.22 or later. A local Node 22 or later is only needed for the editor and for commands run outside a container.
 
 ```bash
 cp .env.example .env
 docker compose --profile dev up --build --watch
 ```
 
-L'app répond sur `http://localhost:<PORT>` (3000 avec `.env.example`). Pour peupler la base avec des articles factices :
+The app is served at `http://localhost:<PORT>` (3000 with `.env.example`). To populate the database with fake articles:
 
 ```bash
 docker compose --profile dev exec app-dev npm run db:seed
 ```
 
-## Variables d'environnement
+## Environment variables
 
-Un seul `.env` à la racine, ignoré par Git, copié depuis `.env.example` qui contient des valeurs de dev fonctionnelles :
+A single `.env` at the root, ignored by Git, copied from `.env.example`, which holds working dev values:
 
-| Variable          | Valeur de dev           | Rôle                                       |
+| Variable          | Dev value               | Purpose                                    |
 | ----------------- | ----------------------- | ------------------------------------------ |
-| `PORT`            | `3000`                  | Port hôte de l'app.                        |
-| `DB_PASSWORD`     | `veyro`                 | Mot de passe PostgreSQL.                   |
-| `NUXT_PUBLIC_URL` | `http://localhost:3000` | Cité dans le `User-Agent` de l'agrégateur. |
-| `IMAGE_REGISTRY`  | `docker.io/example`     | Utilisé par les services prod uniquement.  |
-| `IMAGE_TAG`       | `local`                 | Utilisé par les services prod uniquement.  |
+| `PORT`            | `3000`                  | Host port of the app.                      |
+| `DB_PASSWORD`     | `veyro`                 | PostgreSQL password.                       |
+| `NUXT_PUBLIC_URL` | `http://localhost:3000` | Included in the aggregator's `User-Agent`. |
+| `IMAGE_REGISTRY`  | `docker.io/example`     | Used by the prod services only.            |
+| `IMAGE_TAG`       | `local`                 | Used by the prod services only.            |
 
-Compose interpole tout le fichier quel que soit le profil actif : les variables des services prod doivent exister en dev. Aucune valeur n'a de repli dans les fichiers Docker (`${VAR:-...}` interdit) ; toute nouvelle variable est ajoutée à `.env.example` dans le même changement.
+Compose interpolates the whole file regardless of the active profile: the variables of the prod services must exist in dev. No value has a fallback in the Docker files (`${VAR:-...}` is forbidden); every new variable is added to `.env.example` in the same change.
 
-## Services de développement
+## Development services
 
-| Service          | Image                | Commande                              | Rôle                                                                                                                  |
-| ---------------- | -------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `app-dev`        | `Dockerfile.dev`     | migrations, puis `nuxt dev`           | SPA et API avec rechargement à chaud. Port publié : `${PORT}:3000`.                                                   |
-| `aggregator-dev` | `Dockerfile.dev`     | `tsx watch server/aggregator/main.ts` | Collecte réelle des sources, au démarrage puis toutes les heures. Attend que `app-dev` soit sain (migrations faites). |
-| `db`             | `postgres:18-alpine` |                                       | Partagé avec le profil prod, volume nommé `db-data`, port non publié.                                                 |
+| Service          | Image                | Command                               | Purpose                                                                                                                |
+| ---------------- | -------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `app-dev`        | `Dockerfile.dev`     | migrations, then `nuxt dev`           | SPA and API with hot reload. Published port: `${PORT}:3000`.                                                           |
+| `aggregator-dev` | `Dockerfile.dev`     | `tsx watch server/aggregator/main.ts` | Real collection of the sources, at startup and then every hour. Waits until `app-dev` is healthy (migrations applied). |
+| `db`             | `postgres:18-alpine` |                                       | Shared with the prod profile, named volume `db-data`, port not published.                                              |
 
-- Rechargement à chaud par `develop.watch` : `sync` de `app/`, `server/`, `shared/`, `i18n/` et `public/` vers le conteneur, `rebuild` sur `package-lock.json` et `Dockerfile.dev`. Les fichiers sont écrits dans le conteneur, ce qui donne au serveur de dev Nuxt et à `tsx watch` des événements natifs, sans scrutation sur un hôte Windows ou macOS.
-- Le websocket HMR passe par le port du serveur de dev ; aucun autre port n'est publié.
-- `aggregator-dev` interroge les vraies sources depuis le poste de développement, en respectant les mêmes intervalles qu'en production. Les articles factices du seeder et les articles réels coexistent dans la base de dev.
-- Accès à la base : `docker compose --profile dev exec db psql -U veyro veyro`. Pour publier le port Postgres sur l'hôte, utiliser un `docker-compose.override.yml` personnel (ignoré par Git).
+- Hot reload through `develop.watch`: `sync` of `app/`, `server/`, `shared/`, `i18n/` and `public/` into the container, `rebuild` on `package-lock.json` and `Dockerfile.dev`. Files are written inside the container, so the Nuxt dev server and `tsx watch` receive native file events, with no polling on a Windows or macOS host.
+- The HMR websocket goes through the dev server's port; no other port is published.
+- `aggregator-dev` queries the real sources from the development machine, honoring the same intervals as in production. The seeder's fake articles and real articles coexist in the dev database.
+- Database access: `docker compose --profile dev exec db psql -U veyro veyro`. To publish the Postgres port on the host, use a personal `docker-compose.override.yml` (ignored by Git).
 
-## Scripts npm
+## npm scripts
 
-| Script           | Commande                                                                   | Usage                                                 |
-| ---------------- | -------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `dev`            | `nuxt dev --host 0.0.0.0`                                                  | Serveur de dev (dans `app-dev`).                      |
-| `build`          | `nuxt build && npm run build:node`                                         | Build de production complet.                          |
-| `build:node`     | esbuild de `server/aggregator/main.ts` et `server/migrate.ts` vers `dist/` | Bundles autonomes, sans `node_modules` à l'exécution. |
-| `typecheck`      | `nuxt typecheck`                                                           | Vérification de types (vue-tsc).                      |
-| `lint`           | `eslint .`                                                                 |                                                       |
-| `test`           | `vitest run`                                                               | Unitaires et intégration.                             |
-| `test:e2e`       | `playwright test`                                                          | End-to-end.                                           |
-| `db:generate`    | `drizzle-kit generate`                                                     | Migration SQL depuis `server/db/schema.ts`.           |
-| `db:migrate`     | `tsx server/migrate.ts`                                                    | Applique les migrations.                              |
-| `db:seed`        | `tsx server/db/seed.ts`                                                    | Articles factices (dev uniquement).                   |
-| `aggregate`      | `tsx server/aggregator/main.ts --once`                                     | Une collecte immédiate, puis fin.                     |
-| `aggregator:dev` | `tsx watch server/aggregator/main.ts`                                      | Commande de `aggregator-dev`.                         |
+| Script           | Command                                                                             | Purpose                                           |
+| ---------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `dev`            | `nuxt dev --host 0.0.0.0`                                                           | Dev server (in `app-dev`).                        |
+| `build`          | `nuxt build && npm run build:node`                                                  | Full production build.                            |
+| `build:node`     | `server/aggregator/main.ts` and `server/migrate.ts` bundled by esbuild into `dist/` | Standalone bundles, no `node_modules` at runtime. |
+| `typecheck`      | `nuxt typecheck`                                                                    | Type checking (vue-tsc).                          |
+| `lint`           | `eslint .`                                                                          |                                                   |
+| `test`           | `vitest run`                                                                        | Unit and integration tests.                       |
+| `test:e2e`       | `playwright test`                                                                   | End-to-end tests.                                 |
+| `db:generate`    | `drizzle-kit generate`                                                              | SQL migration from `server/db/schema.ts`.         |
+| `db:migrate`     | `tsx server/migrate.ts`                                                             | Applies the migrations.                           |
+| `db:seed`        | `tsx server/db/seed.ts`                                                             | Fake articles (dev only).                         |
+| `aggregate`      | `tsx server/aggregator/main.ts --once`                                              | Runs one collection immediately, then exits.      |
+| `aggregator:dev` | `tsx watch server/aggregator/main.ts`                                               | Command run by `aggregator-dev`.                  |
 
-## Conventions TypeScript
+## TypeScript conventions
 
-Le projet suit le skill typescript-strict, adapté aux contraintes de Nuxt 4 :
+The project follows the typescript-strict skill, adapted to the constraints of Nuxt 4:
 
-- Racines de sources : Nuxt impose `app/` (client), `server/` (Nitro) et `shared/` (isomorphe) au lieu d'un `src/` unique. Chaque racine a ses propres `types/` et `validation/` ; c'est l'écart assumé au skill.
-- Auto-imports désactivés : `imports.autoImport: false`, composants importés explicitement, `nitro.imports: false`. Tout import est écrit, ce qui rend la règle `import type` vérifiable et permet à l'agrégateur de réutiliser les modules de `server/` hors de Nitro.
-- Seuls `server/api/` et `server/middleware/` importent h3 ou Nitro.
-- Les options strictes du skill sont posées dans `nuxt.config.ts` via `typescript.tsConfig` (client), `typescript.sharedTsConfig` (`shared/`), `typescript.nodeTsConfig` (fichiers de configuration) et `nitro.typescript.tsConfig` (serveur). Client et `shared/` suivent la colonne « Vite app » du skill. Le serveur prend `lib: ["es2024"]` et `types: ["node"]`, avec `moduleResolution: "bundler"` car Nitro et esbuild bundlent le code serveur ; les imports relatifs n'y portent donc pas d'extension `.js`.
-- `typescript` est fixé à `~6.0` : c'est la dernière version dans la plage de typescript-eslint (`<6.1.0`). Passer à TypeScript 7 attend le support de typescript-eslint.
-- ESLint : configuration de `@nuxt/eslint` composée avec les règles du skill (preset `recommendedTypeChecked`, interdictions de `any`, des assertions hors `validation/`, de `!`, des `enum`, des déclarations de types hors `types/`), chemins adaptés aux trois racines et à `tests/`. `vue/no-v-html` en erreur.
-- Les types des props de composants Vue sont déclarés dans `app/types/`.
+- Source roots: Nuxt mandates `app/` (client), `server/` (Nitro) and `shared/` (isomorphic) instead of a single `src/`. Each root has its own `types/` and `validation/`; this is the deliberate deviation from the skill.
+- Auto-imports disabled: `imports.autoImport: false`, components imported explicitly, `nitro.imports: false`. Every import is written out, which makes the `import type` rule verifiable and lets the aggregator reuse the `server/` modules outside Nitro.
+- Only `server/api/` and `server/middleware/` import h3 or Nitro.
+- The skill's strict options are set in `nuxt.config.ts` through `typescript.tsConfig` (client), `typescript.sharedTsConfig` (`shared/`), `typescript.nodeTsConfig` (configuration files) and `nitro.typescript.tsConfig` (server). The client and `shared/` follow the skill's "Vite app" column. The server uses `lib: ["es2024"]` and `types: ["node"]`, with `moduleResolution: "bundler"` because Nitro and esbuild bundle the server code; relative imports there therefore carry no `.js` extension.
+- `typescript` is pinned to `~6.0`: it is the latest version within the range supported by typescript-eslint (`<6.1.0`). Moving to TypeScript 7 is blocked until typescript-eslint supports it.
+- ESLint: the `@nuxt/eslint` configuration composed with the skill's rules (`recommendedTypeChecked` preset, bans on `any`, on assertions outside `validation/`, on `!`, on `enum` and on type declarations outside `types/`), with paths adapted to the three roots and to `tests/`. `vue/no-v-html` is set to error.
+- Vue component prop types are declared in `app/types/`.
 
-### Entrées brutes
+### Raw input
 
-Zod est la source de vérité des formats ; les types correspondants sont déclarés dans `*/types/` par inférence, importés avec `import type`.
+Zod is the source of truth for data formats; the corresponding types are declared in `*/types/` by inference and imported with `import type`.
 
-| Entrée                                                | Lue dans                                            |
-| ----------------------------------------------------- | --------------------------------------------------- |
-| Variables d'environnement                             | `server/validation/env.ts`, une fois au démarrage   |
-| Flux RSS/Atom analysés                                | `server/validation/feeds.ts`                        |
-| Réponses des API de sources                           | `server/validation/apis.ts`                         |
-| Corps et paramètres des requêtes API                  | `shared/validation/api.ts`, appelé par les handlers |
-| Réponses de l'API côté client                         | `shared/validation/api.ts`, appelé par le client    |
-| Curseur du fil                                        | `shared/validation/api.ts`                          |
-| localStorage, IndexedDB, fichier d'import des favoris | `app/validation/storage.ts`                         |
-| Résultats SQL bruts (`sql` hors schéma Drizzle)       | `server/validation/rows.ts`                         |
+| Input                                              | Read in                                            |
+| -------------------------------------------------- | -------------------------------------------------- |
+| Environment variables                              | `server/validation/env.ts`, once at startup        |
+| Parsed RSS/Atom feeds                              | `server/validation/feeds.ts`                       |
+| Source API responses                               | `server/validation/apis.ts`                        |
+| API request bodies and parameters                  | `shared/validation/api.ts`, called by the handlers |
+| API responses on the client side                   | `shared/validation/api.ts`, called by the client   |
+| Feed cursor                                        | `shared/validation/api.ts`                         |
+| localStorage, IndexedDB, favorites import file     | `app/validation/storage.ts`                        |
+| Raw SQL results (`sql` outside the Drizzle schema) | `server/validation/rows.ts`                        |
 
-Les lignes lues par les requêtes typées de Drizzle ne sont pas des entrées brutes.
+Rows read through Drizzle's typed queries are not raw input.
 
-## Base de données
+## Database
 
-- Schéma : `server/db/schema.ts`. Toute modification passe par `npm run db:generate`, qui écrit une migration SQL dans `server/db/migrations/` ; la migration est commitée avec le changement de schéma. La première migration crée l'extension `unaccent`.
-- Les migrations sont appliquées au démarrage de `app-dev` et de `app-prod`, avant l'écoute HTTP. Elles vont uniquement vers l'avant.
-- Réinitialiser la base de dev : `docker compose --profile dev down -v`, qui supprime le volume `db-data`, puis redémarrer. Cette commande ne vise que la base locale de dev ; la procédure de production est dans [deployment.md](deployment.md).
+- Schema: `server/db/schema.ts`. Every change goes through `npm run db:generate`, which writes an SQL migration to `server/db/migrations/`; the migration is committed together with the schema change. The first migration creates the `unaccent` extension.
+- Migrations are applied when `app-dev` and `app-prod` start, before the HTTP server starts listening. They are forward-only.
+- To reset the dev database: `docker compose --profile dev down -v`, which deletes the `db-data` volume, then restart. This command only targets the local dev database; the production procedure is in [deployment.md](deployment.md).
 
 ### Seeder
 
-`npm run db:seed` :
+`npm run db:seed`:
 
-- refuse de s'exécuter si `NODE_ENV` vaut `production` ; de plus, ni `tsx` ni `@faker-js/faker` ne sont présents dans l'image de production ;
-- vide la table `articles`, puis insère 600 articles répartis sur les 18 sources du catalogue ;
-- dates de publication réparties sur 90 jours, dont environ 40 % dans les 72 dernières heures, pour exercer les deux phases du fil ;
-- texte en français ou en anglais selon la langue de la source ;
-- URLs `https://example.com/<sourceId>/<slug>`, liens discussion sur les sources agrégatrices ;
-- passe par la même fonction d'insertion que l'agrégateur, donc mêmes normalisation, identifiants et `search_vector`.
+- refuses to run if `NODE_ENV` is `production`; in addition, neither `tsx` nor `@faker-js/faker` is present in the production image;
+- empties the `articles` table, then inserts 600 articles spread across the 18 sources of the catalog;
+- spreads publication dates over 90 days, about 40% of them within the last 72 hours, to exercise both phases of the feed;
+- writes text in French or English depending on the language of the source;
+- uses URLs of the form `https://example.com/<sourceId>/<slug>`, with discussion links on aggregator sources;
+- goes through the same insert function as the aggregator, hence the same normalization, identifiers and `search_vector`.
 
 ## Tests
 
 ### Vitest
 
-| Projet        | Dossier              | Environnement               | Contenu                                                                                                                                       |
-| ------------- | -------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `unit`        | `tests/unit/`        | Node                        | Logique pure : normalisation d'URL et d'identifiant, normalisation de texte, mots-clés, visibilité, adaptateurs sur fixtures, clé de mélange. |
-| `integration` | `tests/integration/` | Node, vraie base PostgreSQL | Requêtes du fil et de la recherche, handlers d'API, insertion et purge.                                                                       |
-| `app`         | `tests/app/`         | happy-dom, fake-indexeddb   | Composables du fil, stockage local, import et export des favoris.                                                                             |
+| Project       | Directory            | Environment                    | Contents                                                                                                                            |
+| ------------- | -------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `unit`        | `tests/unit/`        | Node                           | Pure logic: URL and identifier normalization, text normalization, keywords, visibility, adapters run against fixtures, shuffle key. |
+| `integration` | `tests/integration/` | Node, real PostgreSQL database | Feed and search queries, API handlers, insertion and purge.                                                                         |
+| `app`         | `tests/app/`         | happy-dom, fake-indexeddb      | Feed composables, local storage, favorites import and export.                                                                       |
 
-- Les fixtures `tests/fixtures/sources/<id>.xml|json` sont des réponses réelles enregistrées, une par source.
-- Les tests d'intégration s'exécutent dans `app-dev` (`docker compose --profile dev exec app-dev npm test`) ou en CI contre un conteneur PostgreSQL de service.
-- Cas obligatoires : aucun doublon ni saut entre les pages d'une session ; transition de phase dans une même page ; stabilité de l'ordre pour un même `seed` et `asOf` ; exclusion par `exclude` ; articles collectés après `asOf` absents ; parité SQL / TypeScript des mots-clés ; identifiant identique pour les variantes d'une même URL ; tri et filtres de la recherche ; enregistrements locaux corrompus écartés ; import de favoris fusionné sans doublon et fichier invalide refusé sans écriture.
-- Les titres `describe` et `it` citent les identifiants d'exigences (`it('never repeats an article across pages (FEED-04)')`).
+- The fixtures `tests/fixtures/sources/<id>.xml|json` are real recorded responses, one per source.
+- Integration tests run in `app-dev` (`docker compose --profile dev exec app-dev npm test`) or in CI against a PostgreSQL service container.
+- Mandatory cases: no duplicate and no gap across the pages of a session; a phase transition within a single page; stable ordering for a given `seed` and `asOf`; exclusion through `exclude`; articles collected after `asOf` are absent; SQL / TypeScript keyword parity; the same identifier for every variant of a given URL; search sorting and filters; corrupted local records are discarded; a favorites import is merged without duplicates and an invalid file is rejected without any write.
+- `describe` and `it` titles cite requirement IDs (`it('never repeats an article across pages (FEED-04)')`).
 
 ### Playwright
 
-| Projet    | Appareil émulé                                  |
+| Project   | Emulated device                                 |
 | --------- | ----------------------------------------------- |
 | `android` | Chromium, Pixel 7                               |
-| `ios`     | WebKit, iPhone 15 (approximation de Safari iOS) |
+| `ios`     | WebKit, iPhone 15 (approximation of iOS Safari) |
 | `desktop` | Chromium, desktop                               |
 
-Scénarios : swipe suivant et précédent ; article vu après 2 secondes et présent dans l'historique ; lecture de la réserve hors ligne ; écran de fin et Rafraîchir ; message « connexion requise » de la recherche hors ligne ; export puis import des favoris ; repli du partage par copie ; changement de langue d'interface ; navigation clavier et molette sur desktop ; aucune violation CSP dans la console.
+Scenarios: swipe to the next and previous article; article marked seen after 2 seconds and present in the history; reading the reserve offline; end screen and Refresh; "connection required" message in search when offline; favorites export then import; share falling back to copy; switching the interface language; keyboard and mouse wheel navigation on desktop; no CSP violation in the console.
 
-L'environnement E2E est l'app de production (`npm run build`, puis `node .output/server/index.mjs`) contre une base migrée et peuplée par le seeder.
+The E2E environment is the production app (`npm run build`, then `node .output/server/index.mjs`) against a migrated database populated by the seeder.
 
 ## Git
 
-- `main` est la production : tout push sur `main` est déployé, et le dernier commit de `main` est reconstruit et redéployé le 1er de chaque mois ([redéploiement mensuel](deployment.md#redéploiement-mensuel)). `develop` est la branche d'intégration.
-- Les branches de travail partent de `develop`, nommées `<type>/<description>`, et y reviennent par pull request. Une mise en production est une pull request de `develop` vers `main`.
-- Messages de commit au format Conventional Commits.
-- `main` et `develop` sont protégées : pull request obligatoire, contrôles du workflow `checks` requis.
+- `main` is production: every push to `main` is deployed, and the latest commit on `main` is rebuilt and redeployed on the 1st of every month ([monthly redeploy](deployment.md#monthly-redeploy)). `develop` is the integration branch.
+- Working branches start from `develop`, are named `<type>/<description>`, and are merged back into it through a pull request. A production release is a pull request from `develop` to `main`.
+- Commit messages follow the Conventional Commits format.
+- `main` and `develop` are protected: a pull request is mandatory and the checks of the `checks` workflow are required.
