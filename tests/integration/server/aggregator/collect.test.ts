@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 import { collectSources } from '../../../../server/aggregator/collect';
 import { FetchError } from '../../../../server/aggregator/fetch';
 import { articles, sourceStates } from '../../../../server/db/schema';
-import { REGISTRY } from '../../../../server/sources/registry';
+import { endpointAt, REGISTRY } from '../../../../server/sources/registry';
 import type { ConditionalHeaders, FetchOutcome, RegistryEntry } from '../../../../server/types/aggregator';
 import { connectTestDatabase, resetTestDatabase } from '../../support/database';
 
@@ -25,13 +25,16 @@ function entryOf(sourceId: string): RegistryEntry {
 const JDH = entryOf('journal-du-hacker');
 const LINUXFR = entryOf('linuxfr');
 const SOURCES = [JDH, LINUXFR];
+const JDH_URL = endpointAt(JDH, NOW);
+const LINUXFR_URL = endpointAt(LINUXFR, NOW);
 
 function fixture(entry: RegistryEntry): string {
-  return readFileSync(new URL(`../../../fixtures/sources/${entry.sourceId}.xml`, import.meta.url), 'utf8');
+  const extension = entry.adapter === 'rss' || entry.adapter === 'atom' ? 'xml' : 'json';
+  return readFileSync(new URL(`../../../fixtures/sources/${entry.sourceId}.${extension}`, import.meta.url), 'utf8');
 }
 
 function ok(entry: RegistryEntry, etag: string): FetchOutcome {
-  return { kind: 'ok', body: fixture(entry), url: entry.endpoint, etag, lastModified: null };
+  return { kind: 'ok', body: fixture(entry), url: endpointAt(entry, NOW), etag, lastModified: null };
 }
 
 // A fake network: one answer per endpoint, and the conditional headers of every request.
@@ -68,8 +71,8 @@ afterEach(() => {
 
 describe('collectSources', () => {
   it('stores the articles and the validators of every due source (AGG-01)', async () => {
-    answers.set(JDH.endpoint, () => ok(JDH, '"jdh-1"'));
-    answers.set(LINUXFR.endpoint, () => ok(LINUXFR, '"linuxfr-1"'));
+    answers.set(JDH_URL, () => ok(JDH, '"jdh-1"'));
+    answers.set(LINUXFR_URL, () => ok(LINUXFR, '"linuxfr-1"'));
 
     const reports = await collectSources(deps(NOW), SOURCES);
 
@@ -92,7 +95,7 @@ describe('collectSources', () => {
 
   it('logs one JSON line per source', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
-    answers.set(JDH.endpoint, () => ok(JDH, '"jdh-1"'));
+    answers.set(JDH_URL, () => ok(JDH, '"jdh-1"'));
 
     await collectSources(deps(NOW), [JDH]);
 
@@ -102,14 +105,14 @@ describe('collectSources', () => {
   });
 
   it('sends conditional requests on the next run and counts duplicates as skipped (AGG-02, ART-03)', async () => {
-    answers.set(JDH.endpoint, () => ok(JDH, '"jdh-1"'));
+    answers.set(JDH_URL, () => ok(JDH, '"jdh-1"'));
     await collectSources(deps(NOW), [JDH]);
 
-    answers.set(JDH.endpoint, () => ok(JDH, '"jdh-2"'));
+    answers.set(JDH_URL, () => ok(JDH, '"jdh-2"'));
     const [changed] = await collectSources(deps(new Date(NOW.getTime() + HOUR)), [JDH]);
     expect(changed).toMatchObject({ status: 'ok', fetched: 25, inserted: 0, skipped: 25 });
 
-    answers.set(JDH.endpoint, () => ({ kind: 'not_modified', etag: '"jdh-2"', lastModified: null }));
+    answers.set(JDH_URL, () => ({ kind: 'not_modified', etag: '"jdh-2"', lastModified: null }));
     const later = new Date(NOW.getTime() + 2 * HOUR);
     const [unchanged] = await collectSources(deps(later), [JDH]);
 
@@ -119,7 +122,7 @@ describe('collectSources', () => {
   });
 
   it('does not poll a source before its minimum interval (AGG-02)', async () => {
-    answers.set(JDH.endpoint, () => ok(JDH, '"jdh-1"'));
+    answers.set(JDH_URL, () => ok(JDH, '"jdh-1"'));
     await collectSources(deps(NOW), [JDH]);
 
     const reports = await collectSources(deps(new Date(NOW.getTime() + HOUR / 2)), [JDH]);
@@ -129,8 +132,8 @@ describe('collectSources', () => {
   });
 
   it('keeps collecting the other sources when one fails, and backs the failing one off (AGG-04)', async () => {
-    answers.set(JDH.endpoint, () => ok(JDH, '"jdh-1"'));
-    answers.set(LINUXFR.endpoint, () => {
+    answers.set(JDH_URL, () => ok(JDH, '"jdh-1"'));
+    answers.set(LINUXFR_URL, () => {
       throw new FetchError('Timed out after 15000 ms.');
     });
 
@@ -147,10 +150,10 @@ describe('collectSources', () => {
   });
 
   it('fails a source whose body is invalid, keeping its validators', async () => {
-    answers.set(LINUXFR.endpoint, () => ok(LINUXFR, '"linuxfr-1"'));
+    answers.set(LINUXFR_URL, () => ok(LINUXFR, '"linuxfr-1"'));
     await collectSources(deps(NOW), [LINUXFR]);
 
-    answers.set(LINUXFR.endpoint, () => ({ kind: 'ok', body: '<html>maintenance</html>', url: LINUXFR.endpoint, etag: '"broken"', lastModified: null }));
+    answers.set(LINUXFR_URL, () => ({ kind: 'ok', body: '<html>maintenance</html>', url: LINUXFR_URL, etag: '"broken"', lastModified: null }));
     const [report] = await collectSources(deps(new Date(NOW.getTime() + HOUR)), [LINUXFR]);
 
     expect(report).toMatchObject({ status: 'failed', error: 'Not an Atom 1.0 document: <feed> is missing.' });
@@ -158,7 +161,7 @@ describe('collectSources', () => {
   });
 
   it('defers a source that answers with Retry-After (AGG-02)', async () => {
-    answers.set(JDH.endpoint, () => ({ kind: 'retry_after', status: 429, delayMs: 3 * HOUR }));
+    answers.set(JDH_URL, () => ({ kind: 'retry_after', status: 429, delayMs: 3 * HOUR }));
 
     const [report] = await collectSources(deps(NOW), [JDH]);
 
@@ -168,5 +171,18 @@ describe('collectSources', () => {
       consecutiveFailures: 0,
       lastError: 'HTTP 429 with Retry-After',
     });
+  });
+
+  it('requests the Hacker News stories of the 72 hours before the collection (SRC-02)', async () => {
+    const hackerNews = entryOf('hacker-news');
+    const later = new Date(NOW.getTime() + HOUR);
+    const url = endpointAt(hackerNews, later);
+    answers.set(url, () => ({ kind: 'ok', body: fixture(hackerNews), url, etag: null, lastModified: null }));
+
+    const [report] = await collectSources(deps(later), [hackerNews]);
+
+    expect(requests.map((request) => request.url)).toEqual([url]);
+    expect(report).toMatchObject({ status: 'ok', error: null });
+    expect(report?.inserted).toBeGreaterThan(0);
   });
 });

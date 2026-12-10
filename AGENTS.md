@@ -16,7 +16,7 @@ Veyro aggregates tech articles from 18 public sources on the server and shows th
 - `server/`: Nitro server; `server/api/` and `server/middleware/` are the only modules allowed to import h3 or Nitro.
 - `shared/`: isomorphic code, run in the browser and in Node.
 - `server/db/`: Drizzle schema, SQL migrations (`migrations/`), insert function shared by the aggregator and the seeder; `server/migrate.ts` applies the migrations.
-- `server/aggregator/`: aggregator process (`main.ts`), fetch policy, normalization, collection, purge; `server/sources/registry.ts`: endpoints and adapters of the sources. `tests/fixtures/sources/`: real responses recorded per source.
+- `server/aggregator/`: aggregator process (`main.ts`), fetch policy, normalization, collection, purge; `server/sources/`: endpoints and adapters of the sources (`registry.ts`), collection filters (`filters.ts`). `tests/fixtures/sources/`: real responses recorded per source.
 - `tests/`: Vitest projects `unit/` (Node), `integration/` (Node, real PostgreSQL) and `app/` (happy-dom).
 - Each source root has its own `types/` and `validation/`.
 - `docs/`: specifications, architecture, development, deployment, delivery plan.

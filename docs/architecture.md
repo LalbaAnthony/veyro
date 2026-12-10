@@ -340,7 +340,7 @@ Full content is never stored: it is only used to produce an excerpt of at most 5
 ### Adding a source
 
 1. Add the identifier to the `SourceId` type in `shared/types/catalog.ts`, then an entry to the catalog in `shared/catalog/sources.ts`: identifier, name, root URL, access type, language, themes.
-2. Add an entry to the registry in `server/sources/registry.ts`: endpoint, adapter, minimum interval, filter.
+2. Add an entry to the registry in `server/sources/registry.ts`: endpoint (a function of the collection time when it holds a time window), adapter, minimum interval. A collection filter is applied by the adapter in `server/aggregator/adapters.ts`, with its thresholds in `server/sources/filters.ts`.
 3. Record a real response in `tests/fixtures/sources/<id>.xml|json` and test the adapter against that fixture.
 4. Update section 4 of the [specifications](specifications.md) and the table above.
 

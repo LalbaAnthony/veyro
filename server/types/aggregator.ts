@@ -2,14 +2,16 @@ import type { SourceId } from '../../shared/types/catalog';
 import type { Database } from './db';
 import type { FeedParseResult } from './feed';
 
-export type FeedAdapter = 'rss' | 'atom';
+export type FeedAdapter = 'rss' | 'atom' | 'hn-algolia' | 'lobsters' | 'forem';
 
-export type FeedParser = (body: string) => FeedParseResult;
+// Reads a response body into feed items; `now` is the time of the collection, for time filters.
+export type FeedParser = (body: string, now: Date) => FeedParseResult;
 
-// Collection details of a catalog source (docs/architecture.md, "Collection registry").
+// Collection details of a catalog source (docs/architecture.md, "Collection registry"). An endpoint
+// that depends on the time of the collection, such as a time window, is a function.
 export interface RegistryEntry {
   readonly sourceId: SourceId;
-  readonly endpoint: string;
+  readonly endpoint: string | ((now: Date) => string);
   readonly adapter: FeedAdapter;
   readonly minIntervalMinutes: number;
 }
