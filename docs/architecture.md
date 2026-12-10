@@ -70,7 +70,7 @@ flowchart LR
 │   ├── types/
 │   └── validation/        # browser storage reads, import file
 ├── server/
-│   ├── api/               # Nitro handlers: feed.post.ts, search.get.ts, health.get.ts
+│   ├── api/               # Nitro handlers: feed.post.ts, search.get.ts, health.get.ts, 404 and 405 ([...].ts, index.ts)
 │   ├── middleware/        # rate limiting, headers
 │   ├── db/                # schema.ts, client.ts, migrations/, seed.ts
 │   ├── http/              # API error format, used by the handlers, without h3
@@ -154,14 +154,18 @@ Same origin as the SPA, no CORS. JSON responses, `Cache-Control: no-store`. All 
 { "error": { "code": "invalid_request", "message": "..." } }
 ```
 
-| Status | `code`              | When                                                        |
-| ------ | ------------------- | ----------------------------------------------------------- |
-| 400    | `invalid_request`   | Invalid body or parameters.                                 |
-| 400    | `invalid_cursor`    | Unreadable cursor; the client starts a new session.         |
-| 413    | `payload_too_large` | Body larger than 128 KiB.                                   |
-| 429    | `rate_limited`      | Rate limit reached, with a `Retry-After` header in seconds. |
-| 500    | `internal_error`    |                                                             |
-| 503    | `unavailable`       | Database unreachable.                                       |
+| Status | `code`               | When                                                                                   |
+| ------ | -------------------- | -------------------------------------------------------------------------------------- |
+| 400    | `invalid_request`    | Invalid body or parameters.                                                            |
+| 400    | `invalid_cursor`     | Unreadable cursor; the client starts a new session.                                    |
+| 404    | `not_found`          | No API route matches the path.                                                         |
+| 405    | `method_not_allowed` | The route does not serve this method, `HEAD` and `OPTIONS` included; `Allow` lists the methods it serves. |
+| 413    | `payload_too_large`  | Body larger than 128 KiB.                                                              |
+| 429    | `rate_limited`       | Rate limit reached, with a `Retry-After` header in seconds.                            |
+| 500    | `internal_error`     |                                                                                        |
+| 503    | `unavailable`        | Database unreachable.                                                                  |
+
+`404` and `405` are answered by `server/api/[...].ts` and `server/api/index.ts`, from the methods of each route listed in `server/http/routes.ts`; without them, the router of Nitro would fall back to the application shell with a `200`. Outside `/api`, errors are left to Nuxt and its error page.
 
 Article object returned by the API (`ArticleDto`):
 
@@ -243,7 +247,7 @@ For a given request, an article is eligible if:
 
 Eligible articles with `published_at > asOf - 72 h`, sorted by a weighted sampling key (Efraimidis–Spirakis method):
 
-- `u`: uniform value in the open interval (0, 1), derived from `md5(seed || id)`, deterministic within a session;
+- `u`: uniform value in the open interval (0, 1), `(n + 0.5) / 2^52` with `n` the first 52 bits of `md5(seed || id)`, deterministic within a session;
 - `age_h`: `(asOf - published_at)` in hours, clamped to a minimum of 0;
 - weight `w = 2^(-age_h / 24)`, i.e. a 24-hour half-life (FEED-04);
 - key `ln(u) / w`, sorted descending, ties broken by ascending `id`.
@@ -259,7 +263,7 @@ Eligible articles with `published_at <= asOf - 72 h`, sorted by `published_at DE
 Keyset pagination, never offset: an article collected or purged between two pages causes neither duplicates nor gaps. The cursor is base64url-encoded JSON, validated by Zod on receipt:
 
 - phase 1: `{ "v": 1, "phase": 1, "key": <number>, "id": "<id>" }`;
-- phase 2: `{ "v": 1, "phase": 2, "publishedAt": "<ISO>", "id": "<id>" }`.
+- phase 2: `{ "v": 1, "phase": 2, "publishedAt": "<ISO, to the microsecond>", "id": "<id>" }`.
 
 ### Excluding seen articles
 
@@ -269,7 +273,7 @@ Keyset pagination, never offset: an article collected or purged between two page
 
 ### Excluded keywords
 
-`shared/text/normalize.ts` produces the comparison form: NFD decomposition, diacritics stripped, lowercase, whitespace collapsed. It is used for `match_text` (computed on insert), for keywords on the server side and for filtering the reserve on the client side. `match_text` holds the normalized title and the normalized excerpt joined by a line break, so that a phrase never spans both. A keyword matches if it is bounded on each side by the start or end of the text, or by a character that is neither a letter nor a digit (PREF-05). In SQL: `match_text ~ ('(^|[^[:alnum:]])' || <escaped keyword> || '($|[^[:alnum:]])')`. A test checks that the SQL and TypeScript implementations give the same results on a shared set of cases.
+`shared/text/normalize.ts` produces the comparison form: NFD decomposition, diacritics stripped, lowercase, whitespace collapsed. It is used for `match_text` (computed on insert), for keywords on the server side and for filtering the reserve on the client side. `match_text` holds the normalized title and the normalized excerpt joined by a line break, so that a phrase never spans both. A keyword matches if it is bounded on each side by the start or end of the text, or by a character that is neither a letter nor a digit (PREF-05). In SQL: `match_text ~ ('(^|[^[:alnum:]])' || <escaped keyword> || '($|[^[:alnum:]])')`, every character of the keyword other than a letter, a digit or a space escaped with a backslash. Letters and digits are those of the `[[:alnum:]]` class of the `postgres:18-alpine` image: letters, decimal digits of any script and letter numbers, written `[\p{L}\p{Nd}\p{Nl}]` in `shared/text/keywords.ts`; superscripts, fractions and circled digits are not. A test checks that the SQL and TypeScript implementations give the same results on a shared set of cases.
 
 ## Search
 
@@ -437,7 +441,7 @@ Import validates the whole file with Zod before writing anything (FAV-05).
 - HSTS is set by Apache.
 - Caching: versioned `/_nuxt/*` assets as `public, max-age=31536000, immutable`; shell, `sw.js` and manifest as `no-cache`; `/api` as `no-store`.
 - Request bodies are limited to 128 KiB by both Nitro and Apache.
-- Neither request bodies nor preferences are logged (P-02).
+- Neither request bodies nor preferences are logged (P-02). Drizzle puts the parameters of a failed query in its error message: `server/http/api.ts` logs only the SQL text, with its placeholders, and the cause.
 - PostgreSQL is reachable only from the project's Docker network.
 
 ## Configuration
@@ -460,4 +464,5 @@ Nitro listens on port 3000 inside the container; the host port comes from `PORT`
 - Identifier derived from the URL: local user data outlives the disposable database.
 - No images, no full content: strict CSP with no third-party domain, minimal local storage, no content reproduction concerns.
 - In-memory rate limiting: a single `app` instance; counters reset on restart, which is acceptable for a small circle of users.
+- Every error under `/api` uses the JSON error format, `404 not_found` and `405 method_not_allowed` included; any error outside `/api` shows the Nuxt error page: decision of the project owner (2026-12-10).
 - Tailwind CSS for styling, with native CSS as a complement: decision of the project owner (2026-12-10). The design tokens exist once in code, in `@theme`, derived from DESIGN.md.
