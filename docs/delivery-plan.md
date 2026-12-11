@@ -137,7 +137,7 @@ Depends on: 0. Size: L.
 - @nuxtjs/i18n: `no_prefix`, `fr` and `en`, browser detection with fallback to `en`, French typographic spacing, dates in the interface language and the browser's time zone (I18N-01 to I18N-03, PREF-08).
 - Playwright with the `android`, `ios` and `desktop` projects; `e2e` job in `checks.inc.yml` (production build, migrations, seeder).
 
-Decision at the start: the mobile "More" tab, a page or a sheet; the feed brief does not settle it.
+Decision at the start: the mobile "More" tab, a page or a sheet; the feed brief does not settle it. Settled by the project owner (2026-12-11): a sheet, with the French tab labels Flux, Recherche, Favoris, Historique, Plus.
 
 Tests (E2E): every page reachable from every other at the three breakpoints, in both languages.
 
@@ -246,7 +246,7 @@ Depends on: every other lot. Size: M.
 | --- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
 | D1  | Scope and timing of the first production release.                                                                        | Lot 15.                                       |
 | D2  | About content: publisher identity or the non-professional statement, means of contact, host name, address and phone.     | Lot 14, and the first public deployment.      |
-| D3  | Design briefs of the pages other than the feed, including the "More" tab.                                                | Lots 7, 12 and 14.                            |
+| D3  | Design briefs of the pages other than the feed. The "More" tab is settled: a sheet (2026-12-11).                         | Lots 12 and 14.                               |
 
 Options for D1:
 

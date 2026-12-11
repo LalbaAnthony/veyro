@@ -51,6 +51,8 @@ flowchart LR
 | PWA             | @vite-pwa/nuxt (Workbox, `generateSW`)                          |                                                                                |
 | i18n            | @nuxtjs/i18n                                                    | FR, EN.                                                                        |
 | Styling         | Tailwind CSS 4 via `@tailwindcss/vite`, native CSS as needed    | `@nuxtjs/tailwindcss` is ruled out: it supports Tailwind 3 only.               |
+| Font            | Archivo, files of `@fontsource-variable/archivo`                | Dev dependency: bundled at build time, served by Veyro (NFR-03).               |
+| Icons           | Lucide via `@lucide/vue`                                        | `lucide-vue-next` is deprecated. Imported one by one, bundled at build time.   |
 | Client storage  | IndexedDB via `idb`, localStorage                               |                                                                                |
 | Scheduling      | croner                                                          | Inside the aggregator process.                                                 |
 | XML             | fast-xml-parser                                                 | RSS 2.0 and Atom 1.0, then validated by Zod.                                   |
@@ -66,6 +68,8 @@ flowchart LR
 ├── app/                   # Nuxt client (srcDir)
 │   ├── pages/  components/  composables/  layouts/
 │   ├── assets/css/        # Tailwind entry point, DESIGN.md tokens, native CSS
+│   ├── navigation/        # routes and destinations of the tab bar, the sidebar and the More sheet; icons
+│   ├── locale/  plugins/  # interface language on launch (PREF-08)
 │   ├── storage/           # IndexedDB and localStorage access
 │   ├── types/
 │   └── validation/        # browser storage reads, import file
@@ -86,8 +90,9 @@ flowchart LR
 │   ├── text/              # text normalization, keyword matching
 │   ├── types/
 │   └── validation/        # API contract schemas
-├── i18n/locales/          # fr.json, en.json
+├── i18n/                  # i18n.config.ts, locales/fr.json, locales/en.json
 ├── public/                # robots.txt
+├── logo.svg
 ├── tests/                 # unit/, integration/, app/, e2e/, fixtures/, types/
 ├── docs/
 ├── Dockerfile.dev  Dockerfile.prod  .dockerignore
@@ -359,7 +364,7 @@ A source requiring an API key would receive it through an environment variable o
 | ---------------------------- | ----------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------- |
 | Preferences                  | localStorage `veyro:preferences`                |                                 | `{ version: 1, disabledSources, disabledLanguages, disabledThemes, excludedKeywords }` |
 | Dismissed iOS install banner | localStorage `veyro:ios-install-hint-dismissed` |                                 | boolean                                                                                |
-| UI language                  | @nuxtjs/i18n cookie                             |                                 | `fr` or `en`                                                                           |
+| UI language                  | localStorage `veyro:locale`, from lot 14        |                                 | `fr` or `en`; absent until chosen in Preferences                                       |
 | Session                      | IndexedDB, `session` store                      | 1 record                        | `{ seed, asOf, cursor, exhausted }`                                                    |
 | Reserve                      | IndexedDB, `queue` store                        | 200 articles                    | `ArticleDto` and rank in the session                                                   |
 | Seen articles                | IndexedDB, `seen` store                         | published less than 90 days ago | `{ id, publishedAt, seenAt }`                                                          |
@@ -414,7 +419,9 @@ Import validates the whole file with Zod before writing anything (FAV-05).
 
 ### i18n
 
-@nuxtjs/i18n, `no_prefix` strategy, `fr` and `en` locales, browser language detection on first launch with fallback to `en` (PREF-08). Messages live in `i18n/locales/*.json` and are loaded eagerly given their small size.
+@nuxtjs/i18n, `no_prefix` strategy, `fr` and `en` locales. Messages live in `i18n/locales/*.json` and are bundled by `i18n/i18n.config.ts` given their small size.
+
+The interface language is set on launch by `app/plugins/locale.ts` (PREF-08): French when `navigator.language` is `fr` or `fr-*`, English otherwise. The browser detection of the module is off (`detectBrowserLanguage: false`): it ranks every entry of `navigator.languages`, and would pick French for a browser set to German then French. The language chosen in Preferences (lot 14) will take precedence over the browser language.
 
 ### Styling
 
@@ -422,6 +429,8 @@ Import validates the whole file with Zod before writing anything (FAV-05).
 - Single entry point `app/assets/css/main.css`: `@import "tailwindcss"`, then the [DESIGN.md](../DESIGN.md) tokens in `@theme`: colors, font family, type scale, radii, the overlaid panel shadow, breakpoints `medium` (600 px) and `expanded` (1024 px). Tailwind's default colors, radii, shadows and breakpoints are reset (`--color-*: initial` and the equivalent for each namespace), so that only DESIGN.md values exist as utilities. Spacing keeps Tailwind's 4 px base, which matches the DESIGN.md rhythm.
 - Light and dark: the `dark:` variant follows `prefers-color-scheme`, Tailwind's default, with no class toggle.
 - Native CSS complements the utilities where they fall short, in the components' `<style scoped>` blocks or in `main.css` (for example the Archivo `@font-face` declarations).
+- Archivo: the variable woff2 files of the Latin and Latin Extended subsets, declared in `main.css` from `@fontsource-variable/archivo` and emitted by Vite under `/_nuxt/`.
+- Focus ring: a 2 px outline in the ink of the surface, set on `:focus-visible` in `main.css`; the `focus-halo` utility adds the 5 px halo of the primary button, and `surface-cover` switches both to the ink of the cover.
 - Tailwind 4 requires Safari 16.4, Chrome 111 and Firefox 128 or later. The platforms of PLAT-01 are above that; on older untested browsers (PLAT-02), the styling is not guaranteed.
 
 ## Security
@@ -468,4 +477,6 @@ Nitro listens on port 3000 inside the container; the host port comes from `PORT`
 - Security and cache headers through the route rules of Nitro rather than a middleware: Nitro serves the static assets before any middleware runs.
 - CSP hashes of the shell computed when it is rendered rather than at build time: Nuxt renders the shell of an SPA on each request, so no build output holds it.
 - Every error under `/api` uses the JSON error format, `404 not_found` and `405 method_not_allowed` included; any error outside `/api` shows the Nuxt error page: decision of the project owner (2026-12-10).
+- On mobile, the More tab opens a sheet listing Sources, Preferences and About rather than a page: decision of the project owner (2026-12-11). The sheet is a native modal `<dialog>`, which traps the focus and closes on Escape and on the back gesture of Android. French labels of the tabs, also decided by the project owner: Flux, Recherche, Favoris, Historique, Plus.
+- Interface language detected by the app rather than by @nuxtjs/i18n: PREF-08 reads only the first language of the browser.
 - Tailwind CSS for styling, with native CSS as a complement: decision of the project owner (2026-12-10). The design tokens exist once in code, in `@theme`, derived from DESIGN.md.

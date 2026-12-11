@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
 import { defineNuxtConfig } from 'nuxt/config';
 import { addRendererPlugin, defineNuxtModule } from 'nuxt/kit';
 import { ROUTE_RULES } from './server/http/headers.ts';
@@ -53,7 +54,8 @@ const NODE_OPTIONS = {
 const APP_TESTS = ['../tests/app/**/*'];
 // tests/types/ holds the test-only types, such as the Vitest augmentation of the integration tests.
 const SERVER_TESTS = ['../tests/unit/**/*', '../tests/integration/**/*', '../tests/types/**/*'];
-const CONFIG_FILES = ['../vitest.config.ts', '../drizzle.config.ts'];
+// Configuration files and the Playwright tests, run by Node.
+const CONFIG_FILES = ['../vitest.config.ts', '../drizzle.config.ts', '../playwright.config.ts', '../tests/e2e/**/*'];
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-10',
@@ -61,6 +63,7 @@ export default defineNuxtConfig({
   srcDir: 'app/',
   modules: [
     '@nuxt/eslint',
+    '@nuxtjs/i18n',
     // Allows the inline scripts of the shell by hash in its Content-Security-Policy.
     defineNuxtModule({
       meta: { name: 'veyro:shell-csp' },
@@ -80,7 +83,24 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: 'Veyro',
+      // viewport-fit=cover exposes the safe areas of the screen to env(safe-area-inset-*).
+      meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' }],
     },
+  },
+  css: ['~/assets/css/main.css'],
+  vite: {
+    plugins: [tailwindcss()],
+  },
+  // Interface in French and English (I18N-01). The language is set on launch by app/plugins/locale.ts
+  // (PREF-08); the messages of i18n/locales/ are bundled by i18n/i18n.config.ts.
+  i18n: {
+    strategy: 'no_prefix',
+    defaultLocale: 'en',
+    locales: [
+      { code: 'fr', language: 'fr' },
+      { code: 'en', language: 'en' },
+    ],
+    detectBrowserLanguage: false,
   },
   nitro: {
     preset: 'node-server',

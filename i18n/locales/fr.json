@@ -1,0 +1,16 @@
+{
+  "nav": {
+    "main": "Navigation principale",
+    "feed": "Flux",
+    "search": "Recherche",
+    "favorites": "Favoris",
+    "history": "Historique",
+    "more": "Plus",
+    "sources": "Sources",
+    "settings": "Préférences",
+    "about": "À propos"
+  },
+  "action": {
+    "close": "Fermer"
+  }
+}

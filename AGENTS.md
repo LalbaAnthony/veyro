@@ -19,7 +19,8 @@ Veyro aggregates tech articles from 18 public sources on the server and shows th
 - `server/aggregator/`: aggregator process (`main.ts`), fetch policy, normalization, collection, purge; `server/sources/`: endpoints and adapters of the sources (`registry.ts`), collection filters (`filters.ts`). `tests/fixtures/sources/`: real responses recorded per source.
 - `server/feed/`: queries and pages of `POST /api/feed` (feed algorithm, keyset cursor, excluded keyword patterns).
 - `server/http/`: API error format, rate limiting, response headers, without h3; `server/middleware/rate-limit.ts` applies the rate limiting; `server/renderer/csp.ts` adds the hashes of the inline scripts of the shell to its CSP.
-- `tests/`: Vitest projects `unit/` (Node), `integration/` (Node, real PostgreSQL) and `app/` (happy-dom).
+- `app/navigation/`: routes and destinations of the tab bar, the sidebar and the More sheet (`app/components/navigation/`); `app/plugins/locale.ts`: interface language on launch; `app/components/ui/`: buttons and notice of DESIGN.md.
+- `tests/`: Vitest projects `unit/` (Node), `integration/` (Node, real PostgreSQL) and `app/` (happy-dom); Playwright tests in `e2e/` (`*.spec.ts`).
 - Each source root has its own `types/` and `validation/`.
 - `docs/`: specifications, architecture, development, deployment, delivery plan.
 
@@ -42,13 +43,15 @@ npm run typecheck
 npm run db:generate
 npx vitest run --project unit --project app
 npx vitest run tests/unit/server/validation/env.test.ts
+npx playwright install chromium webkit
+npm run build && npm run test:e2e
 ```
 
 ## Workflows
 
 - Work is split into the lots of `docs/delivery-plan.md`; each lot lists its scope, its tests and its definition of done.
 - Branches start from `develop`, are named `<type>/<description>` and are merged into `develop` through a pull request. A production release is a pull request from `develop` to `main`.
-- CI (`.github/workflows/checks.flow.yml`, on pull requests to `develop` and `main` and on pushes to `develop`): `npm audit --audit-level=critical`, then `npm run lint` and `npm run typecheck`, then `npm test` against a `postgres:18-alpine` service. `actionlint.flow.yml` lints the workflows when `.github/workflows/` changes.
+- CI (`.github/workflows/checks.flow.yml`, on pull requests to `develop` and `main` and on pushes to `develop`): `npm audit --audit-level=critical`, then `npm run lint` and `npm run typecheck`, then `npm test` against a `postgres:18-alpine` service, and the `e2e` job (production build, migrations, seeder, `npm run test:e2e`). `actionlint.flow.yml` lints the workflows when `.github/workflows/` changes.
 
 ## Conventions
 
@@ -70,7 +73,8 @@ npx vitest run tests/unit/server/validation/env.test.ts
 
 - Vitest, configured in `vitest.config.ts`: project `unit` runs `tests/unit/**/*.test.ts` in Node, project `integration` runs `tests/integration/**/*.test.ts` in Node against PostgreSQL, project `app` runs `tests/app/**/*.test.ts` in happy-dom.
 - The `integration` project creates and migrates `<database>_test` on the server of `DATABASE_URL` (`tests/integration/support/`) and empties it before each test; its files run one at a time. It never touches the development database.
-- Tests are type-checked through the Nuxt tsconfigs: `tests/app/` with the client, `tests/unit/` and `tests/integration/` with the server (see `nuxt.config.ts`).
+- Tests are type-checked through the Nuxt tsconfigs: `tests/app/` with the client, `tests/unit/` and `tests/integration/` with the server, `tests/e2e/` and `playwright.config.ts` with the configuration files (see `nuxt.config.ts`).
+- Playwright, configured in `playwright.config.ts`: projects `android`, `ios` (WebKit) and `desktop`; it starts the production build (`.output/`, run `npm run build` first) on port 3100 with `NODE_ENV=production`, and takes `DATABASE_URL` and `PUBLIC_URL` from the environment. The `app` project has no component test library: components are covered by Playwright, pure modules by Vitest.
 
 ## Environment
 
@@ -92,6 +96,9 @@ npx vitest run tests/unit/server/validation/env.test.ts
 - Security and cache headers are Nitro route rules (`server/http/headers.ts`, `routeRules` of `nuxt.config.ts`), not a middleware: Nitro serves `public/` and `/_nuxt/` before any middleware runs. `nuxt.config.ts` imports `server/http/headers.ts`, which must import nothing: the Node tsconfig of the configuration files only resolves relative imports written with their extension.
 - The client IP address of the rate limiting is the last `X-Forwarded-For` entry (`clientAddress`, `server/http/rate-limit.ts`); `getRequestIP(event, { xForwardedFor: true })` of h3 returns the first one, written by the client.
 - A new route file in `server/api/` (`<name>.<method>.ts`) must be added to `API_ROUTES` in `server/http/routes.ts`, which gives the `Allow` header of a 405: a unit test compares them.
+- A `.vue` file imported by a `.ts` module is error-typed for ESLint (`no-unsafe-assignment`): a component referenced from TypeScript, such as the Feed icon (`app/navigation/icons.ts`), is written as a functional component with `h()`.
+- Keep the browser detection of @nuxtjs/i18n off (`detectBrowserLanguage: false`): it picks French for any French entry of `navigator.languages`, whereas PREF-08 reads only the first one (`app/plugins/locale.ts`).
+- A new page goes in `app/pages/` and in `ROUTES` (`app/navigation/routes.ts`), and in `tests/e2e/navigation.spec.ts`, which reaches every page from every other.
 
 ## References
 
