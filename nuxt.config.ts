@@ -80,6 +80,9 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-10',
   ssr: false,
   srcDir: 'app/',
+  // Nuxt DevTools are not installed: left enabled, Nuxt adds a widget offering to install them, which
+  // makes every page of the dev server taller than the window.
+  devtools: { enabled: false },
   modules: [
     '@nuxt/eslint',
     '@nuxtjs/i18n',

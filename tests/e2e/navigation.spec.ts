@@ -120,6 +120,24 @@ for (const breakpoint of BREAKPOINTS) {
   }
 }
 
+for (const breakpoint of BREAKPOINTS) {
+  test.describe(`${breakpoint.name} layout, short window`, () => {
+    // Short enough for the content of Preferences to run past the bottom of the window.
+    test.use({ viewport: { width: breakpoint.viewport.width, height: 600 }, locale: LOCALES.en });
+
+    test('scrolls the pages in their own area, never the document (NAV-01)', async ({ page }) => {
+      for (const target of PAGES) {
+        await page.goto(target.path);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(target.label.en);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+        );
+        expect(overflow, target.path).toBe(0);
+      }
+    });
+  });
+}
+
 test.describe('More sheet', () => {
   test.use({ viewport: COMPACT, locale: LOCALES.en });
 

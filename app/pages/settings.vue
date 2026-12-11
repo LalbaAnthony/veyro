@@ -124,7 +124,8 @@ const COVER_TEXT_CLASS = 'max-w-[68ch] text-meta text-ink-muted dark:text-ink-mu
   <div :class="LIST_PAGE_CLASS">
     <PageHeader :title="t('nav.settings')" />
 
-    <div data-scroll-area class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+    <!-- Positioned, so that its sr-only elements scroll with it rather than overflow the document. -->
+    <div data-scroll-area class="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
       <div :class="LIST_COLUMN_CLASS" class="pb-2 medium:pb-6 expanded:pb-8">
         <p v-if="!handle.persistent" :class="SETTINGS_MESSAGE_CLASS" class="pb-6 text-shell-ink">{{ t('settings.storageRefused') }}</p>
         <div role="status">
