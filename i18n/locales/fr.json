@@ -35,6 +35,36 @@
       "rateLimited": "Trop de requêtes. Nouvel essai dans {seconds} s."
     }
   },
+  "search": {
+    "field": "Rechercher des articles",
+    "clear": "Effacer",
+    "filters": "Filtres",
+    "filtersCount": "Filtres ({count})",
+    "language": "Langue",
+    "allLanguages": "Toutes",
+    "themes": "Thèmes",
+    "sources": "Sources",
+    "reset": "Réinitialiser",
+    "showResults": "Afficher les résultats",
+    "help": {
+      "scope": "Titres et extraits des 90 derniers jours, toutes sources. Tous les mots sont requis.",
+      "phraseExample": "\"faille zero-day\"",
+      "phrase": "l’expression exacte",
+      "excludeExample": "rust -jeu",
+      "exclude": "sans ce mot",
+      "eitherExample": "zig or rust",
+      "either": "l’un ou l’autre"
+    },
+    "tooShort": "Tape au moins 2 caractères.",
+    "searching": "Recherche…",
+    "noResult": "Aucun article ne correspond.",
+    "removeFilters": "Retire des filtres pour élargir la recherche.",
+    "offline": "La recherche a besoin d’une connexion. Elle reprendra dès que le réseau revient.",
+    "capped": "Les 500 premiers résultats sont affichés. Précise ta recherche pour voir les autres."
+  },
+  "list": {
+    "moreActions": "Plus d’actions"
+  },
   "theme": {
     "dev": "Dev",
     "security": "Sécurité",

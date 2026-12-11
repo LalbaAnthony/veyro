@@ -207,7 +207,7 @@ components:
   list-row:
     backgroundColor: "{colors.cover}"
     textColor: "{colors.ink}"
-    padding: "14px 16px"
+    padding: "14px 8px 14px 16px"
   button-row:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
@@ -243,6 +243,25 @@ components:
     textColor: "{colors.shell-ink}"
     rounded: "{rounded.sm}"
     padding: "8px 12px 12px"
+  input-search:
+    backgroundColor: "{colors.shell-raised}"
+    textColor: "{colors.shell-ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.sm}"
+    padding: "0 44px"
+    height: "44px"
+  button-outline:
+    backgroundColor: "transparent"
+    textColor: "{colors.shell-ink}"
+    typography: "{typography.meta}"
+    rounded: "{rounded.sm}"
+    padding: "0 12px"
+    height: "44px"
+  filters-sheet:
+    backgroundColor: "{colors.shell}"
+    textColor: "{colors.shell-ink}"
+    rounded: "{rounded.sm}"
+    width: "480px"
 ---
 
 # Design System: Veyro
@@ -280,19 +299,19 @@ A "full palette" of six named roles, confined to the bands, on a cold neutral ba
 
 ### Neutral
 
-- **Logo near-black** (#0B0A10): app background around the covers, tab bar, sidebar navigation, More sheet, the link field of the share fallback, and the backdrop of the More sheet at 60 %; ink of light covers and of the primary button.
-- **Raised near-black** (#1A1922): current item of the sidebar navigation and of the More sheet, hover of the sheet's Close button, background of non-blocking notices.
-- **Line on dark** (#3A3845): outline of the buttons placed on the dark background (Previous and Next beside the desktop cover, Close of a notice), border of the link field, separator of the sidebar, top edge of the More sheet; neutral band in dark mode.
-- **Cold white** (#F5F6FA): cover in light mode, text on the dark background, hover of the primary button in dark mode.
-- **Dimmed cover** (#26252F): cover in dark mode, hover of the primary button in light mode.
-- **Secondary ink** (#4D4A5A in light mode, #A9A7B6 in dark mode and on the dark background): date, excerpt, inactive tabs and navigation items, the More heading; on the dark background, the hover outline of outlined buttons.
-- **Light ink** (#ECEBF2): text and primary button on the dimmed cover.
+- **Logo near-black** (#0B0A10): app background around the covers and the lists, tab bar, sidebar navigation, More sheet, Search filters sheet, the link field of the share fallback, and the backdrop of both sheets at 60 %; ink of light covers and of the primary button, text of the selected language and check of the checked boxes in the filters sheet.
+- **Raised near-black** (#1A1922): current item of the sidebar navigation and of the More sheet, hover of the sheets' Close button and of the options of the filters sheet, background of non-blocking notices, fill of the search field.
+- **Line on dark** (#3A3845): outline of the buttons placed on the dark background (Previous and Next beside the desktop cover, Close of a notice, Filters and Reset of Search), border of the link field and of the search field, outline of the language choices at rest, separator of the sidebar, top edge of the sheets and the rule above the footer of the filters sheet; neutral band in dark mode.
+- **Cold white** (#F5F6FA): cover in light mode, list rows in light mode, text on the dark background, hover of the primary button in dark mode and on the dark background, the selected language and the checked boxes of the filters sheet.
+- **Dimmed cover** (#26252F): cover and list rows in dark mode, hover of the primary button in light mode.
+- **Secondary ink** (#4D4A5A in light mode, #A9A7B6 in dark mode and on the dark background): date, excerpt, inactive tabs and navigation items, the More heading; on the dark background, the hover outline of outlined buttons, the icon and placeholder of the search field, the help of Search, the headings and the language codes of the filters sheet, the border of its boxes.
+- **Light ink** (#ECEBF2): text and primary button on the dimmed cover; the primary button on the dark background (Show results, Retry of Search).
 - **Neutral band** (#D6D5DE in light mode, #3A3845 in dark mode): the empty band of the state covers (loading, end, offline, no source, error, rate limit).
 - **Error red** (#B3321C in light mode, #FF8A73 in dark mode): error text and confirmation of destructive actions (Clear all). Never as a field. Defined as a token, not used by a built surface yet.
 
 ### Named Rules
 
-**The Band-Only Rule.** The six theme colors appear only in cover bands, list cartouches and the theme markers of the Sources and Preferences pages. Never as text, button, icon or page background.
+**The Band-Only Rule.** The six theme colors appear only in cover bands, cartouches (list rows, and the theme choices of the Search filters sheet, labelled by their cartouche) and the theme markers of the Sources and Preferences pages. Never as text, button, icon or page background.
 
 **The Ink-on-Band Rule.** Band text is near-black, except on AI violet, which takes white. Measured contrast: dev 6.07, AI 4.72, infra 8.80, open source 12.70, security 4.91, tech news 9.55. A new theme color only comes in with its ratio checked at 4.5 or more.
 
@@ -313,10 +332,12 @@ A "full palette" of six named roles, confined to the bands, on a cold neutral ba
 - **Band label** (600, 13 px, tracking 0.08 em, capitals): the theme name, at the top left of each field. English: Dev, Security, AI, Open source, Infra, Tech news. French: Dev, Sécurité, IA, Open source, Infra, Actu tech.
 - **Body** (400, 16 px, line height 1.5, 68 characters per line at most): the excerpt, in secondary ink.
 - **Meta** (400, 15 px, line height 1.3): the date, under the rule, in secondary ink; the text of notices and of the link field. At 600: the items of the sidebar navigation and of the More sheet, the More heading, the Close button of notices.
-- **List title** (600, 17 px, line height 1.32): the title in Search, History and Favorites rows. Not built yet.
-- **Small** (400, 13 px, line height 1.35): source and date in list rows. Not built yet.
+- **List title** (600, 17 px, line height 1.32): the title in Search, History and Favorites rows.
+- **Small** (400, 13 px, line height 1.35): source and date in list rows; the language code of the sources in the filters sheet.
 - **Button** (600, 17 px): the primary button, and the Veyro name in the sidebar. Action labels (600, 12 px) under the icons. Tab labels (600, 11.5 px).
-- **Cartouche** (600, 11.5 px, tracking 0.08 em, capitals): the theme in lists. Not built yet.
+- **Cartouche** (600, 11.5 px, tracking 0.08 em, capitals): the theme in list rows and in the filters sheet.
+
+The search field takes the body size, 16 px, so that iOS does not zoom on it. The excerpt of a Search row, the help of Search and its messages take the meta size; the labels of the filters sheet too, its headings and the language choices at 600.
 
 Article dates are relative under 7 days, in the short style of the interface language (il y a 5 h, 3 days ago; never 0 min), then the day and the short month (28 nov., Nov 28), plus the year when it is not the current one, in the browser's time zone.
 
@@ -342,7 +363,9 @@ Breakpoints: compact below 600 px (tab bar, full-screen cover); medium from 600 
 
 Non-blocking notices sit in the layout flow below the covers and above the tab bar, 8 px apart, with the side margins of the cover (8 px compact, 24 px medium) and 8 px below them. The covers shrink to make room for them and are never covered. From 1024 px the notices are centered, at most 576 px wide (xl), 32 px above the bottom edge.
 
-Rhythm: 4 px base (4, 8, 12, 16, 20, 24, 32), with the template's own offsets of 14 and 22 px. List rows will have 14 × 16 px inner padding, separated by a rule at 14 % of the ink.
+List pages (Search; History and Favorites in lot 13): a header on the near-black, then the rows in a single column, 8 px from the screen edges below 600 px, 24 px from 600 px, centered and at most 720 px wide from 1024 px, where it takes the full height of the screen, 32 px below its top. In Search the header holds the search field and the Filters button, 8 px apart, aligned with the column; the results scroll in their own area between the header and the notices, which sit as in the feed. Before the first query, the help of Search sits in the column, 12 px in from its edges, at most 68 characters wide; the messages of the results take the same place.
+
+Rhythm: 4 px base (4, 8, 12, 16, 20, 24, 32), with the template's own offsets of 14 and 22 px. List rows have 14 px of padding above and below, 16 px on the left and 8 px on the right of their 48 px buttons, and are separated by a rule at 14 % of the ink.
 
 ### Named Rules
 
@@ -350,11 +373,11 @@ Rhythm: 4 px base (4, 8, 12, 16, 20, 24, 32), with the template's own offsets of
 
 ## Elevation & Depth
 
-A flat system. Depth comes from the contrast between the cover and the near-black background, never from a shadow. Non-blocking notices stand out through the raised near-black. Only overlaid panels carry a shadow: the More sheet, which also dims the page behind it with the near-black at 60 %, then the Clear all confirmation and the overflow menu of list rows once built.
+A flat system. Depth comes from the contrast between the cover and the near-black background, never from a shadow. Non-blocking notices stand out through the raised near-black. Only overlaid panels carry a shadow: the More sheet and the Search filters sheet, which also dim the page behind them with the near-black at 60 %, the overflow menu of list rows, then the Clear all confirmation once built.
 
 ### Shadow Vocabulary
 
-- **Overlaid panel** (`box-shadow: 0 12px 32px rgba(11, 10, 16, 0.45)`): the More sheet; later the confirmation dialog and the overflow menu above the content.
+- **Overlaid panel** (`box-shadow: 0 12px 32px rgba(11, 10, 16, 0.45)`): the More sheet, the filters sheet, the overflow menu above the content; later the confirmation dialog.
 
 ### Named Rules
 
@@ -369,7 +392,9 @@ Sharp corners for everything that belongs to print: cover, band, cartouche (0). 
 ### Buttons
 
 - **Shape:** almost sharp corners (2 px).
-- **Primary:** "Open article" and state actions (Refresh, Retry), ink background and cold-white text in light mode, light-ink background and near-black text in dark mode. 52 px high, full width, 20 px side padding, the icon 10 px after the label (arrow out for the original, a circular arrow for Refresh and Retry). One per screen at most. On hover the fill turns to the dimmed cover in light mode, to cold white in dark mode. A link to the original opens in a new tab.
+- **Primary:** "Open article" and state actions (Refresh, Retry), ink background and cold-white text in light mode, light-ink background and near-black text in dark mode. 52 px high, full width, 20 px side padding, the icon 10 px after the label (arrow out for the original, a circular arrow for Refresh and Retry). One per screen at most. On hover the fill turns to the dimmed cover in light mode, to cold white in dark mode. A link to the original opens in a new tab. On the dark background (Show results of the filters sheet, Retry of Search), it takes the dark-mode colors whatever the mode: light ink, near-black text, cold white on hover.
+- **Outlined:** Filters and Reset of Search, Close of a notice. 44 px high, 12 px side padding, 1 px line-on-dark outline, label in the meta style at 600 in cold white, an optional icon 8 px before it; the outline turns to secondary ink on hover. Filters carries the number of filters chosen: Filters (2).
+- **Row:** Favorite and More actions of a list row, and Close of the filters sheet. Icon only with an accessible name, 48 × 48 px, no background at rest, the hover of the action buttons.
 - **Action:** Favorite, Share, Discussion, and the Sources and Preferences links of the no-source state. Icon above the label, 4 px apart, no background or outline at rest, 72 × 54 px; on hover a background of ink at 6 % (light ink at 8 % in dark mode). Pressed Favorite: filled icon, `aria-pressed`. Discussion is a link opened in a new tab.
 - **Step:** Previous and Next, icon only (chevrons up and down) with an accessible name. Below 1024 px, 48 × 54 px inside the cover, with the hover of the action buttons. From 1024 px, 48 × 48 px on the near-black beside the cover, cold-white icon, 1 px outline in line on dark that turns to secondary ink on hover.
 - **Disabled:** 40 % opacity, no hover change.
@@ -378,8 +403,11 @@ Sharp corners for everything that belongs to print: cover, band, cartouche (0). 
 
 ### Inputs / Fields
 
-- **Style:** the only field so far is the read-only link of the share fallback, inside a notice: 44 px high, near-black fill, 1 px line-on-dark border, 2 px corners, 12 px side padding, meta size in cold white, its label above it, 8 px apart.
-- **Focus:** the field takes the focus when the notice opens and selects its whole content; ring as for buttons.
+- **Link field:** the read-only link of the share fallback, inside a notice: 44 px high, near-black fill, 1 px line-on-dark border, 2 px corners, 12 px side padding, meta size in cold white, its label above it, 8 px apart. It takes the focus when the notice opens and selects its whole content.
+- **Search field:** 44 px high, raised near-black fill, 1 px line-on-dark border, 2 px corners, the search icon 12 px in from the left in secondary ink, the text in the body size in cold white, the placeholder ("Search articles") in secondary ink and as its accessible name. Once it holds text, a 44 px Clear button (✕) at its right end. The keyboard's Enter key reads Search; submitting hides the keyboard.
+- **Checkbox:** 20 px square, 2 px corners, 1 px secondary-ink border; checked, a cold-white fill with a near-black check. Its whole row (44 px, 12 px side padding, raised near-black on hover) is the label.
+- **Language choice:** three equal 44 px segments (All, FR, EN), 8 px apart, outlined in line on dark, label in secondary ink; the selected one in cold white with near-black text. Radio buttons under the segments.
+- **Focus:** ring as for buttons, around the segment for the language choice.
 
 ### Cards / Containers
 
@@ -398,15 +426,19 @@ The vertical scroller of the feed: mandatory snapping, one stop per cover, no sc
 
 ### Cartouche
 
-Not built yet (lists). The band carried into lists: a small field in the theme color, 22 px high, theme name in 11.5 px capitals, sharp corners, one per theme, at the start of the row, followed by the source name.
+The band carried into lists: a small field in the theme color, 22 px high, 7 px side padding, theme name in 11.5 px capitals, sharp corners, one per theme, 2 px apart, at the start of the row, followed 8 px later by the source name. The theme choices of the Search filters sheet are labelled by the same cartouche.
 
 ### List row
 
-Not built yet. Search, History and Favorites: cartouches and source on the first line, title in 17 px semibold, date below. The title is the link to the original. On the right, stacked and vertically centered, two 48 × 48 px icon buttons with an accessible name: Favorite (pressed state as on the cover), then More actions (⋯), which opens the overflow menu. A row thus offers the four article actions of ART-05. Cover background, separating rule.
+Search, History and Favorites: cartouches and source on the first line, title in 17 px semibold 8 px below, date 4 px below it. The title is the link to the original, underlined on hover. In Search only, the excerpt follows 6 px below the date, in the meta style and secondary ink, cut at 2 lines with an ellipsis, at most 68 characters wide; History and Favorites rows have none. On the right, stacked and vertically centered, the two row buttons: Favorite (pressed state as on the cover), then More actions (⋯), which opens the overflow menu. A row thus offers the four article actions of ART-05. Cover background, separating rule.
 
 ### Overflow menu
 
-Not built yet. Share and Discussion of a list row, in that order; Discussion is absent when the source has none. The More actions button stays even when the menu only holds Share, so that every row keeps the same layout. A panel anchored to the button, on the cover color (dimmed cover in dark mode), 2 px corners, overlaid panel shadow; 44 px items, icon then label in the meta style. The menu closes on a choice, on Escape and on a tap outside, and focus returns to the button.
+Share and Discussion of a list row, in that order; Discussion is absent when the source has none. The More actions button stays even when the menu only holds Share, so that every row keeps the same layout. A panel at least 192 px wide, aligned with the right edge of the button, 4 px below it, or above it when the list has no room left below; on the cover color (dimmed cover in dark mode), 2 px corners, overlaid panel shadow; 44 px items, icon then label 12 px apart in the meta style, 16 px side padding. The first item takes the focus on opening. The menu closes on a choice, on Escape, on a tap outside, and when the list scrolls or the window resizes; after a choice or Escape, focus returns to the button.
+
+### Filters sheet
+
+The filters of Search (SEARCH-04). A modal panel on the near-black with the overlaid panel shadow, the page dimmed behind it with the near-black at 60 %: from the bottom edge below 1024 px (full width, at most 85 % of the screen height, 2 px top corners, line-on-dark top edge, the bottom safe area added below its footer), centered from 1024 px (480 px wide, at most 80 % of the screen height, 2 px corners, line-on-dark outline). Header: the "Filters" heading in the meta style at 600 and secondary ink, Reset (outlined, disabled while nothing is chosen) and Close (row button). Body, scrolling on its own: Language (the language choice), Themes (checkboxes labelled by cartouches, in two columns), Sources (checkboxes in catalog order, each with its name then its language code in secondary ink, in one column, two from 600 px); each group under a heading in the meta style at 600 and secondary ink, 20 px above it. Footer, under a line-on-dark rule: the primary Show results on the dark background. The choices apply when the sheet closes, whatever the way: Show results, Close, Escape, the back gesture or a tap outside.
 
 ### Non-blocking notice
 

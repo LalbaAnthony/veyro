@@ -5,6 +5,7 @@ import type { HttpMethod, UnmatchedRouteResponse } from '../types/http';
 export const API_ROUTES: Readonly<Record<string, readonly HttpMethod[]>> = {
   '/api/feed': ['POST'],
   '/api/health': ['GET'],
+  '/api/search': ['GET'],
 };
 
 // The path as the router of Nitro matches it: without its query string and one trailing slash. h3

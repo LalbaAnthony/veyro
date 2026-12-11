@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../../../server/http/api';
-import { parseFeedRequest } from '../../../../server/validation/request';
+import { parseFeedRequest, parseSearchQuery } from '../../../../server/validation/request';
 
 const VALID = {
   session: { seed: 'AAAAAAAAAAAAAAAAAAAAAA', asOf: null },
@@ -11,8 +11,12 @@ const VALID = {
 
 // The error a request is rejected with.
 function rejectionOf(text: string): ApiError {
+  return rejectionFrom(() => parseFeedRequest(text));
+}
+
+function rejectionFrom(parse: () => void): ApiError {
   try {
-    parseFeedRequest(text);
+    parse();
   } catch (error) {
     if (error instanceof ApiError) {
       return error;
@@ -49,5 +53,31 @@ describe('parseFeedRequest', () => {
 
     expect(rejection.code).toBe('invalid_request');
     expect(rejection.message).toMatch(/^body: /);
+  });
+});
+
+describe('parseSearchQuery', () => {
+  it('reads a valid search query and ignores the other parameters (SEARCH-05)', () => {
+    expect(parseSearchQuery({ q: ' rust ', sources: 'lobsters,linuxfr', themes: 'dev', language: 'fr', page: '2', disabledSources: 'lobsters' })).toEqual({
+      q: 'rust',
+      sources: ['lobsters', 'linuxfr'],
+      themes: ['dev'],
+      language: 'fr',
+      page: 2,
+    });
+  });
+
+  it('rejects a repeated parameter (400 invalid_request)', () => {
+    const rejection = rejectionFrom(() => parseSearchQuery({ q: ['rust', 'go'] }));
+
+    expect(rejection).toMatchObject({ status: 400, code: 'invalid_request' });
+    expect(rejection.message).toMatch(/^q: /);
+  });
+
+  it('names the invalid parameters (400 invalid_request, SEARCH-06)', () => {
+    const rejection = rejectionFrom(() => parseSearchQuery({ q: 'a', page: '26' }));
+
+    expect(rejection).toMatchObject({ status: 400, code: 'invalid_request' });
+    expect(rejection.message).toMatch(/^q: must be at least 2 characters; page: /);
   });
 });

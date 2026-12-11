@@ -25,3 +25,41 @@ export interface FavoritesHandle {
   // Adds or removes a favorite (ART-07); the first one asks for persistent storage (FAV-06).
   readonly toggle: (article: ArticleDto) => Promise<void>;
 }
+
+// The notice that follows a share (ART-08): the copy confirmation, or the field to copy the link from.
+export type ShareNotice = 'copied' | 'manual' | null;
+
+export interface ShareNoticeHandle {
+  readonly notice: ComputedRef<ShareNotice>;
+  // The link of the selectable field.
+  readonly link: ComputedRef<string>;
+  readonly share: (article: ArticleDto) => Promise<void>;
+  readonly close: () => void;
+}
+
+export interface ShareNoticesProps {
+  readonly notice: ShareNotice;
+  readonly link: string;
+}
+
+export interface ThemeCartoucheProps {
+  readonly theme: ThemeId;
+}
+
+export interface ArticleRowProps {
+  readonly article: ArticleDto;
+  readonly favorite: boolean;
+  // Time of the clock the relative date is measured against, in milliseconds since the epoch.
+  readonly now: number;
+  // The excerpt under the date, cut at 2 lines: on Search only.
+  readonly excerpt: boolean;
+  readonly menuOpen: boolean;
+}
+
+export interface OverflowMenuProps {
+  // Identifier of the menu, referenced by the aria-controls of its button.
+  readonly id: string;
+  // The More actions button the menu is anchored to.
+  readonly anchor: HTMLElement | null;
+  readonly discussionUrl: string | null;
+}

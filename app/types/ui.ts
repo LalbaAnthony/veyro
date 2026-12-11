@@ -1,9 +1,22 @@
 import type { Component } from 'vue';
 
+// `cover`: drawn on the cover; `shell`: drawn on the near-black.
+export type ButtonSurface = 'cover' | 'shell';
+
 export interface PrimaryButtonProps {
   // A link to another site, opened in a new tab, rather than a button.
   readonly href?: string | undefined;
   readonly disabled?: boolean | undefined;
+  // `cover` by default.
+  readonly surface?: ButtonSurface | undefined;
+  // `button` by default; `submit` for the primary action of a form.
+  readonly type?: 'button' | 'submit' | undefined;
+}
+
+export interface OutlineButtonProps {
+  readonly disabled?: boolean | undefined;
+  // `button` by default.
+  readonly type?: 'button' | 'submit' | undefined;
 }
 
 export interface ActionButtonProps {

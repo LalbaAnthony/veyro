@@ -68,6 +68,8 @@ flowchart LR
 ├── app/                   # Nuxt client (srcDir)
 │   ├── pages/  components/  composables/  layouts/
 │   ├── assets/css/        # Tailwind entry point, DESIGN.md tokens, native CSS
+│   ├── feed/  search/     # feed and search engines, clients of POST /api/feed and GET /api/search
+│   ├── article/           # article date and sharing, shared by every screen that shows an article
 │   ├── navigation/        # routes and destinations of the tab bar, the sidebar and the More sheet; icons
 │   ├── locale/  plugins/  # interface language on launch (PREF-08)
 │   ├── storage/           # IndexedDB and localStorage access
@@ -228,7 +230,7 @@ Response: `{ "asOf": "...", "articles": [ArticleDto], "nextCursor": "opaque or n
 | `themes`   | Optional, comma-separated identifiers. |
 | `page`     | 1 to 25, default 1.                    |
 
-Response: `{ "articles": [ArticleDto], "page": 1, "hasMore": true }`, 20 articles per page. No preferences are sent (SEARCH-05).
+Response: `{ "articles": [ArticleDto], "page": 1, "hasMore": true }`, 20 articles per page; `hasMore` is `false` on page 25 (SEARCH-06). No preferences are sent (SEARCH-05): any other parameter is ignored, and a repeated parameter is an `invalid_request`.
 
 ### `GET /api/health`
 
@@ -284,9 +286,10 @@ Keyset pagination, never offset: an article collected or purged between two page
 ## Search
 
 - `search_vector` is computed on insert: `setweight(to_tsvector(cfg, unaccent(title)), 'A') || setweight(to_tsvector(cfg, unaccent(coalesce(excerpt, ''))), 'B')`, with `cfg` set to `french` or `english` according to `language`. It is a regular column rather than a generated one, because `unaccent` is not `IMMUTABLE`. Changing this formula requires a migration that recomputes the column.
-- Query: `websearch_to_tsquery('french', unaccent(q)) || websearch_to_tsquery('english', unaccent(q))`. The language of the query is unknown; the union of both parses finds articles in each language with their own stemming.
-- Sort: `ts_rank_cd(search_vector, query) DESC, published_at DESC, id DESC`. Offset pagination, capped at 25 pages: relevance ordering does not lend itself to keyset pagination, and the depth is limited.
-- Filters: `source_id = ANY(...)`, `language = ...`, and themes translated into a list of sources through the catalog. Only catalog sources are queried (SRC-06).
+- Query (`server/search/query.ts`): the language of the query is unknown, so it is parsed with both configurations, `websearch_to_tsquery('french', unaccent(q))` and `websearch_to_tsquery('english', unaccent(q))`, and each article is matched against the parse of its own language, the one its `search_vector` was built with (SEARCH-01). Matching an article against either parse would let an excluded word through: `cloud -security` parses to `!'secur'` in English and `!'security'` in French, so an English article about security would match through the French parse (SEARCH-02). Consequence: a stop word of one language typed in the query is required in the articles of the other language (`le cloud` finds no English article), as SEARCH-02 requires every word.
+- Sort: `ts_rank_cd(search_vector, <parse of the article's language>) DESC, published_at DESC, id DESC`. Offset pagination, capped at 25 pages: relevance ordering does not lend itself to keyset pagination, and the depth is limited.
+- Filters: `source_id` among the catalog sources left by the `sources` and `themes` filters, themes being translated into a list of sources through the catalog, and `language = ...`. An empty list is no filter; unknown identifiers are ignored, so a filter made only of unknown identifiers finds nothing. Only catalog sources are queried (SRC-06).
+- A query made only of stop words parses to an empty query, which finds nothing and raises a PostgreSQL notice. postgres.js prints every notice with `console.log`, outside the JSON log lines: the connections of `server/db/client.ts` set `client_min_messages` to `warning`.
 
 ## Aggregator
 
@@ -412,6 +415,15 @@ Import validates the whole file with Zod before writing anything (FAV-05).
 - Failed requests (`app/feed/api.ts` sorts them, `app/feed/engine.ts` handles them): without network, loading resumes on the `online` event and every 30 seconds (FEED-13); over the rate limit, after the delay of `Retry-After`, a minute when it is missing (NFR-01); after a server error or a response that does not match the contract, on Retry only (FEED-16). `invalid_cursor` starts a new session that keeps the current article on screen; a second one in the same fill is a server error. When the cold start fails for another reason than the network, or no source is visible (FEED-14, no request is sent), the stored reserve is shown and the new session starts on the next successful load.
 - Rendering (`app/components/feed/FeedPager.vue`): vertical scroll container with CSS scroll snapping (`scroll-snap-type: y mandatory`, `scroll-snap-stop: always` on every cover) and `overscroll-behavior-y: contain` to prevent pull-to-refresh (FEED-09). Every article of the session, then a state cover (loading, end, offline, error, rate limit, no source), has a slot one screen high; only the current cover and its immediate neighbors are rendered, and the neighbors are `inert`. A swipe is taken into account once the container rests aligned on a cover (`scrollend`, or 120 ms without a scroll event where it is missing), and the feed passes every article up to it. The mouse wheel is intercepted: one gesture, events less than 200 ms apart, advances exactly one article (FEED-10); the arrow keys, Page Up and Page Down and the Previous and Next buttons move the feed, which scrolls the container to the current cover. The browser keeps a container on the element it was snapped to when the layout changes: the key of the state cover changes with the last article, so that the articles that arrive before it do not carry the screen past them.
 - Feed state lives in a singleton composable (`app/composables/useFeed.ts`), started on first use; no store library. The engine (`createFeedEngine`) takes its browser dependencies (fetch, IndexedDB, clock, timers, `online` and `visibilitychange` events) as parameters, so that the tests drive it with a fake API and a manual clock.
+
+### Search screen
+
+- State: the query, the filters, the results and their scroll position live in memory in a singleton composable (`app/composables/useSearch.ts`) for the life of the document; nothing goes to the URL or to storage. The engine (`createSearchEngine`, `app/search/engine.ts`) takes fetch, the clock, the timers and the `online` event as parameters, like the feed engine; `app/search/api.ts` builds the request and sorts its outcome.
+- Sending (SEARCH-06): the trimmed query, 2 to 200 characters counted as the API counts them (code points), 300 ms after the last keystroke or at once on submit. A search identical to the last one sent (same query, same filters) is not sent again, and the answer of a search replaced before it came back is dropped. The filters apply when their sheet closes, at once when the query can be sent; preferences are never sent (SEARCH-05).
+- Pages: the next page is requested when less than 800 px are left to scroll in the results, up to page 25 (500 results, then a note says that more may exist). An article already listed is skipped: one collected between two requests shifts the offsets.
+- Failures: without network, nothing is sent and the "connection required" message is shown; the search resumes on the `online` event (SEARCH-08). Over the rate limit, after the delay of `Retry-After`, a minute when it is missing (NFR-01). After a server error or a response that does not match the contract, on Retry only. A failed next page keeps the results listed.
+- Opening an article from a row, its original or its discussion (ART-06), goes through `markSeenElsewhere` (`app/composables/useFeed.ts`): the feed engine marks it seen when it runs; otherwise the article is written to `seen` and `history` and removed from `queue` directly, so that Search never starts a feed session.
+- The list row, its overflow menu, the cartouche and the share notices (`app/components/article/`, `app/composables/useShareNotice.ts`) are shared with the feed, History and Favorites.
 
 ### Service worker
 

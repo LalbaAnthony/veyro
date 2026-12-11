@@ -1,6 +1,9 @@
+import type { ArticleDto } from '../../shared/types/api';
 import { createFeedEngine } from '../feed/engine';
 import { randomSeed } from '../feed/rules';
 import { veyroDatabase } from '../storage/database';
+import { markArticleSeen } from '../storage/seen';
+import { toSnapshot } from '../storage/snapshot';
 import type { FeedEngine, FeedEnvironment } from '../types/feed';
 import { usePreferences } from './usePreferences';
 
@@ -44,4 +47,19 @@ export function useFeed(): FeedEngine {
     void engine.start();
   }
   return engine;
+}
+
+// An article opened on another screen (ART-06): seen, at the top of the history. The feed, once
+// started, also takes it out of the articles ahead; before that, opening an article from Search does
+// not start a feed session, and the stored reserve loses it in the same transaction.
+export async function markSeenElsewhere(article: ArticleDto): Promise<void> {
+  if (engine !== null) {
+    await engine.markSeen(article);
+    return;
+  }
+  try {
+    await markArticleSeen(await veyroDatabase(), toSnapshot(article), Date.now());
+  } catch (error) {
+    console.error('The article could not be recorded as seen.', error);
+  }
 }

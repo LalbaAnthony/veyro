@@ -98,8 +98,11 @@ export function decodeFeedCursor(cursor: string): FeedCursor | null {
   return result.success ? result.data : null;
 }
 
-// GET /api/search, from the query string.
+// GET /api/search, from the query string: pages of 20 results, up to page 25 (SEARCH-06).
+export const SEARCH_PAGE_SIZE = 20;
 export const MAX_SEARCH_PAGE = 25;
+export const MIN_SEARCH_QUERY_LENGTH = 2;
+export const MAX_SEARCH_QUERY_LENGTH = 200;
 
 const commaSeparatedSchema = z.string().transform((value) =>
   value
@@ -109,7 +112,7 @@ const commaSeparatedSchema = z.string().transform((value) =>
 );
 
 export const searchQuerySchema = z.object({
-  q: z.string().trim().pipe(text(2, 200)),
+  q: z.string().trim().pipe(text(MIN_SEARCH_QUERY_LENGTH, MAX_SEARCH_QUERY_LENGTH)),
   sources: commaSeparatedSchema.optional(),
   language: languageSchema.optional(),
   themes: commaSeparatedSchema.optional(),

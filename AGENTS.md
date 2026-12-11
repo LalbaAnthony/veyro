@@ -17,12 +17,13 @@ Veyro aggregates tech articles from 18 public sources on the server and shows th
 - `shared/`: isomorphic code, run in the browser and in Node.
 - `server/db/`: Drizzle schema, SQL migrations (`migrations/`), insert function shared by the aggregator and the seeder; `server/migrate.ts` applies the migrations.
 - `server/aggregator/`: aggregator process (`main.ts`), fetch policy, normalization, collection, purge; `server/sources/`: endpoints and adapters of the sources (`registry.ts`), collection filters (`filters.ts`). `tests/fixtures/sources/`: real responses recorded per source.
-- `server/feed/`: queries and pages of `POST /api/feed` (feed algorithm, keyset cursor, excluded keyword patterns).
+- `server/feed/`: queries and pages of `POST /api/feed` (feed algorithm, keyset cursor, excluded keyword patterns); `server/search/`: query and pages of `GET /api/search`; `server/db/sql.ts`: SQL fragments shared by both.
 - `server/http/`: API error format, rate limiting, response headers, without h3; `server/middleware/rate-limit.ts` applies the rate limiting; `server/renderer/csp.ts` adds the hashes of the inline scripts of the shell to its CSP when it is rendered, the `prerender:generate` hook of `nuxt.config.ts` to the route rules of the prerendered shell.
 - `app/navigation/`: routes and destinations of the tab bar, the sidebar and the More sheet (`app/components/navigation/`); `app/plugins/locale.ts`: interface language on launch; `app/components/ui/`: buttons and notice of DESIGN.md.
 - `app/storage/`: IndexedDB database `veyro` (session, reserve, seen articles, history, favorites) and the localStorage preferences; `app/composables/usePreferences.ts` shares the preferences; `app/validation/storage.ts` validates every read.
 - `app/feed/`: feed engine (session, reserve, seen timer, load states) and client of `POST /api/feed`, whose responses `app/validation/api.ts` validates; `app/composables/useFeed.ts` holds the feed of the document; `app/components/feed/`: pager and covers of the feed screen (`app/pages/index.vue`).
-- `app/article/`: article date and sharing, shared by every screen that shows an article; `app/composables/useFavorites.ts`: favorite toggle.
+- `app/article/`: article date and sharing, shared by every screen that shows an article; `app/composables/useFavorites.ts`: favorite toggle; `app/composables/useShareNotice.ts`: share notices; `app/components/article/`: list row, overflow menu, cartouche and share notices.
+- `app/search/`: search engine and client of `GET /api/search`; `app/composables/useSearch.ts` keeps the search of the document in memory; `app/components/search/`: field and filters sheet of the Search screen (`app/pages/search.vue`).
 - `tests/`: Vitest projects `unit/` (Node), `integration/` (Node, real PostgreSQL) and `app/` (happy-dom); Playwright tests in `e2e/` (`*.spec.ts`).
 - Each source root has its own `types/` and `validation/`.
 - `docs/`: specifications, architecture, development, deployment, delivery plan.
@@ -108,7 +109,7 @@ npm run build && npm run test:e2e
 - `nuxt.config.ts` imports `server/http/script-hashes.ts` for the prerendered shell: like `server/http/headers.ts`, it must import nothing relative.
 - Playwright drives service workers in Chromium only: the offline tests (`tests/e2e/offline.spec.ts`) skip WebKit. The service worker is precached from the production build: check it with `npm run build`, never `nuxt dev`.
 - A new page goes in `app/pages/` and in `ROUTES` (`app/navigation/routes.ts`), and in `tests/e2e/navigation.spec.ts`, which reaches every page from every other.
-- E2E tests that load the feed mock `POST /api/feed` with `mockFeed` (`tests/e2e/support/feed.ts`): every cold start of `/` calls it, and the tests, run in parallel from one address, would reach its rate limit of 60 requests a minute.
+- E2E tests that load the feed mock `POST /api/feed` with `mockFeed` (`tests/e2e/support/feed.ts`): every cold start of `/` calls it, and the tests, run in parallel from one address, would reach its rate limit of 60 requests a minute. Search scenarios mock `GET /api/search` the same way with `mockSearch` (`tests/e2e/support/search.ts`).
 - In the feed E2E tests, wait for `expectCurrent` before the next gesture: a cover is current once the feed has settled on it (its neighbors are `inert`), and a scroll started during the snap of the previous one stops on the same cover (`scroll-snap-stop: always`).
 
 ## References

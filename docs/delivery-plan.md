@@ -246,7 +246,7 @@ Depends on: every other lot. Size: M.
 | --- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
 | D1  | Scope and timing of the first production release.                                                                        | Lot 15.                                       |
 | D2  | About content: publisher identity or the non-professional statement, means of contact, host name, address and phone.     | Lot 14, and the first public deployment.      |
-| D3  | Design briefs of the pages other than the feed. The "More" tab is settled: a sheet (2026-12-11).                         | Lots 12 and 14.                               |
+| D3  | Design briefs of the pages other than the feed. Settled: the "More" tab, a sheet; the list pages, Search, History and Favorites (`.impeccable/surfaces/app-pages-search-vue.md`) (2026-12-11). | Lot 14.                                       |
 
 Options for D1:
 
