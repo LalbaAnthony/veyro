@@ -211,6 +211,11 @@ components:
     textColor: "{colors.shell-ink}"
     rounded: "{rounded.sm}"
     padding: "12px 14px"
+  more-sheet:
+    backgroundColor: "{colors.shell}"
+    textColor: "{colors.shell-ink}"
+    rounded: "{rounded.sm}"
+    padding: "8px 12px 12px"
 ---
 
 <!-- PRE-BUILD: written before any app code, at the user's request (2026-12-10). Values were checked on a throwaway HTML specimen (390 × 844, 375 × 667, 1440 × 900, light and dark), not on the app. Refresh this file from the built app with /impeccable document once the feed surface exists. -->
@@ -315,11 +320,11 @@ Rhythm: 4 px step (4, 6, 8, 12, 16, 20, 24, 32). List rows have 14 × 16 px inne
 
 ## Elevation & Depth
 
-A flat system. Depth comes from the contrast between the cover and the near-black background, never from a shadow. Non-blocking notices stand out through the raised near-black. Only overlaid panels carry a shadow: the Clear all confirmation and the overflow menu of list rows, provisional until one is built.
+A flat system. Depth comes from the contrast between the cover and the near-black background, never from a shadow. Non-blocking notices stand out through the raised near-black. Only overlaid panels carry a shadow: the Clear all confirmation, the overflow menu of list rows and the More sheet, provisional until one is built.
 
 ### Shadow Vocabulary
 
-- **Overlaid panel** (`box-shadow: 0 12px 32px rgba(11, 10, 16, 0.45)`): confirmation dialog and overflow menu above the content. Provisional.
+- **Overlaid panel** (`box-shadow: 0 12px 32px rgba(11, 10, 16, 0.45)`): confirmation dialog, overflow menu and More sheet above the content. Provisional.
 
 ### Named Rules
 
@@ -349,6 +354,7 @@ Sharp corners for everything that belongs to print: cover, band, cartouche (0). 
 
 - **Tab bar (mobile):** five tabs, Feed, Search, Favorites, History, More. Near-black background, 60 px plus the bottom safe area. Icon above an 11.5 px label. Inactive in secondary ink, active in cold white with a 24 × 3 px mark at the top of the tab.
 - **Sidebar navigation (desktop):** 240 px, 32 px logo and the Veyro name at the top, then Feed, Search, Favorites, History, a separator, Sources, Preferences, About. 44 px items, active on the raised near-black.
+- **More sheet (mobile):** the More tab opens a sheet from the bottom edge, over the tab bar: near-black, a 1 px line on dark at its top, 2 px top corners, overlaid panel shadow, the page dimmed behind it. The More heading in secondary ink with a 48 px Close icon button, then Sources, Preferences and About as in the sidebar: 44 px items, icon then label, the current page on the raised near-black. The More tab is active while the sheet is open and on these three pages. The sheet closes on a choice, on Close, on Escape, on a tap outside and when the window reaches the sidebar layout. Decision of the project owner (2026-12-11); provisional until the design brief of these pages (D3).
 
 ### Cartouche
 

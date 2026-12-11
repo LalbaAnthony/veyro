@@ -117,7 +117,7 @@ Rows read through Drizzle's typed queries are not raw input.
 | ------------- | -------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `unit`        | `tests/unit/`        | Node                           | Pure logic: URL and identifier normalization, text normalization, keywords, visibility, adapters run against fixtures, shuffle key. |
 | `integration` | `tests/integration/` | Node, real PostgreSQL database | Feed and search queries, API handlers, insertion and purge.                                                                         |
-| `app`         | `tests/app/`         | happy-dom, fake-indexeddb      | Feed composables, local storage, favorites import and export.                                                                       |
+| `app`         | `tests/app/`         | happy-dom, fake-indexeddb      | Feed composables, local storage, favorites import and export, interface language, messages and French spacing.                      |
 
 - The fixtures `tests/fixtures/sources/<id>.xml|json` are real recorded responses, one per source.
 - Integration tests run in `app-dev` (`docker compose --profile dev exec app-dev npm test`) or in CI against a PostgreSQL service container. Their global setup (`tests/integration/support/`) creates and migrates `<database>_test` on the server of `DATABASE_URL`; each test empties its tables first, and the files run one at a time. The development database is never touched. On the host, without a database, run `npx vitest run --project unit --project app`.

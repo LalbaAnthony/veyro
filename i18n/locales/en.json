@@ -1,0 +1,16 @@
+{
+  "nav": {
+    "main": "Main navigation",
+    "feed": "Feed",
+    "search": "Search",
+    "favorites": "Favorites",
+    "history": "History",
+    "more": "More",
+    "sources": "Sources",
+    "settings": "Preferences",
+    "about": "About"
+  },
+  "action": {
+    "close": "Close"
+  }
+}
