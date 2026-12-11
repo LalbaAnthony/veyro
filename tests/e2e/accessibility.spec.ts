@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { e2eArticle, e2eArticles, expectCurrent, feedPage, mockFeed, storedIds, title } from './support/feed.ts';
 import { mockSearch } from './support/search.ts';
 
@@ -120,6 +120,54 @@ test.describe('accessibility', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
       expect(await violations(page)).toEqual([]);
+    });
+  }
+});
+
+// Long enough to be cut on a short screen; its source offers a discussion, the widest action row.
+const LONG = {
+  ...e2eArticle(4),
+  title: 'Plusieurs vulnérabilités dans le noyau Linux permettent une exécution de code arbitraire à distance sans authentification',
+};
+
+// The box of an element on screen.
+async function box(locator: Locator): Promise<{ x: number; y: number; width: number; height: number }> {
+  const found = await locator.boundingBox();
+  if (found === null) {
+    throw new Error('The element is not on screen.');
+  }
+  return found;
+}
+
+test.describe('short and narrow screens', () => {
+  // A phone in landscape, a 1366 × 768 and a 1440 × 900 screen zoomed to 200 % (WCAG 1.4.4, 1.4.10).
+  for (const viewport of [
+    { width: 844, height: 390 },
+    { width: 683, height: 384 },
+    { width: 720, height: 450 },
+  ]) {
+    test(`a cover at ${String(viewport.width)} × ${String(viewport.height)} keeps its title, its date and its actions apart (PLAT-01)`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await mockFeed(page, (request) => (request.cursor === null ? feedPage([LONG], null) : feedPage([], null)));
+      await page.goto('/');
+      await expectCurrent(page, LONG);
+
+      const cover = page.locator('article', { has: title(page, LONG) });
+      const titleBox = await box(title(page, LONG));
+      const dateBox = await box(cover.locator('time'));
+      const footerBox = await box(cover.locator('footer'));
+      const coverBox = await box(cover);
+      // At least one line of the title, cut with an ellipsis above the date, which stays above the actions.
+      expect(titleBox.height).toBeGreaterThanOrEqual(18);
+      expect(titleBox.y + titleBox.height).toBeLessThanOrEqual(dateBox.y);
+      expect(dateBox.y + dateBox.height).toBeLessThanOrEqual(footerBox.y);
+      expect(footerBox.y + footerBox.height).toBeLessThanOrEqual(coverBox.y + coverBox.height + 1);
+      await expect(title(page, LONG)).toHaveCSS('-webkit-line-clamp', /^\d+$/);
+      for (const control of await cover.locator('footer').locator('a, button').all()) {
+        if (await control.isVisible()) {
+          expect((await box(control)).height).toBeGreaterThanOrEqual(44);
+        }
+      }
     });
   }
 });

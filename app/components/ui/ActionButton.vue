@@ -2,14 +2,14 @@
 import { NuxtLink } from '#components';
 import type { ActionButtonProps } from '../../types/ui';
 
-// An action button of DESIGN.md: Favorite, Share, Discussion. Icon above the label, 72 × 54 px, no
-// container at rest: a secondary action, which gains a background on hover. A toggle (Favorite)
-// carries aria-pressed and fills its icon while pressed. With href, a link to another site opened in a
-// new tab (Discussion, ART-06); with to, a link to a page of the app.
+// An action button of DESIGN.md: Favorite, Share, Discussion. Icon above the label, 72 × 54 px (44 px
+// high on a short screen), no container at rest: a secondary action, which gains a background on
+// hover. A toggle (Favorite) carries aria-pressed and fills its icon while pressed. With href, a link
+// to another site opened in a new tab (Discussion, ART-06); with to, a link to a page of the app.
 defineProps<ActionButtonProps>();
 
 const CLASS =
-  'surface-cover focus-halo flex h-13.5 w-18 shrink-0 flex-col items-center justify-center gap-1 rounded-sm text-action-label text-ink transition-colors duration-150 ease-standard hover:bg-ink/6 aria-pressed:[&_svg]:fill-current disabled:opacity-40 disabled:hover:bg-transparent dark:text-ink-dark dark:hover:bg-ink-dark/8';
+  'surface-cover focus-halo flex h-13.5 w-18 shrink-0 flex-col items-center justify-center gap-1 rounded-sm text-action-label text-ink transition-colors duration-150 ease-standard hover:bg-ink/6 aria-pressed:[&_svg]:fill-current disabled:opacity-40 disabled:hover:bg-transparent dark:text-ink-dark dark:hover:bg-ink-dark/8 short:h-11';
 </script>
 
 <template>

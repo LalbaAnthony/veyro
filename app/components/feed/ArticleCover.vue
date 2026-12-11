@@ -4,6 +4,7 @@ import { computed, useTemplateRef } from 'vue';
 import { useI18n } from '#imports';
 import { findSource } from '../../../shared/catalog/sources';
 import { formatArticleDate } from '../../article/date';
+import { useFitLineClamp } from '../../composables/useFitLineClamp';
 import { useLineClamp } from '../../composables/useLineClamp';
 import { designIcon } from '../../navigation/icons';
 import type { BandField } from '../../types/article';
@@ -28,6 +29,8 @@ const date = computed(() => formatArticleDate(props.article.publishedAt, props.n
 
 const excerptBox = useTemplateRef<HTMLElement>('excerptBox');
 const lines = useLineClamp(excerptBox);
+// On a short screen, the title gives way to the date and the actions rather than covering them.
+useFitLineClamp(useTemplateRef<HTMLElement>('title'));
 
 const OPEN_ICON = designIcon(ArrowUpRight);
 const FAVORITE_ICON = designIcon(Bookmark);
@@ -40,9 +43,9 @@ const DISCUSSION_ICON = designIcon(MessageSquare);
     <template #band>
       <CoverBand :fields="fields" :source="source?.name ?? article.sourceId" />
     </template>
-    <h2 :lang="source?.language" class="shrink-0 text-cover-title text-balance break-words">{{ article.title }}</h2>
-    <hr class="mt-4 shrink-0 border-ink dark:border-ink-dark" >
-    <p class="mt-3 shrink-0 text-meta text-ink-muted dark:text-ink-muted-dark">
+    <h2 ref="title" :lang="source?.language" class="min-h-0 text-cover-title text-balance break-words">{{ article.title }}</h2>
+    <hr class="mt-4 shrink-0 border-ink short:mt-2.5 dark:border-ink-dark" >
+    <p class="mt-3 shrink-0 text-meta text-ink-muted short:mt-2 dark:text-ink-muted-dark">
       <time :datetime="article.publishedAt">{{ date }}</time>
     </p>
     <div ref="excerptBox" class="mt-3 min-h-0 flex-1 overflow-hidden text-body">
