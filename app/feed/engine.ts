@@ -46,10 +46,7 @@ export function createFeedEngine(environment: FeedEnvironment): FeedEngine {
 
   const noVisibleSource = computed(() => visibleSourceIds(environment.preferences.value).length === 0);
   const current = computed(() => articles.value[index.value] ?? null);
-  const tail = computed<FeedTail | null>(() => {
-    if (current.value !== null) {
-      return null;
-    }
+  const endState = computed<FeedTail>(() => {
     if (noVisibleSource.value) {
       return 'no-source';
     }
@@ -58,6 +55,7 @@ export function createFeedEngine(environment: FeedEnvironment): FeedEngine {
     }
     return started.value && exhausted.value && !sessionPending.value ? 'end' : 'loading';
   });
+  const tail = computed<FeedTail | null>(() => (current.value === null ? endState.value : null));
 
   function database(): Promise<VeyroDatabase> {
     databasePromise ??= environment.openDatabase();
@@ -445,6 +443,7 @@ export function createFeedEngine(environment: FeedEnvironment): FeedEngine {
     index: computed(() => index.value),
     current,
     tail,
+    endState,
     loadState: computed(() => loadState.value),
     rateLimitedUntil: computed(() => rateLimitedUntil.value),
     noVisibleSource,

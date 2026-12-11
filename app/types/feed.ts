@@ -1,5 +1,6 @@
 import type { ComputedRef } from 'vue';
 import type { ArticleDto, FeedResponse, FilterPreferences } from '../../shared/types/api';
+import type { BandField } from './article';
 import type { VeyroDatabase } from './storage';
 
 // Outcome of a POST /api/feed request, as the feed engine handles it.
@@ -19,6 +20,47 @@ export type FeedLoadState = 'idle' | 'loading' | 'offline' | 'error' | 'rate-lim
 
 // What the feed shows past its last article (FEED-12 to FEED-16, NFR-01).
 export type FeedTail = 'loading' | 'end' | 'offline' | 'error' | 'rate-limited' | 'no-source';
+
+// A move of the feed: back one article, none, forward one article.
+export type FeedStep = -1 | 0 | 1;
+
+// The fields of a WheelEvent that decide a move (FEED-10).
+export interface WheelSample {
+  readonly deltaY: number;
+  readonly deltaMode: number;
+  readonly timeStamp: number;
+}
+
+export interface CoverBandProps {
+  // One field per theme of the source; none on a state cover, whose band is neutral.
+  readonly fields: readonly BandField[];
+  // The source name, in the first field; null on a state cover.
+  readonly source: string | null;
+}
+
+export interface FeedCoverProps {
+  readonly canPrevious: boolean;
+  readonly canNext: boolean;
+}
+
+export interface ArticleCoverProps extends FeedCoverProps {
+  readonly article: ArticleDto;
+  readonly favorite: boolean;
+  // Time of the clock the relative date is measured against, in milliseconds since the epoch.
+  readonly now: number;
+}
+
+export interface StateCoverProps extends FeedCoverProps {
+  readonly state: FeedTail;
+  // Seconds left before the next request, while the rate limit lasts (NFR-01).
+  readonly seconds: number | null;
+}
+
+export interface FeedPagerProps {
+  // The covers: the articles of the session, then null for the state that follows them.
+  readonly items: readonly (ArticleDto | null)[];
+  readonly index: number;
+}
 
 // Timers of the engine: setTimeout in the browser, a manual clock in the tests.
 export interface FeedScheduler {
@@ -50,6 +92,9 @@ export interface FeedEngine {
   readonly current: ComputedRef<ArticleDto | null>;
   // The state shown in place of an article past the last one; null while an article is current.
   readonly tail: ComputedRef<FeedTail | null>;
+  // The state past the last article, whichever article is current: the feed screen shows it as the
+  // cover that follows the last one.
+  readonly endState: ComputedRef<FeedTail>;
   readonly loadState: ComputedRef<FeedLoadState>;
   // Time when the rate limit ends, in milliseconds since the epoch (NFR-01).
   readonly rateLimitedUntil: ComputedRef<number | null>;

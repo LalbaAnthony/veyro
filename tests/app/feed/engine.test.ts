@@ -377,6 +377,7 @@ describe('feed engine', () => {
       await harness.engine.idle();
       expect(harness.engine.loadState.value).toBe('error');
       expect(harness.engine.tail.value).toBeNull();
+      expect(harness.engine.endState.value).toBe('error');
 
       moveForward(50);
       await harness.engine.idle();

@@ -21,7 +21,8 @@ Veyro aggregates tech articles from 18 public sources on the server and shows th
 - `server/http/`: API error format, rate limiting, response headers, without h3; `server/middleware/rate-limit.ts` applies the rate limiting; `server/renderer/csp.ts` adds the hashes of the inline scripts of the shell to its CSP.
 - `app/navigation/`: routes and destinations of the tab bar, the sidebar and the More sheet (`app/components/navigation/`); `app/plugins/locale.ts`: interface language on launch; `app/components/ui/`: buttons and notice of DESIGN.md.
 - `app/storage/`: IndexedDB database `veyro` (session, reserve, seen articles, history, favorites) and the localStorage preferences; `app/composables/usePreferences.ts` shares the preferences; `app/validation/storage.ts` validates every read.
-- `app/feed/`: feed engine (session, reserve, seen timer, load states) and client of `POST /api/feed`, whose responses `app/validation/api.ts` validates; `app/composables/useFeed.ts` holds the feed of the document.
+- `app/feed/`: feed engine (session, reserve, seen timer, load states) and client of `POST /api/feed`, whose responses `app/validation/api.ts` validates; `app/composables/useFeed.ts` holds the feed of the document; `app/components/feed/`: pager and covers of the feed screen (`app/pages/index.vue`).
+- `app/article/`: article date and sharing, shared by every screen that shows an article; `app/composables/useFavorites.ts`: favorite toggle.
 - `tests/`: Vitest projects `unit/` (Node), `integration/` (Node, real PostgreSQL) and `app/` (happy-dom); Playwright tests in `e2e/` (`*.spec.ts`).
 - Each source root has its own `types/` and `validation/`.
 - `docs/`: specifications, architecture, development, deployment, delivery plan.
@@ -105,6 +106,8 @@ npm run build && npm run test:e2e
 - Feed engine tests go through `createFeedHarness` (`tests/app/feed/support.ts`): fake API, and a manual clock injected into the engine (`scheduler.advance`) rather than `vi.useFakeTimers()`, which would also fake the timers fake-indexeddb schedules its work on.
 - Test types that import client code go in `tests/types/app/`, checked with the client tsconfig; `tests/types/*.ts` is checked with the server one, which has no DOM.
 - A new page goes in `app/pages/` and in `ROUTES` (`app/navigation/routes.ts`), and in `tests/e2e/navigation.spec.ts`, which reaches every page from every other.
+- E2E tests that load the feed mock `POST /api/feed` with `mockFeed` (`tests/e2e/support/feed.ts`): every cold start of `/` calls it, and the tests, run in parallel from one address, would reach its rate limit of 60 requests a minute.
+- In the feed E2E tests, wait for `expectCurrent` before the next gesture: a cover is current once the feed has settled on it (its neighbors are `inert`), and a scroll started during the snap of the previous one stops on the same cover (`scroll-snap-stop: always`).
 
 ## References
 

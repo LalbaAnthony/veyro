@@ -12,5 +12,35 @@
   },
   "action": {
     "close": "Close"
+  },
+  "article": {
+    "open": "Open article",
+    "favorite": "Favorite",
+    "share": "Share",
+    "discussion": "Discussion",
+    "copied": "Link copied.",
+    "copyThisLink": "Copy this link:"
+  },
+  "feed": {
+    "previous": "Previous",
+    "next": "Next",
+    "refresh": "Refresh",
+    "retry": "Retry",
+    "state": {
+      "loading": "Loading…",
+      "end": "You’ve seen it all.",
+      "offline": "You’re offline. The feed will resume as soon as the network is back.",
+      "noSource": "No source is visible with your preferences.",
+      "error": "The server is not responding.",
+      "rateLimited": "Too many requests. Retrying in {seconds} s."
+    }
+  },
+  "theme": {
+    "dev": "Dev",
+    "security": "Security",
+    "ai": "AI",
+    "oss": "Open source",
+    "infra": "Infra",
+    "news": "Tech news"
   }
 }

@@ -12,5 +12,35 @@
   },
   "action": {
     "close": "Fermer"
+  },
+  "article": {
+    "open": "Ouvrir l’article",
+    "favorite": "Favori",
+    "share": "Partager",
+    "discussion": "Discussion",
+    "copied": "Lien copié.",
+    "copyThisLink": "Copie ce lien :"
+  },
+  "feed": {
+    "previous": "Précédent",
+    "next": "Suivant",
+    "refresh": "Actualiser",
+    "retry": "Réessayer",
+    "state": {
+      "loading": "Chargement…",
+      "end": "Tu as tout vu.",
+      "offline": "Tu es hors ligne. Le flux reprendra dès le retour du réseau.",
+      "noSource": "Aucune source n’est visible avec tes préférences.",
+      "error": "Le serveur ne répond pas.",
+      "rateLimited": "Trop de requêtes. Nouvel essai dans {seconds} s."
+    }
+  },
+  "theme": {
+    "dev": "Dev",
+    "security": "Sécurité",
+    "ai": "IA",
+    "oss": "Open source",
+    "infra": "Infra",
+    "news": "Actu tech"
   }
 }
