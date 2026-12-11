@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { e2eArticles, feedPage, mockFeed } from './support/feed.ts';
 import type { E2eBreakpoint, E2eLanguage, E2ePage, E2eText } from '../types/e2e.ts';
 
 const PAGES: readonly E2ePage[] = [
@@ -84,6 +85,12 @@ function watchPage(page: Page, origin: string): () => void {
     expect(problems).toEqual([]);
   };
 }
+
+// The feed is mocked: these tests cover the shell, and the cold starts of every test, run in
+// parallel from one address, would otherwise reach the rate limit of POST /api/feed.
+test.beforeEach(async ({ page }) => {
+  await mockFeed(page, () => feedPage(e2eArticles(0, 3), null));
+});
 
 for (const breakpoint of BREAKPOINTS) {
   for (const language of ['fr', 'en'] as const) {

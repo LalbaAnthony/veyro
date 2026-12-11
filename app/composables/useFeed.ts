@@ -1,6 +1,6 @@
 import { createFeedEngine } from '../feed/engine';
 import { randomSeed } from '../feed/rules';
-import { openVeyroDatabase } from '../storage/database';
+import { veyroDatabase } from '../storage/database';
 import type { FeedEngine, FeedEnvironment } from '../types/feed';
 import { usePreferences } from './usePreferences';
 
@@ -11,7 +11,7 @@ let engine: FeedEngine | null = null;
 function browserEnvironment(): FeedEnvironment {
   return {
     fetch: (input, init) => fetch(input, init),
-    openDatabase: openVeyroDatabase,
+    openDatabase: veyroDatabase,
     preferences: usePreferences().preferences,
     now: () => Date.now(),
     randomSeed,

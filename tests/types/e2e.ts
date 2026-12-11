@@ -13,6 +13,32 @@ export interface E2ePage {
   readonly inMoreSheet: boolean;
 }
 
+// An article as POST /api/feed returns it (ArticleDto): the end-to-end tests cannot import the shared
+// types, whose relative imports carry no extension.
+export interface E2eArticle {
+  readonly id: string;
+  readonly url: string;
+  readonly discussionUrl: string | null;
+  readonly sourceId: string;
+  readonly title: string;
+  readonly excerpt: string | null;
+  readonly publishedAt: string;
+}
+
+// The parts of a feed request the tests check.
+export interface E2eFeedRequest {
+  readonly session: { readonly seed: string; readonly asOf: string | null };
+  readonly cursor: string | null;
+  readonly exclude: readonly string[];
+}
+
+// A response of the mocked POST /api/feed.
+export interface E2eFeedReply {
+  readonly status: number;
+  readonly body: object;
+  readonly headers?: Readonly<Record<string, string>>;
+}
+
 // A layout breakpoint of DESIGN.md.
 export interface E2eBreakpoint {
   readonly name: string;

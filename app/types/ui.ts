@@ -12,6 +12,10 @@ export interface ActionButtonProps {
   // Set for a toggle such as Favorite: aria-pressed, and the icon filled while pressed.
   readonly pressed?: boolean | undefined;
   readonly disabled?: boolean | undefined;
+  // A link to another site, opened in a new tab, rather than a button.
+  readonly href?: string | undefined;
+  // A link to a page of the app, rather than a button.
+  readonly to?: string | undefined;
 }
 
 // `cover`: inside the cover, on mobile; `shell`: beside the cover, on the near-black, on desktop.

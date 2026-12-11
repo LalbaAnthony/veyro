@@ -9,6 +9,10 @@ export async function readFavorites(database: VeyroDatabase): Promise<FavoriteRe
   return records.reverse().flatMap((raw) => parseStoredRecord(favoriteRecordSchema, raw, 'favorites') ?? []);
 }
 
+export async function countFavorites(database: VeyroDatabase): Promise<number> {
+  return database.count('favorites');
+}
+
 export async function isFavorite(database: VeyroDatabase, id: string): Promise<boolean> {
   return (await database.getKey('favorites', id)) !== undefined;
 }

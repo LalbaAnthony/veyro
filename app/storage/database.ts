@@ -7,6 +7,24 @@ import type { VeyroDatabase, VeyroDbSchema } from '../types/storage';
 export const DATABASE_NAME = 'veyro';
 const DATABASE_VERSION = 1;
 
+let connection: Promise<VeyroDatabase> | null = null;
+
+// The connection of the document, shared by the feed, the favorites and the pages. A failed opening
+// is not kept: the next call tries again.
+export function veyroDatabase(): Promise<VeyroDatabase> {
+  connection ??= openForgettingFailure();
+  return connection;
+}
+
+async function openForgettingFailure(): Promise<VeyroDatabase> {
+  try {
+    return await openVeyroDatabase();
+  } catch (error) {
+    connection = null;
+    throw error;
+  }
+}
+
 export function openVeyroDatabase(): Promise<VeyroDatabase> {
   return openDB<VeyroDbSchema>(DATABASE_NAME, DATABASE_VERSION, {
     upgrade(database, oldVersion) {
