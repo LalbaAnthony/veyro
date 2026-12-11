@@ -46,4 +46,9 @@ describe('answerUnmatchedApiRoute', () => {
       });
     }
   });
+
+  // The router of Nitro removes one trailing slash: it does not serve /api/feed// as /api/feed.
+  it('answers 404 not_found for a route path followed by several slashes', () => {
+    expect(answerUnmatchedApiRoute('POST', '/api/feed//').status).toBe(404);
+  });
 });
