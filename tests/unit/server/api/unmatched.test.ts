@@ -23,7 +23,7 @@ function send(method: string, path: string): Promise<Response> {
 
 describe('API requests that no route serves', () => {
   it('answers a path without a route with 404 not_found, in the JSON error format', async () => {
-    for (const path of ['/api/does-not-exist', '/api/feed/extra', '/api', '/api/']) {
+    for (const path of ['/api/does-not-exist', '/api/feed/extra', '/api', '/api/', '/api/feed//']) {
       const response = await send('GET', path);
 
       expect(response.status, path).toBe(404);

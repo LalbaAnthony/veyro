@@ -71,9 +71,10 @@ flowchart LR
 │   └── validation/        # browser storage reads, import file
 ├── server/
 │   ├── api/               # Nitro handlers: feed.post.ts, search.get.ts, health.get.ts, 404 and 405 ([...].ts, index.ts)
-│   ├── middleware/        # rate limiting, headers
+│   ├── middleware/        # rate limiting
+│   ├── renderer/          # renderer plugin: hashes of the inline scripts of the shell in its CSP
 │   ├── db/                # schema.ts, client.ts, migrations/, seed.ts
-│   ├── http/              # API error format, used by the handlers, without h3
+│   ├── http/              # API error format, rate limiting, response headers, without h3
 │   ├── feed/  search/     # query business logic
 │   ├── aggregator/        # main.ts, scheduler, fetch, adapters, purge
 │   ├── sources/           # collection registry (endpoints, intervals, filters)
@@ -86,7 +87,7 @@ flowchart LR
 │   ├── types/
 │   └── validation/        # API contract schemas
 ├── i18n/locales/          # fr.json, en.json
-├── public/
+├── public/                # robots.txt
 ├── tests/                 # unit/, integration/, app/, e2e/, fixtures/, types/
 ├── docs/
 ├── Dockerfile.dev  Dockerfile.prod  .dockerignore
@@ -230,7 +231,7 @@ Response: `{ "articles": [ArticleDto], "page": 1, "hasMore": true }`, 20 article
 
 ### Rate limiting
 
-Nitro middleware, fixed one-minute window per IP address, in-memory counters (single `app` instance): 60 requests for `/api/feed`, 30 for `/api/search` (NFR-01). The IP address is the last entry of `X-Forwarded-For`, the one Apache appends; earlier entries are supplied by the client and ignored. This is only safe because the `app` port listens on `127.0.0.1` only (see [deployment.md](deployment.md)). Starting a session uses 4 requests (200 articles in pages of 50).
+Nitro middleware, fixed one-minute window per IP address, in-memory counters (single `app` instance): 60 requests for `/api/feed`, 30 for `/api/search` (NFR-01). The IP address is the last entry of `X-Forwarded-For`, the one Apache appends; earlier entries are supplied by the client and ignored. This is only safe because the `app` port listens on `127.0.0.1` only (see [deployment.md](deployment.md)). Without `X-Forwarded-For` (development, tests), the address of the socket is used. Every request whose path the router serves as the route counts, whatever its method: trailing slash, query string and percent-encoded forms included. Starting a session uses 4 requests (200 articles in pages of 50).
 
 ## Feed algorithm
 
@@ -427,7 +428,7 @@ Import validates the whole file with Zod before writing anything (FAV-05).
 
 - No HTML from a source is ever rendered: text interpolation only, with the ESLint rule `vue/no-v-html` set to error.
 - External links: `http`/`https` only (checked at collection time), `target="_blank"` and `rel="noopener noreferrer"`.
-- Headers set by Nitro on every response:
+- Headers set on every response by the route rules of Nitro (`server/http/headers.ts`, `routeRules` of `nuxt.config.ts`), applied before any handler, the static assets included:
 
 | Header                    | Value                                                                                                                                                                                                                                     |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -437,9 +438,9 @@ Import validates the whole file with Zod before writing anything (FAV-05).
 | `Permissions-Policy`      | `camera=(), microphone=(), geolocation=()`                                                                                                                                                                                                |
 | `X-Robots-Tag`            | `noindex, nofollow` (ABOUT-03), with a `robots.txt` that disallows everything                                                                                                                                                             |
 
-- If the Nuxt shell contains an inline script, its SHA-256 hash is added to `script-src` at build time. A Playwright test fails on any CSP violation reported in the console.
+- The Nuxt shell holds inline scripts: the runtime configuration (`window.__NUXT__`) and the import map of the entry. When a shell is rendered, the renderer plugin `server/renderer/csp.ts` adds the SHA-256 hash of each of them to the `script-src` of its policy; data blocks (`application/json`) are not hashed. The shell carries no request data. A shell prerendered at build time must carry the same hashes. A Playwright test fails on any CSP violation reported in the console.
 - HSTS is set by Apache.
-- Caching: versioned `/_nuxt/*` assets as `public, max-age=31536000, immutable`; shell, `sw.js` and manifest as `no-cache`; `/api` as `no-store`.
+- Caching: versioned `/_nuxt/*` assets as `public, max-age=31536000, immutable`, from the rule Nitro derives from their public asset directory and removes when the asset does not exist; shell, `sw.js`, manifest and every other path as `no-cache`; `/api` as `no-store`.
 - Request bodies are limited to 128 KiB by both Nitro and Apache.
 - Neither request bodies nor preferences are logged (P-02). Drizzle puts the parameters of a failed query in its error message: `server/http/api.ts` logs only the SQL text, with its placeholders, and the cause.
 - PostgreSQL is reachable only from the project's Docker network.
@@ -464,5 +465,7 @@ Nitro listens on port 3000 inside the container; the host port comes from `PORT`
 - Identifier derived from the URL: local user data outlives the disposable database.
 - No images, no full content: strict CSP with no third-party domain, minimal local storage, no content reproduction concerns.
 - In-memory rate limiting: a single `app` instance; counters reset on restart, which is acceptable for a small circle of users.
+- Security and cache headers through the route rules of Nitro rather than a middleware: Nitro serves the static assets before any middleware runs.
+- CSP hashes of the shell computed when it is rendered rather than at build time: Nuxt renders the shell of an SPA on each request, so no build output holds it.
 - Every error under `/api` uses the JSON error format, `404 not_found` and `405 method_not_allowed` included; any error outside `/api` shows the Nuxt error page: decision of the project owner (2026-12-10).
 - Tailwind CSS for styling, with native CSS as a complement: decision of the project owner (2026-12-10). The design tokens exist once in code, in `@theme`, derived from DESIGN.md.

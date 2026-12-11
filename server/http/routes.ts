@@ -7,10 +7,11 @@ export const API_ROUTES: Readonly<Record<string, readonly HttpMethod[]>> = {
   '/api/health': ['GET'],
 };
 
-// The path without its query string and trailing slashes, as the router of Nitro matches it.
-function routePath(path: string): string {
+// The path as the router of Nitro matches it: without its query string and one trailing slash. h3
+// has already decoded the path of the event.
+export function routePath(path: string): string {
   const withoutQuery = path.split('?', 1)[0] ?? '';
-  return withoutQuery.replace(/\/+$/, '') || '/';
+  return withoutQuery.replace(/\/$/, '') || '/';
 }
 
 // A request under /api that no route serves (decision of the project owner, 2026-12-10): 404

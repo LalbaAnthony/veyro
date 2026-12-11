@@ -18,6 +18,7 @@ Veyro aggregates tech articles from 18 public sources on the server and shows th
 - `server/db/`: Drizzle schema, SQL migrations (`migrations/`), insert function shared by the aggregator and the seeder; `server/migrate.ts` applies the migrations.
 - `server/aggregator/`: aggregator process (`main.ts`), fetch policy, normalization, collection, purge; `server/sources/`: endpoints and adapters of the sources (`registry.ts`), collection filters (`filters.ts`). `tests/fixtures/sources/`: real responses recorded per source.
 - `server/feed/`: queries and pages of `POST /api/feed` (feed algorithm, keyset cursor, excluded keyword patterns).
+- `server/http/`: API error format, rate limiting, response headers, without h3; `server/middleware/rate-limit.ts` applies the rate limiting; `server/renderer/csp.ts` adds the hashes of the inline scripts of the shell to its CSP.
 - `tests/`: Vitest projects `unit/` (Node), `integration/` (Node, real PostgreSQL) and `app/` (happy-dom).
 - Each source root has its own `types/` and `validation/`.
 - `docs/`: specifications, architecture, development, deployment, delivery plan.
@@ -88,6 +89,8 @@ npx vitest run tests/unit/server/validation/env.test.ts
 - `npm run aggregate` polls only the sources whose `next_allowed_at` (`source_states`) has passed: within an hour of the last collection it polls nothing.
 - Adapter tests read the recorded responses of `tests/fixtures/sources/`; fetch tests use a local HTTP stub. No test reaches the real sources.
 - Drizzle puts the parameters of a failed query in its error message, and those of a feed query hold the preferences: log API errors through `runApiHandler` (`server/http/api.ts`), which drops them (P-02).
+- Security and cache headers are Nitro route rules (`server/http/headers.ts`, `routeRules` of `nuxt.config.ts`), not a middleware: Nitro serves `public/` and `/_nuxt/` before any middleware runs. `nuxt.config.ts` imports `server/http/headers.ts`, which must import nothing: the Node tsconfig of the configuration files only resolves relative imports written with their extension.
+- The client IP address of the rate limiting is the last `X-Forwarded-For` entry (`clientAddress`, `server/http/rate-limit.ts`); `getRequestIP(event, { xForwardedFor: true })` of h3 returns the first one, written by the client.
 - A new route file in `server/api/` (`<name>.<method>.ts`) must be added to `API_ROUTES` in `server/http/routes.ts`, which gives the `Allow` header of a 405: a unit test compares them.
 
 ## References
