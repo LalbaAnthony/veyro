@@ -11,7 +11,8 @@
     "about": "About"
   },
   "action": {
-    "close": "Close"
+    "close": "Close",
+    "cancel": "Cancel"
   },
   "article": {
     "open": "Open article",
@@ -63,7 +64,26 @@
     "capped": "The first 500 results are shown. Refine the search to see the others."
   },
   "list": {
-    "moreActions": "More actions"
+    "moreActions": "More actions",
+    "clearAll": "Clear all",
+    "storageFailure": "The data of this browser cannot be read."
+  },
+  "history": {
+    "empty": "No article seen yet. A feed article lands here after 2 seconds on screen, or as soon as you open it.",
+    "confirmTitle": "Clear the history?",
+    "confirmMessage": "Articles already seen will not come back in the feed."
+  },
+  "favorites": {
+    "export": "Export",
+    "import": "Import",
+    "empty": "No favorites. Tap the bookmark of an article to keep it here, even offline.",
+    "confirmTitle": "Clear all favorites?",
+    "confirmMessage": "This cannot be undone: export them first to keep them.",
+    "imported": "{count} favorites imported | {count} favorite imported | {count} favorites imported",
+    "present": "{count} already present",
+    "importSummary": "{imported}, {present}.",
+    "importEmpty": "This file holds no favorites.",
+    "importInvalid": "This file is not a Veyro favorites export. Nothing was imported."
   },
   "theme": {
     "dev": "Dev",

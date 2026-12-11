@@ -11,7 +11,8 @@
     "about": "À propos"
   },
   "action": {
-    "close": "Fermer"
+    "close": "Fermer",
+    "cancel": "Annuler"
   },
   "article": {
     "open": "Ouvrir l’article",
@@ -63,7 +64,26 @@
     "capped": "Les 500 premiers résultats sont affichés. Précise ta recherche pour voir les autres."
   },
   "list": {
-    "moreActions": "Plus d’actions"
+    "moreActions": "Plus d’actions",
+    "clearAll": "Tout effacer",
+    "storageFailure": "Impossible de lire les données de ce navigateur."
+  },
+  "history": {
+    "empty": "Aucun article vu pour l’instant. Un article du flux arrive ici après 2 secondes à l’écran, ou dès que tu l’ouvres.",
+    "confirmTitle": "Effacer l’historique ?",
+    "confirmMessage": "Les articles déjà vus ne reviendront pas dans le flux."
+  },
+  "favorites": {
+    "export": "Exporter",
+    "import": "Importer",
+    "empty": "Aucun favori. Touche le signet d’un article pour le garder ici, même hors connexion.",
+    "confirmTitle": "Effacer tous les favoris ?",
+    "confirmMessage": "C’est définitif : exporte-les d’abord pour les garder.",
+    "imported": "{count} favori importé | {count} favori importé | {count} favoris importés",
+    "present": "{count} déjà présent | {count} déjà présent | {count} déjà présents",
+    "importSummary": "{imported}, {present}.",
+    "importEmpty": "Ce fichier ne contient aucun favori.",
+    "importInvalid": "Ce fichier n’est pas un export de favoris Veyro. Rien n’a été importé."
   },
   "theme": {
     "dev": "Dev",

@@ -1,6 +1,7 @@
 import type { ComputedRef } from 'vue';
 import type { ArticleDto } from '../../shared/types/api';
 import type { ThemeId } from '../../shared/types/catalog';
+import type { ArticleSnapshot } from './storage';
 
 // What the device offers to share an article (ART-08): each is undefined when the browser lacks it.
 export interface ShareDevice {
@@ -23,7 +24,9 @@ export interface FavoritesHandle {
   // Identifiers of the favorites; empty until they are read.
   readonly ids: ComputedRef<ReadonlySet<string>>;
   // Adds or removes a favorite (ART-07); the first one asks for persistent storage (FAV-06).
-  readonly toggle: (article: ArticleDto) => Promise<void>;
+  readonly toggle: (article: ArticleDto | ArticleSnapshot) => Promise<void>;
+  // Reads the favorites again, after an import or Clear all.
+  readonly reload: () => Promise<void>;
 }
 
 // The notice that follows a share (ART-08): the copy confirmation, or the field to copy the link from.
@@ -47,7 +50,8 @@ export interface ThemeCartoucheProps {
 }
 
 export interface ArticleRowProps {
-  readonly article: ArticleDto;
+  // An article of the API, or a local copy that names its source (History, Favorites).
+  readonly article: ArticleDto | ArticleSnapshot;
   readonly favorite: boolean;
   // Time of the clock the relative date is measured against, in milliseconds since the epoch.
   readonly now: number;
@@ -62,4 +66,10 @@ export interface OverflowMenuProps {
   // The More actions button the menu is anchored to.
   readonly anchor: HTMLElement | null;
   readonly discussionUrl: string | null;
+}
+
+// A list of article rows (History, Favorites): the rows of the articles given, one menu open at most.
+export interface ArticleListProps {
+  readonly articles: readonly (ArticleDto | ArticleSnapshot)[];
+  readonly now: number;
 }

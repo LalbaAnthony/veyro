@@ -67,3 +67,47 @@ In the list area, as one line or a short paragraph in the meta style, cold white
 ## Anti-goals
 
 No result counter, no relevance score, no highlighted match, no recent searches, no suggestion while typing, no theme color outside the cartouches, no card per result.
+
+## History and Favorites (lot 13)
+
+### Decisions confirmed by the user (2026-12-11)
+
+- On the Favorites page, a favorite removed with its row's bookmark stays in the list, its bookmark empty, until the user leaves the page: a mistake is undone with one tap, and the list does not move under the finger.
+- The confirmation dialog of Clear all sits on the near-black, like the More and Filters sheets; its destructive button takes the light error red (#FF8A73) in both modes.
+- The import summary and the invalid file error are non-blocking notices above the tab bar, like the share notices: the summary goes away after 4 s, the error stays until closed.
+- The rest of this section, wording included, confirmed as written.
+
+### Layout
+
+- Header on the near-black: the visible `h1` (Historique, Favoris), then the page buttons, outlined on dark with an icon: History, Clear all (trash icon); Favorites, Export (download icon), Import (upload icon), Clear all. Below 600 px the buttons wrap under the title. Clear all and Export are disabled while the list is empty; Import stays available.
+- List: the rows of Search without the excerpt, in the same column, scrolling in their own area between the header and the notices. All the entries at once: at most 500 in History; Favorites are unbounded but local.
+- The row date stays the publication date of the article, as in the feed and Search.
+- Confirmation dialog of Clear all: a modal `<dialog>` with the overlaid panel shadow and the page dimmed behind it, centered at every width, at most 400 px wide; a heading, one sentence, then Cancel (outlined) and the destructive confirmation in error red. Cancel takes the focus on opening; Escape and a tap outside cancel.
+
+### Behavior
+
+- Each page reads its list when it opens, so the order is the one of that moment. Opening an article from History marks it seen again: it moves to the top on the next visit, not under the user's finger (HIST-02).
+- Export downloads `veyro-favorites-YYYY-MM-DD.json` (local date) at once, no dialog.
+- Import opens the file picker (`.json`); the whole file is validated before any write; the favorites it brings are merged, the ones already present are kept as they are (FAV-05); the list is read again, then the summary shows.
+- History and Favorites work offline: nothing is fetched.
+
+### States
+
+- Empty History: one paragraph in the column, meta style, cold white on the near-black.
+- Empty Favorites: the same, with the way to add one.
+- A storage failure (IndexedDB refused) shows a message in place of the list.
+
+### Wording (FR / EN)
+
+| Key | FR | EN |
+| --- | --- | --- |
+| Clear all button | Tout effacer | Clear all |
+| Export, Import | Exporter, Importer | Export, Import |
+| History empty | Aucun article vu pour l’instant. Un article du flux arrive ici après 2 secondes à l’écran, ou dès que tu l’ouvres. | No article seen yet. A feed article lands here after 2 seconds on screen, or as soon as you open it. |
+| Favorites empty | Aucun favori. Touche le signet d’un article pour le garder ici, même hors connexion. | No favorites. Tap the bookmark of an article to keep it here, even offline. |
+| Confirm, History | Effacer l’historique ? Les articles déjà vus ne reviendront pas dans le flux. Annuler, Tout effacer | Clear the history? Articles already seen will not come back in the feed. Cancel, Clear all |
+| Confirm, Favorites | Effacer tous les favoris ? C’est définitif : exporte-les d’abord pour les garder. Annuler, Tout effacer | Clear all favorites? This cannot be undone: export them first to keep them. Cancel, Clear all |
+| Import summary | {imported} favoris importés, {present} déjà présents. (singular forms included) | {imported} favorites imported, {present} already present. |
+| Import, empty file | Ce fichier ne contient aucun favori. | This file holds no favorites. |
+| Import, invalid file | Ce fichier n’est pas un export de favoris Veyro. Rien n’a été importé. | This file is not a Veyro favorites export. Nothing was imported. |
+| Storage failure | Impossible de lire les données de ce navigateur. | The data of this browser cannot be read. |

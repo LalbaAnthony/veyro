@@ -46,3 +46,17 @@ export interface NoticeBarProps {
   // Label of the Close button; without it, the notice cannot be dismissed.
   readonly closeLabel?: string | undefined;
 }
+
+// The confirmation of a destructive action (DESIGN.md, "Confirmation dialog").
+export interface ConfirmDialogProps {
+  readonly open: boolean;
+  readonly title: string;
+  readonly message: string;
+  readonly cancelLabel: string;
+  readonly confirmLabel: string;
+}
+
+// The header of a page with a visible title, and its page buttons in the default slot.
+export interface PageHeaderProps {
+  readonly title: string;
+}
