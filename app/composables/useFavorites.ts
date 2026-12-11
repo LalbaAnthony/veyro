@@ -4,6 +4,7 @@ import { veyroDatabase } from '../storage/database';
 import { addFavorite, countFavorites, readFavorites, removeFavorite } from '../storage/favorites';
 import { toSnapshot } from '../storage/snapshot';
 import type { FavoritesHandle } from '../types/article';
+import type { ArticleSnapshot } from '../types/storage';
 
 // The favorites of the document, shared by every screen that shows an article (ART-05, ART-07). The
 // pressed state changes at once; a failed write puts it back and is logged.
@@ -42,7 +43,7 @@ async function requestPersistentStorage(): Promise<void> {
   }
 }
 
-async function toggle(article: ArticleDto): Promise<void> {
+async function toggle(article: ArticleDto | ArticleSnapshot): Promise<void> {
   // The first read would otherwise overwrite a change made before it ends.
   if (loading !== null) {
     await loading;
@@ -66,7 +67,16 @@ async function toggle(article: ArticleDto): Promise<void> {
   }
 }
 
+// Reads the favorites again, after a change made outside toggle: an import or Clear all.
+async function reload(): Promise<void> {
+  if (loading !== null) {
+    await loading;
+  }
+  loading = load();
+  await loading;
+}
+
 export function useFavorites(): FavoritesHandle {
   loading ??= load();
-  return { ids: computed(() => ids.value), toggle };
+  return { ids: computed(() => ids.value), toggle, reload };
 }

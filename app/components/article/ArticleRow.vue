@@ -20,6 +20,8 @@ const menuId = useId();
 const moreButton = useTemplateRef<HTMLButtonElement>('moreButton');
 
 const source = computed(() => findSource(props.article.sourceId));
+// A source gone from the catalog keeps the name of the local copy (SRC-06), or shows its identifier.
+const sourceName = computed(() => source.value?.name ?? ('sourceName' in props.article ? props.article.sourceName : props.article.sourceId));
 const date = computed(() => formatArticleDate(props.article.publishedAt, props.now, locale.value === 'fr' ? 'fr' : 'en'));
 
 // A choice gives the focus back to the More actions button, before the menu goes away with the
@@ -53,7 +55,7 @@ const BUTTON_CLASS =
         <span v-if="source !== undefined" class="flex gap-0.5">
           <ThemeCartouche v-for="theme in source.themes" :key="theme" :theme="theme" />
         </span>
-        <span>{{ source?.name ?? article.sourceId }}</span>
+        <span>{{ sourceName }}</span>
       </p>
       <h2 class="mt-2 text-list-title break-words" :lang="source?.language">
         <a

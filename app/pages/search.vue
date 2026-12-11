@@ -3,6 +3,7 @@ import { RotateCw } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from '#imports';
 import type { ArticleDto } from '../../shared/types/api';
+import { LIST_COLUMN_CLASS, LIST_NOTICES_CLASS, LIST_PAGE_CLASS } from '../article/list';
 import ArticleRow from '../components/article/ArticleRow.vue';
 import ShareNotices from '../components/article/ShareNotices.vue';
 import FiltersSheet from '../components/search/FiltersSheet.vue';
@@ -135,11 +136,11 @@ onBeforeUnmount(() => {
 });
 
 const RETRY_ICON = designIcon(RotateCw);
-const COLUMN_CLASS = 'mx-auto w-full px-2 medium:px-6 expanded:max-w-180 expanded:px-0';
+const COLUMN_CLASS = LIST_COLUMN_CLASS;
 </script>
 
 <template>
-  <div class="flex h-[calc(100dvh_-_60px_-_env(safe-area-inset-bottom))] flex-col expanded:h-dvh">
+  <div :class="LIST_PAGE_CLASS">
     <h1 class="sr-only">{{ t('nav.search') }}</h1>
     <div class="shrink-0 pt-[calc(8px_+_env(safe-area-inset-top))] pb-2 medium:pt-[calc(24px_+_env(safe-area-inset-top))] medium:pb-3 expanded:pt-8">
       <SearchBar
@@ -211,10 +212,7 @@ const COLUMN_CLASS = 'mx-auto w-full px-2 medium:px-6 expanded:max-w-180 expande
       </div>
     </div>
 
-    <div
-      v-if="sharing.notice.value !== null"
-      class="flex shrink-0 flex-col gap-2 px-2 pb-2 medium:px-6 expanded:mx-auto expanded:w-full expanded:max-w-xl expanded:px-0 expanded:pb-8"
-    >
+    <div v-if="sharing.notice.value !== null" :class="LIST_NOTICES_CLASS">
       <ShareNotices :notice="sharing.notice.value" :link="sharing.link.value" @close="sharing.close()" />
     </div>
 

@@ -70,6 +70,7 @@ flowchart LR
 │   ├── assets/css/        # Tailwind entry point, DESIGN.md tokens, native CSS
 │   ├── feed/  search/     # feed and search engines, clients of POST /api/feed and GET /api/search
 │   ├── article/           # article date and sharing, shared by every screen that shows an article
+│   ├── favorites/         # export and import of the favorites
 │   ├── navigation/        # routes and destinations of the tab bar, the sidebar and the More sheet; icons
 │   ├── locale/  plugins/  # interface language on launch (PREF-08)
 │   ├── storage/           # IndexedDB and localStorage access
@@ -374,7 +375,7 @@ A source requiring an API key would receive it through an environment variable o
 | History                      | IndexedDB, `history` store, index `viewedAt`    | 500 entries                     | `ArticleSnapshot` and `viewedAt`                                                       |
 | Favorites                    | IndexedDB, `favorites` store, index `addedAt`   |                                 | `ArticleSnapshot` and `addedAt`                                                        |
 
-- `ArticleSnapshot` is an `ArticleDto` plus the source name, so that it stays readable if the source leaves the catalog; a source unknown to the catalog of the client is named by its identifier.
+- `ArticleSnapshot` is an `ArticleDto` plus the source name, so that it stays readable if the source leaves the catalog; a source unknown to the catalog of the client is named by its identifier, except in a copy made from another copy (a favorite added from History), which keeps the name of the first one.
 - IndexedDB database `veyro`, schema version 1, schema changes in the `upgrade` callback of `idb` (`app/storage/database.ts`). Records are flat, keyed by the article `id`. The times written by the client (`publishedAt` and `seenAt` of the seen articles, `viewedAt`, `addedAt`) are milliseconds since the epoch, so that the indexes order and bound them as numbers; the article fields keep the ISO strings of the API, and the export converts `addedAt` back to ISO.
 - Every read goes through `app/validation/storage.ts`, the only module that touches `localStorage`. An invalid record is skipped, left in place, and reported with `console.warn`; invalid preferences are replaced by the defaults and reported the same way. When the browser refuses `localStorage`, the preferences last for the visit.
 - Seen article: `markArticleSeen` writes `seen`, moves the article to the top of `history` and removes it from `queue` in one transaction, then deletes the oldest history entries beyond 500. `pruneSeen` deletes the seen articles published more than 90 days ago.
@@ -404,7 +405,9 @@ A source requiring an API key would receive it through an environment variable o
 }
 ```
 
-Import validates the whole file with Zod before writing anything (FAV-05).
+The file is named `veyro-favorites-YYYY-MM-DD.json` after the local date of the export (FAV-04), and lists the favorites from the most recently added.
+
+Import validates the whole file with Zod (`app/validation/favorites.ts`) before writing anything: a file that is not JSON, of another format or version, or with a single invalid favorite is rejected and nothing is written (FAV-05). The favorites are then merged in one transaction (`mergeFavorites`, `app/storage/favorites.ts`): a favorite already present is kept as it is, `addedAt` included, and an article listed twice in the file is added once. The outcome counts the favorites imported and already present.
 
 ### Feed lifecycle
 
@@ -424,6 +427,13 @@ Import validates the whole file with Zod before writing anything (FAV-05).
 - Failures: without network, nothing is sent and the "connection required" message is shown; the search resumes on the `online` event (SEARCH-08). Over the rate limit, after the delay of `Retry-After`, a minute when it is missing (NFR-01). After a server error or a response that does not match the contract, on Retry only. A failed next page keeps the results listed.
 - Opening an article from a row, its original or its discussion (ART-06), goes through `markSeenElsewhere` (`app/composables/useFeed.ts`): the feed engine marks it seen when it runs; otherwise the article is written to `seen` and `history` and removed from `queue` directly, so that Search never starts a feed session.
 - The list row, its overflow menu, the cartouche and the share notices (`app/components/article/`, `app/composables/useShareNotice.ts`) are shared with the feed, History and Favorites.
+
+### History and Favorites screens
+
+- Both pages read their store once, when they open (`readHistory`, `readFavorites`), and list every entry at once; they read IndexedDB only, so they work offline (HIST-06, FAV-01). The list does not follow the changes made while it is shown: an article opened from History moves to the top on the next visit (HIST-02), and a favorite removed with its row's button stays listed, its button released, until the page is left, so that a mistake is undone with one tap. The favorite state of the rows comes from `useFavorites`.
+- The rows are those of Search without the excerpt (`app/components/article/ArticleList.vue`); opening an article goes through `markSeenElsewhere`, as in Search.
+- Clear all asks for confirmation in a modal `<dialog>` (`app/components/ui/ConfirmDialog.vue`). History: `clearHistory` empties the `history` store and leaves `seen` alone, so the articles already seen do not come back in the feed (HIST-04, HIST-07). Favorites: `clearFavorites`, then `useFavorites` reloads its identifiers.
+- Export reads every favorite and downloads the file through an object URL (`app/favorites/transfer.ts`). Import reads the chosen file as text and passes it to `importFavoritesFile`; after a merge, `useFavorites` reloads its identifiers and the page reads the list again. The summary is a notice that goes away after 4 seconds; a rejected file, a file without favorites and a storage failure leave a notice that stays until closed.
 
 ### Service worker
 

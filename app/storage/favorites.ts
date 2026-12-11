@@ -1,3 +1,4 @@
+import type { FavoritesMerge } from '../types/favorites';
 import type { ArticleSnapshot, FavoriteRecord, VeyroDatabase } from '../types/storage';
 import { favoriteRecordSchema, parseStoredRecord } from '../validation/storage';
 
@@ -27,6 +28,24 @@ export async function addFavorite(database: VeyroDatabase, article: ArticleSnaps
   }
   await transaction.done;
   return !present;
+}
+
+// Merges imported favorites in one transaction, all or nothing (FAV-05): the favorite already present
+// for an article is kept as it is, and an article the file holds twice is added once.
+export async function mergeFavorites(database: VeyroDatabase, favorites: readonly FavoriteRecord[]): Promise<FavoritesMerge> {
+  const transaction = database.transaction('favorites', 'readwrite');
+  let imported = 0;
+  let present = 0;
+  for (const favorite of favorites) {
+    if ((await transaction.store.getKey(favorite.id)) === undefined) {
+      await transaction.store.add(favorite);
+      imported += 1;
+    } else {
+      present += 1;
+    }
+  }
+  await transaction.done;
+  return { imported, present };
 }
 
 export async function removeFavorite(database: VeyroDatabase, id: string): Promise<void> {
