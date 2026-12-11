@@ -507,7 +507,7 @@
       "name": "Non-blocking notice",
       "kind": "custom",
       "refersTo": "notice",
-      "description": "Rate limiting with articles left, copy confirmation, copy-this-link field, import summary and errors of Favorites; in the flow below the covers or the list, above the tab bar.",
+      "description": "Rate limiting with articles left, copy confirmation, copy-this-link field, import summary and errors of Favorites, installation banner of Safari on iOS; in the flow below the covers or the list, above the tab bar.",
       "html": "<div class=\"ds-notice\" role=\"status\">Link copied. <button class=\"ds-notice-close\" type=\"button\">Close</button></div>",
       "css": ".ds-notice { font-family: Archivo, system-ui, sans-serif; width: 358px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 2px; background: #1A1922; color: #F5F6FA; font-size: 15px; line-height: 1.35; } .ds-notice-close { font-family: Archivo, system-ui, sans-serif; margin-left: auto; height: 44px; padding: 0 12px; border: 1px solid #3A3845; border-radius: 2px; background: transparent; color: #F5F6FA; font-size: 15px; font-weight: 600; cursor: pointer; transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-notice-close:hover { border-color: #A9A7B6; } .ds-notice-close:focus-visible { outline: 2px solid #F5F6FA; outline-offset: 2px; }"
     },
@@ -518,6 +518,22 @@
       "description": "Clear all of History and Favorites: the question, its consequence, Cancel (focused on opening) and the destructive button in the light error red.",
       "html": "<div class=\"ds-dialog\" role=\"dialog\" aria-labelledby=\"ds-dialog-title\"><h2 class=\"ds-dialog-title\" id=\"ds-dialog-title\">Clear the history?</h2><p class=\"ds-dialog-message\">Articles already seen will not come back in the feed.</p><div class=\"ds-dialog-actions\"><button class=\"ds-dialog-btn ds-dialog-cancel\" type=\"button\">Cancel</button><button class=\"ds-dialog-btn ds-dialog-danger\" type=\"button\">Clear all</button></div></div>",
       "css": ".ds-dialog { font-family: Archivo, system-ui, sans-serif; width: 358px; padding: 24px; border: 1px solid #3A3845; border-radius: 2px; background: #0B0A10; color: #F5F6FA; box-shadow: 0 12px 32px rgba(11, 10, 16, 0.45); } .ds-dialog-title { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.32; } .ds-dialog-message { margin: 8px 0 0; font-size: 15px; line-height: 1.3; color: #A9A7B6; } .ds-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 24px; } .ds-dialog-btn { font-family: inherit; height: 44px; padding: 0 16px; border-radius: 2px; font-size: 15px; font-weight: 600; cursor: pointer; transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-dialog-cancel { border: 1px solid #3A3845; background: transparent; color: #F5F6FA; } .ds-dialog-cancel:hover { border-color: #A9A7B6; } .ds-dialog-danger { border: 0; background: #FF8A73; color: #0B0A10; } .ds-dialog-danger:hover { background: rgba(255, 138, 115, 0.85); } .ds-dialog-btn:focus-visible { outline: 2px solid #F5F6FA; outline-offset: 2px; }"
+    },
+    {
+      "name": "Switch",
+      "kind": "custom",
+      "refersTo": "switch",
+      "description": "On/off control of Sources and Preferences, in a settings row on the cover: a rectangle with a square knob, never a pill; the whole row is its label.",
+      "html": "<div class=\"ds-settings\"><label class=\"ds-setting\">French<input class=\"ds-switch\" type=\"checkbox\" role=\"switch\" checked></label><label class=\"ds-setting\">English<input class=\"ds-switch\" type=\"checkbox\" role=\"switch\"></label></div>",
+      "css": ".ds-settings { font-family: Archivo, system-ui, sans-serif; width: 358px; background: #F5F6FA; color: #0B0A10; } .ds-setting { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 14px 16px; box-sizing: border-box; font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-setting + .ds-setting { border-top: 1px solid rgba(11, 10, 16, 0.14); } .ds-setting:hover { background: rgba(11, 10, 16, 0.06); } .ds-switch { position: relative; flex-shrink: 0; margin: 0 0 0 auto; width: 44px; height: 24px; appearance: none; border: 1.5px solid #4D4A5A; border-radius: 2px; cursor: pointer; transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-switch::before { content: \"\"; position: absolute; top: 2.5px; left: 2.5px; width: 16px; height: 16px; border-radius: 1px; background: #4D4A5A; transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-switch:checked { border-color: #0B0A10; background: #0B0A10; } .ds-switch:checked::before { background: #F5F6FA; transform: translateX(20px); } .ds-switch:focus-visible { outline: 2px solid #0B0A10; outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-switch::before { transition: none; } }"
+    },
+    {
+      "name": "Interface language",
+      "kind": "custom",
+      "refersTo": "segmented-choice",
+      "description": "The interface language of Preferences, on the cover: Automatic, Français, English; the selected segment filled in ink.",
+      "html": "<div class=\"ds-segments\" role=\"radiogroup\" aria-label=\"Interface language\"><label class=\"ds-segment\"><input type=\"radio\" name=\"ds-locale\" checked>Automatic</label><label class=\"ds-segment\" lang=\"fr\"><input type=\"radio\" name=\"ds-locale\">Français</label><label class=\"ds-segment\" lang=\"en\"><input type=\"radio\" name=\"ds-locale\">English</label></div>",
+      "css": ".ds-segments { font-family: Archivo, system-ui, sans-serif; width: 326px; display: flex; gap: 8px; padding: 16px; background: #F5F6FA; } .ds-segment { flex: 1; display: flex; align-items: center; justify-content: center; height: 44px; border: 1px solid #4D4A5A; border-radius: 2px; color: #4D4A5A; font-size: 15px; font-weight: 600; cursor: pointer; transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-segment input { position: absolute; opacity: 0; width: 1px; height: 1px; } .ds-segment:hover { color: #0B0A10; } .ds-segment:has(:checked) { border-color: #0B0A10; background: #0B0A10; color: #F5F6FA; } .ds-segment:has(:focus-visible) { outline: 2px solid #0B0A10; outline-offset: 2px; }"
     }
   ],
   "narrative": {
@@ -533,7 +549,7 @@
     "rules": [
       {
         "name": "The Band-Only Rule",
-        "body": "The six theme colors appear only in cover bands, cartouches (list rows, and the theme choices of the Search filters sheet, labelled by their cartouche) and the theme markers of the Sources and Preferences pages. Never as text, button, icon or page background.",
+        "body": "The six theme colors appear only in cover bands, cartouches (list rows, the themes of each source in Sources, and the theme choices of the Search filters sheet and of Preferences, labelled by their cartouche). Never as text, button, icon or page background.",
         "section": "colors"
       },
       {

@@ -17,7 +17,18 @@ export default defineConfig({
   },
   projects: [
     { name: 'android', use: { ...devices['Pixel 7'] } },
-    { name: 'ios', use: { ...devices['iPhone 15'] } },
+    {
+      name: 'ios',
+      use: {
+        ...devices['iPhone 15'],
+        // Safari on iOS shows the installation banner on the Feed until it is closed (PWA-04): closed
+        // here, so that it does not take room from the covers; tests/e2e/settings.spec.ts opens it.
+        storageState: {
+          cookies: [],
+          origins: [{ origin: BASE_URL, localStorage: [{ name: 'veyro:ios-install-hint-dismissed', value: 'true' }] }],
+        },
+      },
+    },
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
   ],
   webServer: {

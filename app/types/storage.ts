@@ -38,4 +38,6 @@ export interface PreferencesHandle {
   readonly preferences: ComputedRef<FilterPreferences>;
   // Writes to localStorage; throws when the browser refuses the write (quota). Not bound to the handle.
   readonly setPreferences: (next: FilterPreferences) => void;
+  // False when the browser refuses localStorage: the preferences then last for the visit.
+  readonly persistent: boolean;
 }

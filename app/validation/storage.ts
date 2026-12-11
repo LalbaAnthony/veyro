@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { articleDtoSchema, articleIdSchema, filterPreferencesSchema, seedSchema } from '../../shared/validation/api';
+import type { AppLocale } from '../types/locale';
 import type { StoredPreferences } from '../types/storage';
 
 // Data kept in the browser (docs/architecture.md, "Local storage"): every read goes through here. An
@@ -89,4 +90,9 @@ export function readStoredPreferences(storage: Storage, key: string): StoredPref
 // Null when absent or invalid.
 export function readStoredFlag(storage: Storage, key: string): boolean | null {
   return readJsonItem(storage, key, z.boolean());
+}
+
+// The interface language chosen in Preferences (PREF-08); null when absent or invalid.
+export function readStoredLocale(storage: Storage, key: string): AppLocale | null {
+  return readJsonItem(storage, key, z.enum(['fr', 'en']));
 }

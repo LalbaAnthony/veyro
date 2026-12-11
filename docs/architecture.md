@@ -368,7 +368,7 @@ A source requiring an API key would receive it through an environment variable o
 | ---------------------------- | ----------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------- |
 | Preferences                  | localStorage `veyro:preferences`                |                                 | `{ version: 1, disabledSources, disabledLanguages, disabledThemes, excludedKeywords }` |
 | Dismissed iOS install banner | localStorage `veyro:ios-install-hint-dismissed` |                                 | boolean                                                                                |
-| UI language                  | localStorage `veyro:locale`, from lot 14        |                                 | `fr` or `en`; absent until chosen in Preferences                                       |
+| UI language                  | localStorage `veyro:locale`                     |                                 | `fr` or `en`; absent while the interface follows the browser (Automatic)               |
 | Session                      | IndexedDB, `session` store, key `current`       | 1 record                        | `{ seed, asOf, cursor, exhausted }`                                                    |
 | Reserve                      | IndexedDB, `queue` store, index `rank`          | 200 articles                    | `ArticleDto` and `rank` in the session                                                 |
 | Seen articles                | IndexedDB, `seen` store, index `publishedAt`    | published less than 90 days ago | `{ id, publishedAt, seenAt }`                                                          |
@@ -435,6 +435,15 @@ Import validates the whole file with Zod (`app/validation/favorites.ts`) before 
 - Clear all asks for confirmation in a modal `<dialog>` (`app/components/ui/ConfirmDialog.vue`). History: `clearHistory` empties the `history` store and leaves `seen` alone, so the articles already seen do not come back in the feed (HIST-04, HIST-07). Favorites: `clearFavorites`, then `useFavorites` reloads its identifiers.
 - Export reads every favorite and downloads the file through an object URL (`app/favorites/transfer.ts`). Import reads the chosen file as text and passes it to `importFavoritesFile`; after a merge, `useFavorites` reloads its identifiers and the page reads the list again. The summary is a notice that goes away after 4 seconds; a rejected file, a file without favorites and a storage failure leave a notice that stays until closed.
 
+### Sources, Preferences and About screens
+
+- Sources and Preferences read and write the preferences through `usePreferences` only, and every change applies at once (`applyPreferences`, `app/preferences/update.ts`): the feed filters its reserve as for any preference change. The catalog is bundled in the client (`shared/catalog/`), so the three pages work offline (SRCP-04).
+- Sources: switching a source off lists it in `disabledSources` (SRCP-02). A source switched on but hidden by a disabled language or theme (`isSourceVisible`, `shared/catalog/visibility.ts`) carries the "hidden by your preferences" note, a link to Preferences (SRCP-03). Switching every source off is allowed: the feed shows its no-source state (FEED-14), and both pages say that the feed will stay empty.
+- Excluded keywords (PREF-05): `addKeyword` (`app/preferences/keywords.ts`) keeps the entry as typed, spaces trimmed and collapsed; it refuses an empty entry, an entry over 50 characters counted in code points as the API counts them, and a 51st entry, and ignores an entry equal to a listed one ignoring case and accents (`normalizeText`), naming the listed one. The limits are those of the validation of `POST /api/feed` (`MAX_KEYWORD_LENGTH`, `MAX_EXCLUDED_KEYWORDS`, `shared/validation/api.ts`).
+- Interface language (PREF-08): see [i18n](#i18n).
+- Installation (PWA-04): `app/plugins/install.ts` listens from launch for `beforeinstallprompt`, which Chromium fires once the app is installable; `useInstall` (`app/composables/useInstall.ts`) keeps the event, stops the browser's own prompt and hands it to the Install button of Preferences, where it serves once. `appinstalled` and `display-mode: standalone` mark the app installed. Safari on iOS and iPadOS fires no such event: outside the installed app, the Feed shows a banner with the steps at every launch until it is closed (`veyro:ios-install-hint-dismissed`), and Preferences repeats them. iPadOS is recognized by its Mac user agent with touch points (`isIosSafari`, `app/preferences/install.ts`); Chrome, Firefox and Edge on iOS are left out: the steps shown are those of Safari.
+- About (ABOUT-01, ABOUT-02): the legal values live in `app/about/legal.ts` and are not translated (I18N-02); the credited sources come from the catalog.
+
 ### Service worker
 
 - The SPA shell is prerendered at build time (`nitro.prerender.routes: ['/']`) and precached along with the assets, i18n messages and icons. Navigations fall back to this shell (`navigateFallback`), except `/api/`.
@@ -449,7 +458,7 @@ Import validates the whole file with Zod (`app/validation/favorites.ts`) before 
 
 @nuxtjs/i18n, `no_prefix` strategy, `fr` and `en` locales. Messages live in `i18n/locales/*.json` and are bundled by `i18n/i18n.config.ts` given their small size.
 
-The interface language is set on launch by `app/plugins/locale.ts` (PREF-08): French when `navigator.language` is `fr` or `fr-*`, English otherwise. The browser detection of the module is off (`detectBrowserLanguage: false`): it ranks every entry of `navigator.languages`, and would pick French for a browser set to German then French. The language chosen in Preferences (lot 14) will take precedence over the browser language.
+The interface language is set on launch by `app/plugins/locale.ts` (PREF-08): French when `navigator.language` is `fr` or `fr-*`, English otherwise. The browser detection of the module is off (`detectBrowserLanguage: false`): it ranks every entry of `navigator.languages`, and would pick French for a browser set to German then French. The language chosen in Preferences takes precedence over the browser language: `veyro:locale` holds it, read through `readStoredLocale` (`app/validation/storage.ts`), and Automatic removes it. `app/composables/useLocaleChoice.ts` stores the choice and switches the messages at once, without a reload.
 
 ### Styling
 

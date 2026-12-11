@@ -34,7 +34,8 @@
       "noSource": "Aucune source n’est visible avec tes préférences.",
       "error": "Le serveur ne répond pas.",
       "rateLimited": "Trop de requêtes. Nouvel essai dans {seconds} s."
-    }
+    },
+    "iosInstallHint": "Installe Veyro sur ton écran d’accueil : touche Partager, puis « Sur l’écran d’accueil ». Sinon, Safari efface tes favoris après 7 jours sans visite."
   },
   "search": {
     "field": "Rechercher des articles",
@@ -84,6 +85,50 @@
     "importSummary": "{imported}, {present}.",
     "importEmpty": "Ce fichier ne contient aucun favori.",
     "importInvalid": "Ce fichier n’est pas un export de favoris Veyro. Rien n’a été importé."
+  },
+  "sources": {
+    "intro": "Une source désactivée quitte ton flux. La recherche la couvre toujours.",
+    "hidden": "Masquée par tes préférences"
+  },
+  "settings": {
+    "storageRefused": "Ce navigateur n’enregistre pas tes réglages : ils valent pour cette visite.",
+    "noVisibleSource": "Aucune source n’est visible : ton flux restera vide.",
+    "interfaceLanguage": "Langue de l’interface",
+    "automatic": "Automatique",
+    "articleLanguages": "Langues des articles",
+    "language": {
+      "fr": "Français",
+      "en": "Anglais"
+    },
+    "themes": "Thèmes",
+    "keywords": "Mots-clés exclus",
+    "keywordsHelp": "Un article dont le titre ou l’extrait contient l’un de ces mots quitte ton flux. Mot entier, sans tenir compte des majuscules ni des accents : « java » masque « Java 21 », pas « JavaScript ».",
+    "keywordField": "Mot-clé à exclure",
+    "add": "Ajouter",
+    "remove": "Retirer « {keyword} »",
+    "keywordCount": "{count} / {max}",
+    "keywordTooLong": "Un mot-clé fait au plus {max} caractères.",
+    "keywordsFull": "{max} mots-clés au maximum : retires-en un pour en ajouter.",
+    "keywordDuplicate": "« {keyword} » est déjà dans la liste.",
+    "installation": "Installation",
+    "installPrompt": "Installe Veyro pour l’ouvrir depuis l’écran d’accueil, en plein écran.",
+    "install": "Installer",
+    "installIos": "Dans Safari, touche Partager, puis « Sur l’écran d’accueil ». Une fois installée, Veyro garde tes favoris : Safari efface les données d’un site non installé après 7 jours sans visite.",
+    "installed": "Veyro est installée sur cet appareil."
+  },
+  "about": {
+    "tagline": "L’actualité tech de {count} sources, un article à la fois.",
+    "publisher": "Éditeur",
+    "publisherStatement": "Particulier publiant à titre non professionnel. Comme le permet l’article 1-1, II de la LCEN, l’adresse et le téléphone de l’éditeur ne sont pas publiés ; ils ont été communiqués à l’hébergeur.",
+    "contact": "Contact",
+    "director": "Direction de la publication",
+    "host": "Hébergeur",
+    "hostCountry": "Chypre",
+    "hostContact": "Contact :",
+    "privacy": "Confidentialité",
+    "privacyText": "Pas de compte, pas de pistage, pas de cookie tiers, aucune ressource tierce chargée. Tes favoris, ton historique et tes préférences restent dans ce navigateur. Pour composer ton flux, tes préférences et les articles vus récemment accompagnent chaque demande d’articles ; le serveur ne les conserve pas. Le serveur web tient des journaux techniques standards.",
+    "sources": "Sources",
+    "credits": "Veyro affiche le titre, la date et un extrait des articles de ces sources, et renvoie vers leur site."
   },
   "theme": {
     "dev": "Dev",

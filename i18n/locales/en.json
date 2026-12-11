@@ -34,7 +34,8 @@
       "noSource": "No source is visible with your preferences.",
       "error": "The server is not responding.",
       "rateLimited": "Too many requests. Retrying in {seconds} s."
-    }
+    },
+    "iosInstallHint": "Add Veyro to your home screen: tap Share, then “Add to Home Screen”. Otherwise Safari clears your favorites after 7 days without a visit."
   },
   "search": {
     "field": "Search articles",
@@ -84,6 +85,50 @@
     "importSummary": "{imported}, {present}.",
     "importEmpty": "This file holds no favorites.",
     "importInvalid": "This file is not a Veyro favorites export. Nothing was imported."
+  },
+  "sources": {
+    "intro": "A disabled source leaves your feed. Search still covers it.",
+    "hidden": "Hidden by your preferences"
+  },
+  "settings": {
+    "storageRefused": "This browser does not save your settings: they last for this visit.",
+    "noVisibleSource": "No source is visible: your feed will stay empty.",
+    "interfaceLanguage": "Interface language",
+    "automatic": "Automatic",
+    "articleLanguages": "Article languages",
+    "language": {
+      "fr": "French",
+      "en": "English"
+    },
+    "themes": "Themes",
+    "keywords": "Excluded keywords",
+    "keywordsHelp": "An article whose title or excerpt contains one of these words leaves your feed. Whole words, ignoring case and accents: “java” hides “Java 21”, not “JavaScript”.",
+    "keywordField": "Keyword to exclude",
+    "add": "Add",
+    "remove": "Remove “{keyword}”",
+    "keywordCount": "{count} / {max}",
+    "keywordTooLong": "A keyword is {max} characters at most.",
+    "keywordsFull": "{max} keywords at most: remove one to add another.",
+    "keywordDuplicate": "“{keyword}” is already listed.",
+    "installation": "Installation",
+    "installPrompt": "Install Veyro to open it from your home screen, full screen.",
+    "install": "Install",
+    "installIos": "In Safari, tap Share, then “Add to Home Screen”. Once installed, Veyro keeps your favorites: Safari clears the data of a site that is not installed after 7 days without a visit.",
+    "installed": "Veyro is installed on this device."
+  },
+  "about": {
+    "tagline": "Tech news from {count} sources, one article at a time.",
+    "publisher": "Publisher",
+    "publisherStatement": "Private individual, publishing on a non-professional basis. As allowed by article 1-1, II of the LCEN, the home address and phone number of the publisher are not published; they have been given to the host.",
+    "contact": "Contact",
+    "director": "Publication director",
+    "host": "Host",
+    "hostCountry": "Cyprus",
+    "hostContact": "Contact:",
+    "privacy": "Privacy",
+    "privacyText": "No account, no tracking, no third-party cookies, no third-party resource loaded. Your favorites, history and preferences stay in this browser. To build your feed, your preferences and the articles seen recently go with each request for articles; the server does not keep them. The web server keeps standard technical logs.",
+    "sources": "Sources",
+    "credits": "Veyro shows the title, date and an excerpt of the articles of these sources, and links to their site."
   },
   "theme": {
     "dev": "Dev",

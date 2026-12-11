@@ -60,3 +60,27 @@ export interface ConfirmDialogProps {
 export interface PageHeaderProps {
   readonly title: string;
 }
+
+// An on/off switch on the cover (DESIGN.md, "Switch"), named by its row: a wrapping label, or the
+// element of `labelledby`.
+export interface SwitchInputProps {
+  readonly checked: boolean;
+  readonly labelledby?: string | undefined;
+  readonly describedby?: string | undefined;
+}
+
+// A choice among segments on the cover (DESIGN.md, "Segmented choice").
+export interface SegmentOption<T extends string> {
+  readonly value: T;
+  readonly label: string;
+  // Language of the label, when it differs from the interface (a language name in its own language).
+  readonly lang?: string | undefined;
+}
+
+export interface SegmentedChoiceProps<T extends string> {
+  // Name of the radio group, and identifier of the element that labels it.
+  readonly name: string;
+  readonly labelledby: string;
+  readonly options: readonly SegmentOption<T>[];
+  readonly selected: T;
+}
