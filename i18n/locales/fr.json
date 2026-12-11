@@ -128,7 +128,8 @@
     "privacy": "Confidentialité",
     "privacyText": "Pas de compte, pas de pistage, pas de cookie tiers, aucune ressource tierce chargée. Tes favoris, ton historique et tes préférences restent dans ce navigateur. Pour composer ton flux, tes préférences et les articles vus récemment accompagnent chaque demande d’articles ; le serveur ne les conserve pas. Le serveur web tient des journaux techniques standards.",
     "sources": "Sources",
-    "credits": "Veyro affiche le titre, la date et un extrait des articles de ces sources, et renvoie vers leur site."
+    "credits": "Veyro affiche le titre, la date et un extrait des articles de ces sources, et renvoie vers leur site.",
+    "madeBy": "Fait par"
   },
   "theme": {
     "dev": "Dev",

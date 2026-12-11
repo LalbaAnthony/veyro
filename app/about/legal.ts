@@ -3,6 +3,7 @@
 // the country is, through the messages.
 export const PUBLISHER_NAME = 'Anthony Lalba';
 export const PUBLISHER_EMAIL = 'anthony.lalba@proton.me';
+export const PUBLISHER_URL = 'https://anthonylalba.com/';
 export const PUBLICATION_DIRECTOR = 'Anthony Lalba';
 
 export const HOST_NAME = 'Hostinger International Ltd';

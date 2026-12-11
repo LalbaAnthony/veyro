@@ -155,4 +155,11 @@ test.describe('about', () => {
     await expect(page.getByRole('region', { name: 'Privacy' })).toContainText('No account, no tracking');
     await expect(page.getByRole('region', { name: 'Sources' }).getByRole('link')).toHaveCount(18);
   });
+
+  test('links the name of the author to their site', async ({ page }) => {
+    await page.goto('/about');
+
+    await expect(page.getByText('Made by Anthony Lalba')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Anthony Lalba', exact: true })).toHaveAttribute('href', 'https://anthonylalba.com/');
+  });
 });

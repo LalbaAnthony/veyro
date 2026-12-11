@@ -9,6 +9,7 @@ import {
   PUBLICATION_DIRECTOR,
   PUBLISHER_EMAIL,
   PUBLISHER_NAME,
+  PUBLISHER_URL,
 } from '../about/legal';
 import { LIST_COLUMN_CLASS, LIST_PAGE_CLASS } from '../article/list';
 import PageHeader from '../components/ui/PageHeader.vue';
@@ -79,6 +80,10 @@ const LINK_CLASS =
               </li>
             </ul>
           </section>
+
+          <p class="mt-8 text-body text-shell-ink">
+            {{ t('about.madeBy') }} <a :href="PUBLISHER_URL" target="_blank" rel="noopener noreferrer" :class="LINK_CLASS">{{ PUBLISHER_NAME }}</a>
+          </p>
         </div>
       </div>
     </div>

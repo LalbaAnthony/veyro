@@ -128,7 +128,8 @@
     "privacy": "Privacy",
     "privacyText": "No account, no tracking, no third-party cookies, no third-party resource loaded. Your favorites, history and preferences stay in this browser. To build your feed, your preferences and the articles seen recently go with each request for articles; the server does not keep them. The web server keeps standard technical logs.",
     "sources": "Sources",
-    "credits": "Veyro shows the title, date and an excerpt of the articles of these sources, and links to their site."
+    "credits": "Veyro shows the title, date and an excerpt of the articles of these sources, and links to their site.",
+    "madeBy": "Made by"
   },
   "theme": {
     "dev": "Dev",
