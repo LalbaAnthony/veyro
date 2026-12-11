@@ -186,4 +186,15 @@ test.describe('short and narrow screens', () => {
       expect(controlBox.x + controlBox.width).toBeLessThanOrEqual(coverBox.x + coverBox.width + 1);
     }
   });
+
+  test('the credits of About are 44 px rows on a phone (ABOUT-01)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/about');
+
+    const credits = page.getByRole('region', { name: 'Sources' }).getByRole('link');
+    await expect(credits).toHaveCount(18);
+    for (const credit of await credits.all()) {
+      expect((await box(credit)).height).toBeGreaterThanOrEqual(44);
+    }
+  });
 });
