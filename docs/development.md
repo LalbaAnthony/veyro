@@ -132,7 +132,7 @@ Rows read through Drizzle's typed queries are not raw input.
 | `ios`     | WebKit, iPhone 15 (approximation of iOS Safari) |
 | `desktop` | Chromium, desktop                               |
 
-Scenarios: every page reachable from every other at the compact, medium and expanded breakpoints, in both languages; swipe to the next and previous article; article marked seen after 2 seconds and present in the history; reading the reserve offline; end screen and Refresh; "connection required" message in search when offline; favorites export then import; share falling back to copy; switching the interface language; keyboard and mouse wheel navigation on desktop; no CSP violation in the console.
+Scenarios: every page reachable from every other at the compact, medium and expanded breakpoints, in both languages; swipe to the next and previous article; article marked seen after 2 seconds and present in the history; reading the reserve offline; end screen and Refresh; "connection required" message in search when offline; favorites export then import; share falling back to copy; switching the interface language; keyboard and mouse wheel navigation on desktop; no CSP violation in the console. The scenarios that need the service worker (offline cold start, offline pages) run on the Chromium projects only: Playwright drives service workers in Chromium only.
 
 The E2E environment is the production app (`npm run build`, then `node .output/server/index.mjs`) against a migrated database populated by the seeder. `playwright.config.ts` starts the server on port 3100 with `NODE_ENV=production`; `DATABASE_URL` and `PUBLIC_URL` come from the environment of the run. The tests live in `tests/e2e/`, as `*.spec.ts` files.
 

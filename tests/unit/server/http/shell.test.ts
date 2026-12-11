@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contentSecurityPolicy } from '../../../../server/http/headers';
-import { inlineScriptHashes, shellContentSecurityPolicy } from '../../../../server/http/shell';
+import { inlineScriptHashes } from '../../../../server/http/script-hashes';
+import { shellContentSecurityPolicy } from '../../../../server/http/shell';
 
 // The shell as Nuxt renders it, with a fixed build identifier.
 const IMPORT_MAP = '{"imports":{"#entry":"/_nuxt/entry.js"}}';

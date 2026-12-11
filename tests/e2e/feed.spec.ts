@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import { e2eArticle, e2eArticles, feedPage, mockFeed } from './support/feed.ts';
+import { e2eArticle, e2eArticles, expectCurrent, feedPage, mockFeed, storedIds, title } from './support/feed.ts';
 import type { E2eArticle } from '../types/e2e.ts';
 
 // The feed screen (lot 10), against a mocked POST /api/feed: English interface, articles numbered
@@ -19,46 +19,9 @@ function oneSession(page: Page, articles: readonly E2eArticle[] = SESSION) {
   return mockFeed(page, (request) => (request.cursor === null ? feedPage(articles, null) : feedPage([], null)));
 }
 
-function title(page: Page, article: E2eArticle): Locator {
-  return page.getByRole('heading', { level: 2, name: article.title, exact: true });
-}
-
 // The cover of an article: only the current one and its neighbors are in the page.
 function cover(page: Page, article: E2eArticle): Locator {
   return page.getByRole('article').filter({ has: title(page, article) });
-}
-
-// The cover of the article is on screen and the feed has settled on it: the neighbors are inert.
-async function expectCurrent(page: Page, article: E2eArticle): Promise<void> {
-  await expect(title(page, article)).toBeInViewport({ ratio: 0.9 });
-  await expect(page.locator('[inert]', { has: title(page, article) })).toHaveCount(0);
-}
-
-// Keys of an IndexedDB store of the app; the app must have opened the database first, or this
-// would create it without its stores.
-function storedIds(page: Page, store: 'seen' | 'history' | 'favorites'): Promise<string[]> {
-  return page.evaluate(
-    (name) =>
-      new Promise<string[]>((resolve, reject) => {
-        const opening = indexedDB.open('veyro');
-        opening.onerror = () => {
-          reject(new Error(`Cannot open the database: ${String(opening.error)}`));
-        };
-        opening.onsuccess = () => {
-          const database = opening.result;
-          const reading = database.transaction(name).objectStore(name).getAllKeys();
-          reading.onerror = () => {
-            database.close();
-            reject(new Error(`Cannot read ${name}: ${String(reading.error)}`));
-          };
-          reading.onsuccess = () => {
-            database.close();
-            resolve(reading.result.map(String));
-          };
-        };
-      }),
-    store,
-  );
 }
 
 // A finger swipe over the cover: touch events where the browser takes them from the test
