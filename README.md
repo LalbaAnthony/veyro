@@ -2,6 +2,8 @@
 
 Tech news in a vertical feed, one article at a time, without an account: articles from 18 public sources, aggregated on the server, read on the original site.
 
+In production at https://veyro.dev-it.app.
+
 ## Quick start
 
 Requires Docker with Compose 2.22 or later. First run: `cp .env.example .env`.

@@ -232,6 +232,8 @@ Your actions: the steps of [First deployment](deployment.md#first-deployment) (D
 
 Done when: a push to `main` deploys, `app-prod` and `db` are healthy, and the aggregator logs show the first collection (NFR-02).
 
+Done on 2026-12-11: `https://veyro.dev-it.app` deployed by the `release` workflow.
+
 ### Lot 16 — Platform QA and accessibility
 
 Depends on: every other lot. Size: M.
@@ -244,7 +246,7 @@ Depends on: every other lot. Size: M.
 
 | ID  | Decision                                                                                                                 | Needed before                                 |
 | --- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| D1  | Scope and timing of the first production release. Settled: option A, lot 15 having started after lots 0 to 14 (2026-12-11). | Lot 15.                                       |
+| D1  | Scope and timing of the first production release. Settled: option A, first release on 2026-12-11 after lots 0 to 14. | Lot 15.                                       |
 | D2  | About content: publisher identity or the non-professional statement, means of contact, host name, address and phone. Settled: a private individual publishing on a non-professional basis, named, with a contact e-mail and the publication director; the host, Hostinger International Ltd, with its address and its contact e-mail, since it publishes no phone number (ABOUT-01 amended accordingly) (2026-12-11). | Lot 14, and the first public deployment.      |
 | D3  | Design briefs of the pages other than the feed. Settled: the "More" tab, a sheet; the list pages, Search, History and Favorites (`.impeccable/surfaces/app-pages-search-vue.md`); Sources, Preferences and About (`.impeccable/surfaces/app-pages-sources-vue.md`) (2026-12-11). | Lot 14.                                       |
 
