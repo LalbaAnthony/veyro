@@ -101,6 +101,7 @@ npm run build && npm run test:e2e
 - Keep the browser detection of @nuxtjs/i18n off (`detectBrowserLanguage: false`): it picks French for any French entry of `navigator.languages`, whereas PREF-08 reads only the first one (`app/plugins/locale.ts`).
 - `localStorage` and `JSON.parse` are banned outside `validation/` by ESLint: get the storage from `browserLocalStorage()` (`app/validation/storage.ts`), which returns null when the browser refuses it. Reads typed by the `idb` schema are still validated: the data outlives the code that wrote it.
 - A new IndexedDB store or index raises `DATABASE_VERSION` and adds its step to `upgrade` (`app/storage/database.ts`); never change a step that has shipped. Storage tests open a fresh fake-indexeddb database through `tests/app/storage/support.ts`.
+- Test types that import client code go in `tests/types/app/`, checked with the client tsconfig; `tests/types/*.ts` is checked with the server one, which has no DOM.
 - A new page goes in `app/pages/` and in `ROUTES` (`app/navigation/routes.ts`), and in `tests/e2e/navigation.spec.ts`, which reaches every page from every other.
 
 ## References
