@@ -103,7 +103,7 @@ components:
     backgroundColor: "{colors.cover}"
     textColor: "{colors.ink}"
     rounded: "{rounded.none}"
-    padding: "22px 20px 14px"
+    padding: "22px 20px 8px"
   cover-dark:
     backgroundColor: "{colors.cover-dark}"
     textColor: "{colors.ink-dark}"
@@ -145,16 +145,29 @@ components:
     textColor: "{colors.cover}"
     typography: "{typography.button}"
     rounded: "{rounded.sm}"
+    padding: "0 20px"
     height: "52px"
+  button-primary-hover:
+    backgroundColor: "{colors.cover-dark}"
   button-primary-dark:
     backgroundColor: "{colors.ink-dark}"
     textColor: "{colors.shell}"
     typography: "{typography.button}"
     rounded: "{rounded.sm}"
+    padding: "0 20px"
     height: "52px"
+  button-primary-dark-hover:
+    backgroundColor: "{colors.cover}"
   button-action:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
+    typography: "{typography.action-label}"
+    rounded: "{rounded.sm}"
+    width: "72px"
+    height: "54px"
+  button-action-dark:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink-dark}"
     typography: "{typography.action-label}"
     rounded: "{rounded.sm}"
     width: "72px"
@@ -209,16 +222,28 @@ components:
   notice:
     backgroundColor: "{colors.shell-raised}"
     textColor: "{colors.shell-ink}"
+    typography: "{typography.meta}"
     rounded: "{rounded.sm}"
     padding: "12px 14px"
+  notice-close:
+    backgroundColor: "transparent"
+    textColor: "{colors.shell-ink}"
+    rounded: "{rounded.sm}"
+    padding: "0 12px"
+    height: "44px"
+  input-link:
+    backgroundColor: "{colors.shell}"
+    textColor: "{colors.shell-ink}"
+    typography: "{typography.meta}"
+    rounded: "{rounded.sm}"
+    padding: "0 12px"
+    height: "44px"
   more-sheet:
     backgroundColor: "{colors.shell}"
     textColor: "{colors.shell-ink}"
     rounded: "{rounded.sm}"
     padding: "8px 12px 12px"
 ---
-
-<!-- PRE-BUILD: written before any app code, at the user's request (2026-12-10). Values were checked on a throwaway HTML specimen (390 × 844, 375 × 667, 1440 × 900, light and dark), not on the app. Refresh this file from the built app with /impeccable document once the feed surface exists. -->
 
 # Design System: Veyro
 
@@ -234,7 +259,7 @@ Rejections confirmed by the user: the terminal or hacker costume (black backgrou
 
 **Key Characteristics:**
 
-- A single cover template, never varied.
+- A single cover template, never varied: articles and state covers share it.
 - Six theme fields, the only vivid color in the system.
 - Cold-white cover on near-black; a dimmed cover in dark mode, bands unchanged.
 - One typeface, Archivo, two weights (400 and 600), self-hosted.
@@ -255,15 +280,15 @@ A "full palette" of six named roles, confined to the bands, on a cold neutral ba
 
 ### Neutral
 
-- **Logo near-black** (#0B0A10): app background around the covers, tab bar, sidebar navigation; ink of light covers and of the primary button.
-- **Raised near-black** (#1A1922): active item of the sidebar navigation, background of non-blocking notices.
-- **Line on dark** (#3A3845): outline of buttons placed on the dark background; neutral band in dark mode.
-- **Cold white** (#F5F6FA): cover in light mode, list rows, text on the dark background.
-- **Dimmed cover** (#26252F): cover in dark mode.
-- **Secondary ink** (#4D4A5A in light mode, #A9A7B6 in dark mode and on the dark background): date, excerpt, inactive tabs.
+- **Logo near-black** (#0B0A10): app background around the covers, tab bar, sidebar navigation, More sheet, the link field of the share fallback, and the backdrop of the More sheet at 60 %; ink of light covers and of the primary button.
+- **Raised near-black** (#1A1922): current item of the sidebar navigation and of the More sheet, hover of the sheet's Close button, background of non-blocking notices.
+- **Line on dark** (#3A3845): outline of the buttons placed on the dark background (Previous and Next beside the desktop cover, Close of a notice), border of the link field, separator of the sidebar, top edge of the More sheet; neutral band in dark mode.
+- **Cold white** (#F5F6FA): cover in light mode, text on the dark background, hover of the primary button in dark mode.
+- **Dimmed cover** (#26252F): cover in dark mode, hover of the primary button in light mode.
+- **Secondary ink** (#4D4A5A in light mode, #A9A7B6 in dark mode and on the dark background): date, excerpt, inactive tabs and navigation items, the More heading; on the dark background, the hover outline of outlined buttons.
 - **Light ink** (#ECEBF2): text and primary button on the dimmed cover.
-- **Neutral band** (#D6D5DE in light mode, #3A3845 in dark mode): band of the state covers (loading, end, offline, no source, error).
-- **Error red** (#B3321C in light mode, #FF8A73 in dark mode): error text and confirmation of destructive actions (Clear all). Never as a field.
+- **Neutral band** (#D6D5DE in light mode, #3A3845 in dark mode): the empty band of the state covers (loading, end, offline, no source, error, rate limit).
+- **Error red** (#B3321C in light mode, #FF8A73 in dark mode): error text and confirmation of destructive actions (Clear all). Never as a field. Defined as a token, not used by a built surface yet.
 
 ### Named Rules
 
@@ -279,18 +304,21 @@ A "full palette" of six named roles, confined to the bands, on a cold neutral ba
 
 **Body Font:** Archivo (with system-ui, sans-serif)
 
-**Character:** A working grotesque, crisp and slightly narrow, that holds long titles on a phone and stays legible at small sizes. Self-hosted variable file (about 25 KB for the Latin subset, 23 KB for Latin Extended), used at 400 and 600 only.
+**Character:** A working grotesque, crisp and slightly narrow, that holds long titles on a phone and stays legible at small sizes. Self-hosted variable file, Latin and Latin Extended subsets, `font-display: swap`, used at 400 and 600 only. Figures stay proportional, the face's default.
 
 ### Hierarchy
 
-- **Cover title** (600, clamp 25 to 36 px, line height 1.12, tracking −0.015 em): the article title, always at the same position. 36 px on desktop. A 150-character title fits in 6 lines on a 375 × 667 screen.
+- **Cover title** (600, clamp 25 to 36 px, line height 1.12, tracking −0.015 em): the article title, always at the same position, balanced across its lines, long words broken rather than overflowing. 36 px on desktop. A 150-character title fits in 6 lines on a 375 × 667 screen. On a state cover, the message takes this style and this slot.
 - **Band source** (600, clamp 20 to 24 px, line height 1.15): the source name, at the bottom left of the first field, in its original case.
-- **Band label** (600, 13 px, tracking 0.08 em, capitals): the theme name, at the top left of each field.
+- **Band label** (600, 13 px, tracking 0.08 em, capitals): the theme name, at the top left of each field. English: Dev, Security, AI, Open source, Infra, Tech news. French: Dev, Sécurité, IA, Open source, Infra, Actu tech.
 - **Body** (400, 16 px, line height 1.5, 68 characters per line at most): the excerpt, in secondary ink.
-- **Meta** (400, 15 px): the date, under the rule.
-- **List title** (600, 17 px, line height 1.32): the title in Search, History and Favorites rows.
-- **Button** (600, 17 px): the primary button. Action labels (600, 12 px) under the icons. Tab labels (600, 11.5 px).
-- **Cartouche** (600, 11.5 px, tracking 0.08 em, capitals): the theme in lists.
+- **Meta** (400, 15 px, line height 1.3): the date, under the rule, in secondary ink; the text of notices and of the link field. At 600: the items of the sidebar navigation and of the More sheet, the More heading, the Close button of notices.
+- **List title** (600, 17 px, line height 1.32): the title in Search, History and Favorites rows. Not built yet.
+- **Small** (400, 13 px, line height 1.35): source and date in list rows. Not built yet.
+- **Button** (600, 17 px): the primary button, and the Veyro name in the sidebar. Action labels (600, 12 px) under the icons. Tab labels (600, 11.5 px).
+- **Cartouche** (600, 11.5 px, tracking 0.08 em, capitals): the theme in lists. Not built yet.
+
+Article dates are relative under 7 days, in the short style of the interface language (il y a 5 h, 3 days ago; never 0 min), then the day and the short month (28 nov., Nov 28), plus the year when it is not the current one, in the browser's time zone.
 
 ### Named Rules
 
@@ -298,33 +326,35 @@ A "full palette" of six named roles, confined to the bands, on a cold neutral ba
 
 **The No-Eyebrow Rule.** No small-capitals label above a heading outside the band. The band is a structural field, not a decorative tag.
 
-**The French Spacing Rule.** In the French locale, a narrow no-break space before « ; ! ? », a no-break space before « : », inside « » quotes and between a number and its unit (3 h, 40 s, 52 min).
+**The French Spacing Rule.** In the French locale, a narrow no-break space before « ; ! ? », a no-break space before « : », inside « » quotes and between a number and its unit (il y a 3 h, 40 s, 52 min, Copie ce lien :).
 
 ## Layout
 
-One cover per screen. On mobile, the cover fills the space between the top safe area and the tab bar, with an 8 px near-black margin. The template, from top to bottom: band (22 % of the height, between 96 and 184 px), title 22 px below the band, a 1 px ink rule 16 px below the title, date, excerpt, then the action footer in the thumb zone. Inner margins of 20 px.
+One cover per screen. Below 600 px, the cover fills the space between the top safe area and the tab bar, with an 8 px near-black margin. The template, from top to bottom: band (22 % of the cover height, clamped between 96 and 184 px), title 22 px below the band, a 1 px ink rule 16 px below the title, the date 12 px below the rule, the excerpt 12 px below the date, then the action footer in the thumb zone. Inner margins of 20 px.
 
-The band has one field per theme of the source: a single full-width field, or two side by side in a 2 : 1 ratio. The source sits in the first one.
+The band has one field per theme of the source: a single full-width field, or two side by side in a 2 : 1 ratio. The source sits in the first one. Each field has 14 px of padding at the top, 20 px on the sides and 16 px at the bottom, the label at its top and the source at its bottom.
 
-The excerpt takes the remaining space and is cut at the last full line, with an ellipsis. Never any scrolling inside a cover. If not a single line is left, the excerpt disappears. Without an excerpt, the space stays empty and nothing moves.
+The excerpt takes the remaining space and is cut at the last full line it can hold, recomputed whenever the cover changes size, with an ellipsis. Never any scrolling inside a cover. If not a single line is left, the excerpt disappears. Without an excerpt, the space stays empty and nothing moves.
 
-Action footer: the full-width primary button "Open article", then a row with Favorite, Share, Discussion (last, absent when the source has none), and Previous and Next on the right.
+Action footer, 12 px below the content and 8 px above the cover's bottom edge: the full-width 52 px primary button "Open article", then 4 px below it a row with Favorite, Share, Discussion (last, absent when the source has none) and, below 1024 px, Previous and Next on the right. The row reaches 16 px into the inner margins, so its buttons sit 4 px from the cover's edges. The slot of the primary button stays 52 px high on a cover without a primary action, so the row never moves.
 
-Breakpoints: compact below 600 px (tab bar, full-screen cover); medium from 600 to 1023 px (tab bar, paperback-format cover centered, provisional); expanded from 1024 px (240 px sidebar navigation, 11 : 18 paperback-format cover centered on the height, 32 px margins, Previous and Next to the right of the cover and not inside it).
+Breakpoints: compact below 600 px (tab bar, full-screen cover); medium from 600 to 1023 px (tab bar, 11 : 18 paperback-format cover centered, 24 px near-black margins); expanded from 1024 px (240 px sidebar navigation, 11 : 18 cover centered in the remaining width on the full height, 32 px above and below it, never wider than that width minus 160 px; Previous and Next stacked outside the cover, 16 px to its right, 8 px apart, aligned with its bottom edge). The top margin always adds the top safe area, the tab bar the bottom one.
 
-Rhythm: 4 px step (4, 6, 8, 12, 16, 20, 24, 32). List rows have 14 × 16 px inner padding, separated by a rule at 14 % of the ink.
+Non-blocking notices sit in the layout flow below the covers and above the tab bar, 8 px apart, with the side margins of the cover (8 px compact, 24 px medium) and 8 px below them. The covers shrink to make room for them and are never covered. From 1024 px the notices are centered, at most 576 px wide (xl), 32 px above the bottom edge.
+
+Rhythm: 4 px base (4, 8, 12, 16, 20, 24, 32), with the template's own offsets of 14 and 22 px. List rows will have 14 × 16 px inner padding, separated by a rule at 14 % of the ink.
 
 ### Named Rules
 
-**The Fixed Template Rule.** No cover departs from the template: the title always starts at the same place and no information moves with the length of the content. The excerpt gets cut, it never pushes anything.
+**The Fixed Template Rule.** No cover departs from the template: the title always starts at the same place and no information moves with the length of the content. The excerpt gets cut, it never pushes anything, and the footer keeps its height whatever the cover holds.
 
 ## Elevation & Depth
 
-A flat system. Depth comes from the contrast between the cover and the near-black background, never from a shadow. Non-blocking notices stand out through the raised near-black. Only overlaid panels carry a shadow: the Clear all confirmation, the overflow menu of list rows and the More sheet, provisional until one is built.
+A flat system. Depth comes from the contrast between the cover and the near-black background, never from a shadow. Non-blocking notices stand out through the raised near-black. Only overlaid panels carry a shadow: the More sheet, which also dims the page behind it with the near-black at 60 %, then the Clear all confirmation and the overflow menu of list rows once built.
 
 ### Shadow Vocabulary
 
-- **Overlaid panel** (`box-shadow: 0 12px 32px rgba(11, 10, 16, 0.45)`): confirmation dialog, overflow menu and More sheet above the content. Provisional.
+- **Overlaid panel** (`box-shadow: 0 12px 32px rgba(11, 10, 16, 0.45)`): the More sheet; later the confirmation dialog and the overflow menu above the content.
 
 ### Named Rules
 
@@ -332,45 +362,55 @@ A flat system. Depth comes from the contrast between the cover and the near-blac
 
 ## Shapes
 
-Sharp corners for everything that belongs to print: cover, band, cartouche (0). A slight softness for everything that gets touched: buttons, navigation items, notices, menus (2 px). No pill-shaped element. A single 1 px rule, between the title and the date. Icons are line icons, 1.75 px stroke on a 24 grid, rounded caps and joins, displayed at 22 px. The Feed icon is a cover with its band, drawn with the same stroke.
+Sharp corners for everything that belongs to print: cover, band, cartouche (0). A slight softness for everything that gets touched: buttons, navigation items, notices, the link field, menus, the top corners of the More sheet (2 px). No pill-shaped element. A single 1 px rule, between the title and the date. Icons are line icons from the bundled Lucide set, 1.75 px stroke on a 24 grid, rounded caps and joins, displayed at 22 px, always next to a label or carrying an accessible name. The Feed icon is a cover with its band, drawn for Veyro with the same stroke.
 
 ## Components
 
 ### Buttons
 
 - **Shape:** almost sharp corners (2 px).
-- **Primary:** "Open article" and state actions (Refresh, Retry), ink background and cold-white text in light mode, light-ink background and near-black text in dark mode. 52 px high, full width, icon after the label. One per screen.
-- **Action:** Favorite, Share, Discussion. Icon above the label, no background or outline, 72 × 54 px. Pressed Favorite: filled icon, `aria-pressed`.
-- **Step:** Previous and Next, icon only with an accessible name, 48 × 54 px inside the cover on mobile; 48 × 48 px with a 1 px outline (#3A3845) next to the cover on desktop.
-- **Focus:** a 2 px ring, offset by 2 px, in the ink color of the surface it is drawn on (near-black on the cover, cold white on the dark background), with a 5 px halo in the surface color.
-- **Transitions:** 150 ms ease-out on color, no motion animation.
+- **Primary:** "Open article" and state actions (Refresh, Retry), ink background and cold-white text in light mode, light-ink background and near-black text in dark mode. 52 px high, full width, 20 px side padding, the icon 10 px after the label (arrow out for the original, a circular arrow for Refresh and Retry). One per screen at most. On hover the fill turns to the dimmed cover in light mode, to cold white in dark mode. A link to the original opens in a new tab.
+- **Action:** Favorite, Share, Discussion, and the Sources and Preferences links of the no-source state. Icon above the label, 4 px apart, no background or outline at rest, 72 × 54 px; on hover a background of ink at 6 % (light ink at 8 % in dark mode). Pressed Favorite: filled icon, `aria-pressed`. Discussion is a link opened in a new tab.
+- **Step:** Previous and Next, icon only (chevrons up and down) with an accessible name. Below 1024 px, 48 × 54 px inside the cover, with the hover of the action buttons. From 1024 px, 48 × 48 px on the near-black beside the cover, cold-white icon, 1 px outline in line on dark that turns to secondary ink on hover.
+- **Disabled:** 40 % opacity, no hover change.
+- **Focus:** a 2 px ring, offset by 2 px, in the ink color of the surface it is drawn on (near-black or light ink on the cover, cold white on the dark background); the primary and action buttons add a 5 px halo in the surface color. Tab bar items draw the ring inside the tab.
+- **Transitions:** 150 ms on color with the standard ease-out curve, no motion animation.
+
+### Inputs / Fields
+
+- **Style:** the only field so far is the read-only link of the share fallback, inside a notice: 44 px high, near-black fill, 1 px line-on-dark border, 2 px corners, 12 px side padding, meta size in cold white, its label above it, 8 px apart.
+- **Focus:** the field takes the focus when the notice opens and selects its whole content; ring as for buttons.
 
 ### Cards / Containers
 
 - **Cover:** the only container of the feed. Sharp corners, cold-white or dimmed background, no shadow, no border. Inner margins of 20 px.
-- **State cover:** same template, neutral band, the message takes the place of the title, at most one primary action.
+- **State cover:** same template, an empty neutral band, the message in the title slot, and no rule, date or excerpt. End: primary Refresh. Error: primary Retry. No source: links to Sources and Preferences as action buttons in the action row, no primary. Loading and offline: the message only. Rate limit with an empty reserve: a state cover whose message counts the seconds down live; with articles left to read, a notice instead.
 
 ### Navigation
 
-- **Tab bar (mobile):** five tabs, Feed, Search, Favorites, History, More. Near-black background, 60 px plus the bottom safe area. Icon above an 11.5 px label. Inactive in secondary ink, active in cold white with a 24 × 3 px mark at the top of the tab.
-- **Sidebar navigation (desktop):** 240 px, 32 px logo and the Veyro name at the top, then Feed, Search, Favorites, History, a separator, Sources, Preferences, About. 44 px items, active on the raised near-black.
-- **More sheet (mobile):** the More tab opens a sheet from the bottom edge, over the tab bar: near-black, a 1 px line on dark at its top, 2 px top corners, overlaid panel shadow, the page dimmed behind it. The More heading in secondary ink with a 48 px Close icon button, then Sources, Preferences and About as in the sidebar: 44 px items, icon then label, the current page on the raised near-black. The More tab is active while the sheet is open and on these three pages. The sheet closes on a choice, on Close, on Escape, on a tap outside and when the window reaches the sidebar layout. Decision of the project owner (2026-12-11); provisional until the design brief of these pages (D3).
+- **Tab bar (mobile):** five tabs, Feed, Search, Favorites, History, More. Near-black background, 60 px plus the bottom safe area. Icon above an 11.5 px label, 4 px apart. Inactive in secondary ink, cold white on hover; active in cold white with a 24 × 3 px mark at the top of the tab.
+- **Sidebar navigation (desktop):** 240 px, 12 px padding, the 32 px logo and the Veyro name in a 56 px header, then Feed, Search, Favorites, History, a 1 px line-on-dark separator, Sources, Preferences, About. 44 px items, 2 px apart, icon then label 12 px apart, 12 px side padding; inactive in secondary ink, cold white on hover, current in cold white on the raised near-black.
+- **More sheet (mobile):** the More tab opens a modal sheet from the bottom edge, over the tab bar: near-black, a 1 px line on dark at its top, 2 px top corners, overlaid panel shadow, the page dimmed behind it. The More heading in secondary ink with a 48 px Close icon button (raised near-black on hover), then Sources, Preferences and About as in the sidebar. The More tab is active while the sheet is open and on these three pages. The sheet closes on a choice, on Close, on Escape, on a tap outside and when the window reaches the sidebar layout. Decision of the project owner (2026-12-11); provisional until the design brief of these pages (D3).
+
+### Feed pager
+
+The vertical scroller of the feed: mandatory snapping, one stop per cover, no scroll chaining (the browser's pull-to-refresh stays off), no visible scrollbar. Only the current cover and its neighbors are rendered, and the neighbors are inert. A swipe, a wheel or trackpad gesture, an up or down arrow or Page key, Previous or Next moves one cover with a smooth scroll; a jump of several covers is instant, and every move is instant under reduced motion. No added animation.
 
 ### Cartouche
 
-The band carried into lists: a small field in the theme color, 22 px high, theme name in 11.5 px capitals, sharp corners, one per theme, at the start of the row, followed by the source name.
+Not built yet (lists). The band carried into lists: a small field in the theme color, 22 px high, theme name in 11.5 px capitals, sharp corners, one per theme, at the start of the row, followed by the source name.
 
 ### List row
 
-Search, History and Favorites: cartouches and source on the first line, title in 17 px semibold, date below. The title is the link to the original. On the right, stacked and vertically centered, two 48 × 48 px icon buttons with an accessible name: Favorite (pressed state as on the cover), then More actions (⋯), which opens the overflow menu. A row thus offers the four article actions of ART-05. Cover background, separating rule.
+Not built yet. Search, History and Favorites: cartouches and source on the first line, title in 17 px semibold, date below. The title is the link to the original. On the right, stacked and vertically centered, two 48 × 48 px icon buttons with an accessible name: Favorite (pressed state as on the cover), then More actions (⋯), which opens the overflow menu. A row thus offers the four article actions of ART-05. Cover background, separating rule.
 
 ### Overflow menu
 
-Share and Discussion of a list row, in that order; Discussion is absent when the source has none. The More actions button stays even when the menu only holds Share, so that every row keeps the same layout. A panel anchored to the button, on the cover color (dimmed cover in dark mode), 2 px corners, overlaid panel shadow; 44 px items, icon then label in the meta style. The menu closes on a choice, on Escape and on a tap outside, and focus returns to the button. Provisional until built.
+Not built yet. Share and Discussion of a list row, in that order; Discussion is absent when the source has none. The More actions button stays even when the menu only holds Share, so that every row keeps the same layout. A panel anchored to the button, on the cover color (dimmed cover in dark mode), 2 px corners, overlaid panel shadow; 44 px items, icon then label in the meta style. The menu closes on a choice, on Escape and on a tap outside, and focus returns to the button.
 
 ### Non-blocking notice
 
-Rate limiting, installation prompt on iOS, copy confirmation: a raised near-black strip with cold-white text, 15 px, 2 px corners, placed above the tab bar; an outlined Close button when the notice can be dismissed.
+Rate limiting while articles are left, copy confirmation (gone after 4 s), the copy-this-link field of the share fallback (stays until closed), and the installation prompt on iOS (not built yet): a raised near-black strip with cold-white text in the meta style, 12 × 14 px padding, 2 px corners; a 44 px outlined Close button (line on dark, secondary ink on hover) when the notice can be dismissed. Placed as described in Layout.
 
 ### Brand mark
 
@@ -381,10 +421,12 @@ The logo is shown on a near-black background only (its square merges into the ba
 ### Do:
 
 - **Do** set every article in the cover template: band (22 %, 96 to 184 px), title, 1 px rule, date, cut excerpt, actions in the thumb zone.
+- **Do** set every state in the same template: empty neutral band, the message in the title slot, no rule or date, at most one primary action.
 - **Do** give each band its text color (near-black, white on AI violet) and check a contrast of at least 4.5 for any new color.
 - **Do** keep the order Favorite, Share, Discussion, and offer Previous and Next at every screen size.
 - **Do** offer the four article actions wherever an article appears (ART-05): open the original, Favorite, Share, and Discussion when the source has one.
 - **Do** carry the source's `lang` attribute on every cover and every list row.
+- **Do** give notices their own room in the flow, the covers shrinking for them.
 - **Do** style the browser surfaces: selection in AI violet (#715EE6) with white text, focus ring in the ink color of the surface.
 
 ### Don't:
@@ -394,6 +436,7 @@ The logo is shown on a near-black background only (its square merges into the ba
 - **Don't** use the terminal costume: decorative monospace font, phosphor green, blinking prompt.
 - **Don't** borrow news-site urgency: "breaking", red badges, scrolling ticker.
 - **Don't** overlay an icon column on the content the way social networks do.
+- **Don't** lay a notice over a cover.
 - **Don't** mark a list row's theme with a side bar: the cartouche carries it.
 - **Don't** add a shadow, rounded corners, a gradient or a paper texture to a cover.
 - **Don't** repeat the logo on covers.
