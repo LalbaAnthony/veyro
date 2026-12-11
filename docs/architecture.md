@@ -365,15 +365,17 @@ A source requiring an API key would receive it through an environment variable o
 | Preferences                  | localStorage `veyro:preferences`                |                                 | `{ version: 1, disabledSources, disabledLanguages, disabledThemes, excludedKeywords }` |
 | Dismissed iOS install banner | localStorage `veyro:ios-install-hint-dismissed` |                                 | boolean                                                                                |
 | UI language                  | localStorage `veyro:locale`, from lot 14        |                                 | `fr` or `en`; absent until chosen in Preferences                                       |
-| Session                      | IndexedDB, `session` store                      | 1 record                        | `{ seed, asOf, cursor, exhausted }`                                                    |
-| Reserve                      | IndexedDB, `queue` store                        | 200 articles                    | `ArticleDto` and rank in the session                                                   |
-| Seen articles                | IndexedDB, `seen` store                         | published less than 90 days ago | `{ id, publishedAt, seenAt }`                                                          |
-| History                      | IndexedDB, `history` store                      | 500 entries                     | `ArticleSnapshot` and `viewedAt`                                                       |
-| Favorites                    | IndexedDB, `favorites` store                    |                                 | `ArticleSnapshot` and `addedAt`                                                        |
+| Session                      | IndexedDB, `session` store, key `current`       | 1 record                        | `{ seed, asOf, cursor, exhausted }`                                                    |
+| Reserve                      | IndexedDB, `queue` store, index `rank`          | 200 articles                    | `ArticleDto` and `rank` in the session                                                 |
+| Seen articles                | IndexedDB, `seen` store, index `publishedAt`    | published less than 90 days ago | `{ id, publishedAt, seenAt }`                                                          |
+| History                      | IndexedDB, `history` store, index `viewedAt`    | 500 entries                     | `ArticleSnapshot` and `viewedAt`                                                       |
+| Favorites                    | IndexedDB, `favorites` store, index `addedAt`   |                                 | `ArticleSnapshot` and `addedAt`                                                        |
 
-- `ArticleSnapshot` is an `ArticleDto` plus the source name, so that it stays readable if the source leaves the catalog.
-- IndexedDB database `veyro`, schema version 1, schema changes in the `upgrade` callback of `idb`.
-- Every read goes through `app/validation/storage.ts`. An invalid record is discarded and reported with `console.warn`; invalid preferences are replaced by the defaults and reported the same way.
+- `ArticleSnapshot` is an `ArticleDto` plus the source name, so that it stays readable if the source leaves the catalog; a source unknown to the catalog of the client is named by its identifier.
+- IndexedDB database `veyro`, schema version 1, schema changes in the `upgrade` callback of `idb` (`app/storage/database.ts`). Records are flat, keyed by the article `id`. The times written by the client (`publishedAt` and `seenAt` of the seen articles, `viewedAt`, `addedAt`) are milliseconds since the epoch, so that the indexes order and bound them as numbers; the article fields keep the ISO strings of the API, and the export converts `addedAt` back to ISO.
+- Every read goes through `app/validation/storage.ts`, the only module that touches `localStorage`. An invalid record is skipped, left in place, and reported with `console.warn`; invalid preferences are replaced by the defaults and reported the same way. When the browser refuses `localStorage`, the preferences last for the visit.
+- Seen article: `markArticleSeen` writes `seen`, moves the article to the top of `history` and removes it from `queue` in one transaction, then deletes the oldest history entries beyond 500. `pruneSeen` deletes the seen articles published more than 90 days ago.
+- The preferences store what is disabled, so a source, language or theme added to the catalog is active. They are shared by the `usePreferences` composable, kept in step with the other tabs through the `storage` event.
 - `navigator.storage.persist()` is called when the first favorite is added (FAV-06).
 
 ### Favorites export format
