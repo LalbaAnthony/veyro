@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RESERVE_CAPACITY } from '../../../app/storage/bounds';
-import { appendToQueue, readQueue, removeFromQueue, replaceQueue } from '../../../app/storage/queue';
+import { appendToQueue, readQueue, readQueuedArticles, removeFromQueue, replaceQueue } from '../../../app/storage/queue';
 import type { VeyroDatabase } from '../../../app/types/storage';
 import { deleteTestDatabase, openRawDatabase, openTestDatabase, testArticle } from './support';
 
@@ -27,6 +27,12 @@ describe('reserve (FEED-02, NFR-04)', () => {
     const queue = await readQueue(database);
     expect(queue.map((record) => record.id)).toEqual([testArticle(9).id, testArticle(7).id]);
     expect(queue.map((record) => record.rank)).toEqual([0, 1]);
+  });
+
+  it('reads the articles of the reserve in session order, without their rank (FEED-02)', async () => {
+    await replaceQueue(database, [testArticle(9), testArticle(7)]);
+
+    expect(await readQueuedArticles(database)).toEqual([testArticle(9), testArticle(7)]);
   });
 
   it('keeps at most 200 articles, the first ones of the session (NFR-04)', async () => {
