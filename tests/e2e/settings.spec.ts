@@ -117,16 +117,24 @@ test.describe('preferences', () => {
 });
 
 test.describe('iOS installation banner', () => {
-  // A first launch: nothing in the storage of the site.
-  test.use({ storageState: { cookies: [], origins: [] } });
+  // A first launch: nothing in the storage of the site. Without the service worker, which controls
+  // the page from the reload on once it is installed: WebKit does not route the requests it lets
+  // through, and the feed would reach the server instead of mockFeed.
+  test.use({ storageState: { cookies: [], origins: [] }, serviceWorkers: 'block' });
 
   test('explains installation in Safari on iOS until closed, then never again (PWA-04)', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'ios', 'The banner is for Safari on iOS and iPadOS.');
-    const [first] = e2eArticles(0, 1);
-    if (first === undefined) {
-      throw new Error('The session needs an article.');
+    const [first, second] = e2eArticles(0, 2);
+    if (first === undefined || second === undefined) {
+      throw new Error('The sessions need two articles.');
     }
-    await mockFeed(page, (request) => (request.cursor === null ? feedPage([first], null) : feedPage([], null)));
+    // One article per cold start: past 2 s on screen the first one is seen, and the session that
+    // follows the reload would drop it (FEED-08).
+    const sessions = [first, second];
+    await mockFeed(page, (request) => {
+      const article = request.cursor === null ? sessions.shift() : undefined;
+      return feedPage(article === undefined ? [] : [article], null);
+    });
     await page.goto('/');
     await expectCurrent(page, first);
     const banner = page.getByText('Add Veyro to your home screen', { exact: false });
@@ -136,7 +144,7 @@ test.describe('iOS installation banner', () => {
 
     await expect(banner).toBeHidden();
     await page.reload();
-    await expectCurrent(page, first);
+    await expectCurrent(page, second);
     await expect(banner).toBeHidden();
 
     await page.goto('/settings');
