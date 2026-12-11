@@ -5,9 +5,12 @@ import {
   defaultPreferences,
   dismissIosInstallHint,
   IOS_INSTALL_HINT_KEY,
+  LOCALE_KEY,
   PREFERENCES_KEY,
   readIosInstallHintDismissed,
+  readLocaleChoice,
   readPreferences,
+  writeLocaleChoice,
   writePreferences,
 } from '../../../app/storage/preferences';
 import { browserLocalStorage } from '../../../app/validation/storage';
@@ -94,6 +97,26 @@ describe('preferences (PREF-01 to PREF-05)', () => {
     storage.setItem(IOS_INSTALL_HINT_KEY, '"yes"');
 
     expect(readIosInstallHintDismissed(storage)).toBe(false);
+    expect(warn).toHaveBeenCalledOnce();
+  });
+
+  it('follows the browser language until an interface language is chosen, and again once Automatic is (PREF-08)', () => {
+    expect(readLocaleChoice(storage)).toBe('auto');
+    expect(readLocaleChoice(null)).toBe('auto');
+
+    writeLocaleChoice(storage, 'fr');
+    expect(readLocaleChoice(storage)).toBe('fr');
+
+    writeLocaleChoice(storage, 'auto');
+    expect(readLocaleChoice(storage)).toBe('auto');
+    expect(storage.getItem(LOCALE_KEY)).toBeNull();
+  });
+
+  it('follows the browser language when the stored interface language is invalid, with a warning (PREF-08)', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    storage.setItem(LOCALE_KEY, '"de"');
+
+    expect(readLocaleChoice(storage)).toBe('auto');
     expect(warn).toHaveBeenCalledOnce();
   });
 });

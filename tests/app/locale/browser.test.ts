@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { browserLocale } from '../../../app/locale/browser';
+import { browserLocale, interfaceLocale } from '../../../app/locale/browser';
 
 describe('browserLocale (PREF-08)', () => {
   it('chooses French when the language of the browser is French, whatever its region (PREF-08)', () => {
@@ -18,5 +18,17 @@ describe('browserLocale (PREF-08)', () => {
   it('does not take a language whose code only starts with the letters fr for French (PREF-08)', () => {
     // North Frisian.
     expect(browserLocale('frr')).toBe('en');
+  });
+});
+
+describe('interfaceLocale (PREF-08)', () => {
+  it('takes the language chosen in Preferences over the one of the browser (PREF-08)', () => {
+    expect(interfaceLocale('en', 'fr-FR')).toBe('en');
+    expect(interfaceLocale('fr', 'en-US')).toBe('fr');
+  });
+
+  it('follows the browser when the choice is automatic (PREF-08)', () => {
+    expect(interfaceLocale('auto', 'fr-FR')).toBe('fr');
+    expect(interfaceLocale('auto', 'de-DE')).toBe('en');
   });
 });
