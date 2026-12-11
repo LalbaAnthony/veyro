@@ -57,7 +57,7 @@ flowchart LR
 | Scheduling      | croner                                                          | Inside the aggregator process.                                                 |
 | XML             | fast-xml-parser                                                 | RSS 2.0 and Atom 1.0, then validated by Zod.                                   |
 | Node bundles    | esbuild                                                         | `dist/aggregator.mjs`, `dist/migrate.mjs`.                                     |
-| Tests           | Vitest, Playwright                                              |                                                                                |
+| Tests           | Vitest, Playwright, axe-core (`@axe-core/playwright`)           | WCAG 2.2 AA scan of every page in the E2E tests.                               |
 | Fake data       | @faker-js/faker                                                 | Dev dependency only.                                                           |
 | Lint            | ESLint, typescript-eslint, @nuxt/eslint                         |                                                                                |
 

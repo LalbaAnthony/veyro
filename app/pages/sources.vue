@@ -74,14 +74,16 @@ const HIDDEN_ICON = designIcon(EyeOff);
                     :href="row.source.url"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="text-ink underline decoration-ink/40 underline-offset-3 transition-colors duration-150 ease-standard hover:decoration-ink dark:text-ink-dark dark:decoration-ink-dark/40 dark:hover:decoration-ink-dark"
+                    class="relative text-ink underline decoration-ink/40 underline-offset-3 transition-colors duration-150 ease-standard before:absolute before:inset-x-0 before:-inset-y-3.5 hover:decoration-ink dark:text-ink-dark dark:decoration-ink-dark/40 dark:hover:decoration-ink-dark"
                   >{{ row.host }}</a>
                 </span>
+                <!-- The touch areas of the two links reach past their text (DESIGN.md, "Settings row"); this one,
+                     later in the page, is drawn over the end of the host name's. -->
                 <NuxtLink
                   v-if="isHidden(row.source)"
                   :id="`source-${row.source.id}-hidden`"
                   :to="ROUTES.settings"
-                  class="mt-2 inline-flex items-center gap-1.5 text-small font-semibold underline decoration-ink/40 underline-offset-3 hover:decoration-ink dark:decoration-ink-dark/40 dark:hover:decoration-ink-dark"
+                  class="relative mt-2 inline-flex items-center gap-1.5 text-small font-semibold underline before:absolute before:inset-x-0 before:-top-1 before:-bottom-5 decoration-ink/40 underline-offset-3 hover:decoration-ink dark:decoration-ink-dark/40 dark:hover:decoration-ink-dark"
                 >
                   <component :is="HIDDEN_ICON" class="size-4 shrink-0" />
                   {{ t('sources.hidden') }}

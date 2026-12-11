@@ -47,7 +47,14 @@ const LINK_CLASS =
 
           <section aria-labelledby="about-contact">
             <h2 id="about-contact" :class="HEADING_CLASS">{{ t('about.contact') }}</h2>
-            <p :class="TEXT_CLASS"><a :href="`mailto:${PUBLISHER_EMAIL}`" :class="LINK_CLASS">{{ PUBLISHER_EMAIL }}</a></p>
+            <p :class="TEXT_CLASS">
+              <!-- Alone on its line: its touch area reaches 44 px (DESIGN.md). -->
+              <a
+                :href="`mailto:${PUBLISHER_EMAIL}`"
+                :class="LINK_CLASS"
+                class="relative before:absolute before:inset-x-0 before:-inset-y-3.5"
+              >{{ PUBLISHER_EMAIL }}</a>
+            </p>
           </section>
 
           <section aria-labelledby="about-director">
@@ -74,9 +81,10 @@ const LINK_CLASS =
           <section aria-labelledby="about-sources">
             <h2 id="about-sources" :class="HEADING_CLASS">{{ t('about.sources') }}</h2>
             <p :class="TEXT_CLASS">{{ t('about.credits') }}</p>
-            <ul class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 text-body medium:grid-cols-2">
-              <li v-for="source in SOURCES" :key="source.id">
-                <a :href="source.url" target="_blank" rel="noopener noreferrer" :class="LINK_CLASS">{{ source.name }}</a>
+            <ul class="mt-0.5 grid grid-cols-1 gap-x-6 text-body medium:grid-cols-2">
+              <!-- One 44 px row per credit: touch targets of DESIGN.md. -->
+              <li v-for="source in SOURCES" :key="source.id" class="flex">
+                <a :href="source.url" target="_blank" rel="noopener noreferrer" :class="LINK_CLASS" class="flex min-h-11 items-center">{{ source.name }}</a>
               </li>
             </ul>
           </section>

@@ -62,7 +62,7 @@ const BUTTON_CLASS =
           :href="article.url"
           target="_blank"
           rel="noopener noreferrer"
-          class="underline-offset-3 hover:underline"
+          class="relative block underline-offset-3 before:absolute before:inset-x-0 before:-inset-y-3 hover:underline"
           @click="emit('open')"
           @auxclick="emit('open')"
         >{{ article.title }}</a>

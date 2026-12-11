@@ -53,6 +53,8 @@ async function navigate(page: Page, target: E2ePage, language: E2eLanguage, brea
 
   await expect.poll(() => new URL(page.url()).pathname).toBe(target.path);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(target.label[language]);
+  // Each page has its own document title (WCAG 2.4.2).
+  await expect(page).toHaveTitle(`${target.label[language]} – Veyro`);
   if (breakpoint.sidebar || !target.inMoreSheet) {
     await expect(navigation.getByRole('link', { name: target.label[language], exact: true })).toHaveAttribute(
       'aria-current',

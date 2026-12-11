@@ -3,9 +3,9 @@ import { computed } from 'vue';
 import type { PrimaryButtonProps } from '../../types/ui';
 
 // The primary button of DESIGN.md: "Open article" and the state actions (Refresh, Retry), one per
-// screen, full width, 52 px, the icon after the label. On the cover: ink in light mode, light ink in
-// dark mode. On the near-black (search states, filters sheet): light ink in both modes. With href, a
-// link to the original, opened in a new tab (ART-06).
+// screen, full width, 52 px (44 px on the cover of a short screen), the icon after the label. On the
+// cover: ink in light mode, light ink in dark mode. On the near-black (search states, filters sheet):
+// light ink in both modes. With href, a link to the original, opened in a new tab (ART-06).
 const props = withDefaults(defineProps<PrimaryButtonProps>(), { href: undefined, disabled: false, surface: 'cover', type: 'button' });
 
 const BASE_CLASS =
@@ -13,7 +13,7 @@ const BASE_CLASS =
 
 const SURFACE_CLASS = {
   cover: [
-    'surface-cover bg-ink text-cover hover:bg-cover-dark',
+    'surface-cover bg-ink text-cover hover:bg-cover-dark short:h-11',
     'dark:bg-ink-dark dark:text-shell dark:hover:bg-cover',
     'disabled:opacity-40 disabled:hover:bg-ink dark:disabled:hover:bg-ink-dark',
   ].join(' '),

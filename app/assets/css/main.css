@@ -45,7 +45,9 @@
   --font-weight-normal: 400;
   --font-weight-semibold: 600;
 
-  --text-cover-title: clamp(25px, 7vw, 36px);
+  /* 7 % of the width, 25 to 36 px; on a short screen (landscape, zoom), at most 6 % of the height,
+     down to 20 px. */
+  --text-cover-title: clamp(20px, min(max(25px, 7vw), 6dvh), 36px);
   --text-cover-title--line-height: 1.12;
   --text-cover-title--letter-spacing: -0.015em;
   --text-cover-title--font-weight: 600;
@@ -92,6 +94,9 @@
   --breakpoint-medium: 600px;
   --breakpoint-expanded: 1024px;
 }
+
+/* Short screens (a phone in landscape, a desktop zoomed to 200 %): the compact cover of DESIGN.md. */
+@custom-variant short (@media (height < 500px));
 
 /* Archivo, self-hosted (NFR-03): the variable file of the Latin and Latin Extended subsets, used at
    400 and 600 only. Unicode ranges of @fontsource-variable/archivo. */

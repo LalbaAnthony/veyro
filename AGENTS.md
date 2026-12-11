@@ -28,7 +28,7 @@ Veyro aggregates tech articles from 18 public sources on the server and shows th
 - `app/preferences/`: excluded keywords, switches and layout classes of the Sources and Preferences screens (`app/pages/sources.vue`, `app/pages/settings.vue`), installation offer; `app/composables/useInstall.ts` keeps the installation prompt that `app/plugins/install.ts` catches on launch, and the iOS banner of the Feed. `app/about/legal.ts`: legal notice of the About screen (`app/pages/about.vue`).
 - `tests/`: Vitest projects `unit/` (Node), `integration/` (Node, real PostgreSQL) and `app/` (happy-dom); Playwright tests in `e2e/` (`*.spec.ts`).
 - Each source root has its own `types/` and `validation/`.
-- `docs/`: specifications, architecture, development, deployment, delivery plan.
+- `docs/`: specifications, architecture, development, deployment, delivery plan; `docs/audits/`: WCAG, affordance and platform audits, one file per audit and date.
 
 ## Commands
 
