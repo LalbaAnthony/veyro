@@ -170,4 +170,20 @@ test.describe('short and narrow screens', () => {
       }
     });
   }
+
+  test('the action row of a cover with a discussion fits a 320 px screen (PLAT-01)', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await mockFeed(page, (request) => (request.cursor === null ? feedPage([LONG], null) : feedPage([], null)));
+    await page.goto('/');
+    await expectCurrent(page, LONG);
+
+    const cover = page.locator('article', { has: title(page, LONG) });
+    const coverBox = await box(cover);
+    await expect(cover.getByRole('link', { name: 'Discussion' })).toBeVisible();
+    for (const control of await cover.locator('footer').locator('a, button').all()) {
+      const controlBox = await box(control);
+      expect(controlBox.x).toBeGreaterThanOrEqual(coverBox.x);
+      expect(controlBox.x + controlBox.width).toBeLessThanOrEqual(coverBox.x + coverBox.width + 1);
+    }
+  });
 });
