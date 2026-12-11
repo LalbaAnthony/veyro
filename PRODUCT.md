@@ -55,7 +55,7 @@ The finite feed (the "you've seen it all" screen), the source selection and its 
 ## Brand Commitments
 
 - Name: Veyro, final.
-- Logo: `logo.svg` at the root, final, used as is. A near-black square bearing four concentric arcs, from violet to green through blue and turquoise. The file carries leftover editor attributes on its `<svg>` element (an inline `transform` style at 66 %, `cursor: move`, `class`, `id`): remove them during integration; the paths and colors do not change.
+- Logo: `logo.svg` at the root, final, used as is. A near-black square bearing four concentric arcs, from violet to green through blue and turquoise. The leftover editor attributes of its `<svg>` element (an inline `transform` style at 66 %, `cursor: move`, `class`, `id`) were removed during integration (lot 7); the paths and colors did not change.
 - Voice: the French interface addresses the user with the informal « tu » (« tu as tout vu », « masquée par tes préférences »). No other tone trait is fixed.
 
 ## Evidence on Hand
