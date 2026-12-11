@@ -245,8 +245,8 @@ Depends on: every other lot. Size: M.
 | ID  | Decision                                                                                                                 | Needed before                                 |
 | --- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
 | D1  | Scope and timing of the first production release.                                                                        | Lot 15.                                       |
-| D2  | About content: publisher identity or the non-professional statement, means of contact, host name, address and phone.     | Lot 14, and the first public deployment.      |
-| D3  | Design briefs of the pages other than the feed. Settled: the "More" tab, a sheet; the list pages, Search, History and Favorites (`.impeccable/surfaces/app-pages-search-vue.md`) (2026-12-11). | Lot 14.                                       |
+| D2  | About content: publisher identity or the non-professional statement, means of contact, host name, address and phone. Settled: a private individual publishing on a non-professional basis, named, with a contact e-mail and the publication director; the host, Hostinger International Ltd, with its address and its contact e-mail, since it publishes no phone number (ABOUT-01 amended accordingly) (2026-12-11). | Lot 14, and the first public deployment.      |
+| D3  | Design briefs of the pages other than the feed. Settled: the "More" tab, a sheet; the list pages, Search, History and Favorites (`.impeccable/surfaces/app-pages-search-vue.md`); Sources, Preferences and About (`.impeccable/surfaces/app-pages-sources-vue.md`) (2026-12-11). | Lot 14.                                       |
 
 Options for D1:
 

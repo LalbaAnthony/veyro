@@ -216,7 +216,7 @@ Requirements carry an identifier (`FEED-04`, `PREF-06`...) cited by the technica
 
 ## 16. About and privacy
 
-- ABOUT-01 The About page states: the publisher (identity, or for a non-professional individual, a statement that their identity has been provided to the host) and a means of contact; the host (name, address, phone number); a privacy note; the list of credited sources with their links.
+- ABOUT-01 The About page states: the publisher (identity, or for a non-professional individual, a statement that their identity has been provided to the host) and a means of contact; the host (name, address, and its phone number, or the means of contact it publishes when it publishes no phone number); a privacy note; the list of credited sources with their links.
 - ABOUT-02 The privacy note states: no account, no tracking, no third-party cookies, no third-party resources loaded; preferences and recently seen articles sent with feed requests without being kept; standard technical logs of the web server.
 - ABOUT-03 Veyro asks search engines not to index it.
 
