@@ -1,4 +1,7 @@
+import { fileURLToPath } from 'node:url';
 import { defineNuxtConfig } from 'nuxt/config';
+import { addRendererPlugin, defineNuxtModule } from 'nuxt/kit';
+import { ROUTE_RULES } from './server/http/headers.ts';
 
 // Compiler options of the typescript-strict skill (docs/development.md, "TypeScript conventions").
 // Nuxt and Nitro merge user tsconfig options into their defaults with defu, which concatenates
@@ -56,7 +59,18 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-10',
   ssr: false,
   srcDir: 'app/',
-  modules: ['@nuxt/eslint'],
+  modules: [
+    '@nuxt/eslint',
+    // Allows the inline scripts of the shell by hash in its Content-Security-Policy.
+    defineNuxtModule({
+      meta: { name: 'veyro:shell-csp' },
+      setup() {
+        addRendererPlugin(fileURLToPath(new URL('server/renderer/csp.ts', import.meta.url)));
+      },
+    }),
+  ],
+  // Security and cache headers of every response (docs/architecture.md, "Security").
+  routeRules: ROUTE_RULES,
   imports: {
     autoImport: false,
   },
