@@ -41,10 +41,12 @@ const SERVER_OPTIONS = {
   types: ['node'],
 };
 
-// Configuration files run by Node: the skill's "Node" column.
+// Configuration files run by Node: the skill's "Node" column. The Playwright tests share this
+// program, and the callbacks they hand to page.evaluate() and addInitScript() run in the browser:
+// hence the DOM libraries.
 const NODE_OPTIONS = {
   ...STRICT_OPTIONS,
-  lib: ['es2024'],
+  lib: ['es2024', 'dom', 'dom.iterable'],
   module: 'nodenext',
   moduleResolution: 'nodenext',
   types: ['node'],
