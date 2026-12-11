@@ -509,7 +509,7 @@ Rate limiting while articles are left, copy confirmation (gone after 4 s), the c
 
 ### Brand mark
 
-The logo is shown on a near-black background only (its square merges into the background, only the arcs remain visible): at the top of the sidebar navigation, in the app icon and on the About page. Never on a cover.
+The logo is shown on a near-black background only (its square merges into the background, only the dot and the waves remain visible): at the top of the sidebar navigation, in the app icon and on the About page. Never on a cover. The favicon, shown on the browser's own background, is the logo with its corners rounded by an eighth of its side.
 
 ## Do's and Don'ts
 

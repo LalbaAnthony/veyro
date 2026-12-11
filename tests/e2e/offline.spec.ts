@@ -117,4 +117,34 @@ test.describe('installable app', () => {
       expect(response.headers()['content-type'], icon).toBe('image/png');
     }
   });
+
+  test('rounds the corners of the favicon (PWA-01)', async ({ page, request }) => {
+    await mockFeed(page, () => feedPage(SESSION, null));
+    await page.goto('/');
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.ico');
+
+    // Not loaded by the page: Playwright aborts its requests for /favicon.ico once a route is mocked.
+    const favicon = await (await request.get('/favicon.ico')).body();
+    const opacities = await page.evaluate(async (data) => {
+      const icon = new Image();
+      icon.src = `data:image/x-icon;base64,${data}`;
+      await icon.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = icon.naturalWidth;
+      canvas.height = icon.naturalHeight;
+      const context = canvas.getContext('2d');
+      if (context === null) {
+        throw new Error('No 2D canvas');
+      }
+      context.drawImage(icon, 0, 0);
+      const [right, bottom] = [canvas.width - 1, canvas.height - 1];
+      const opacity = (x: number, y: number) => context.getImageData(x, y, 1, 1).data[3];
+      return {
+        corners: [opacity(0, 0), opacity(right, 0), opacity(0, bottom), opacity(right, bottom)],
+        center: opacity(Math.floor(right / 2), Math.floor(bottom / 2)),
+      };
+    }, favicon.toString('base64'));
+
+    expect(opacities).toEqual({ corners: [0, 0, 0, 0], center: 255 });
+  });
 });
