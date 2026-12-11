@@ -1,4 +1,5 @@
-import type { Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 import type { E2eArticle, E2eFeedReply, E2eFeedRequest } from '../../types/e2e.ts';
 
@@ -116,3 +117,41 @@ const feedRequestSchema = z.object({
   cursor: z.string().nullable(),
   exclude: z.array(z.string()),
 });
+
+// The title of an article on its cover.
+export function title(page: Page, article: E2eArticle): Locator {
+  return page.getByRole('heading', { level: 2, name: article.title, exact: true });
+}
+
+// The cover of the article is on screen and the feed has settled on it: the neighbors are inert.
+export async function expectCurrent(page: Page, article: E2eArticle): Promise<void> {
+  await expect(title(page, article)).toBeInViewport({ ratio: 0.9 });
+  await expect(page.locator('[inert]', { has: title(page, article) })).toHaveCount(0);
+}
+
+// Keys of an IndexedDB store of the app; the app must have opened the database first, or this
+// would create it without its stores.
+export function storedIds(page: Page, store: 'seen' | 'history' | 'favorites' | 'queue'): Promise<string[]> {
+  return page.evaluate(
+    (name) =>
+      new Promise<string[]>((resolve, reject) => {
+        const opening = indexedDB.open('veyro');
+        opening.onerror = () => {
+          reject(new Error(`Cannot open the database: ${String(opening.error)}`));
+        };
+        opening.onsuccess = () => {
+          const database = opening.result;
+          const reading = database.transaction(name).objectStore(name).getAllKeys();
+          reading.onerror = () => {
+            database.close();
+            reject(new Error(`Cannot read ${name}: ${String(reading.error)}`));
+          };
+          reading.onsuccess = () => {
+            database.close();
+            resolve(reading.result.map(String));
+          };
+        };
+      }),
+    store,
+  );
+}

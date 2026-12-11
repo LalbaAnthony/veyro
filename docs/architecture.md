@@ -48,7 +48,7 @@ flowchart LR
 | Validation      | Zod 4                                                           | All raw input (see [development.md](development.md#raw-input)).                |
 | Database        | PostgreSQL 18, `postgres:18-alpine` image, `unaccent` extension | 19.0 was released on 2026-11-19, too recent.                                   |
 | Database access | Drizzle ORM, drizzle-kit, postgres.js driver                    | TypeScript schema, versioned SQL migrations.                                   |
-| PWA             | @vite-pwa/nuxt (Workbox, `generateSW`)                          |                                                                                |
+| PWA             | @vite-pwa/nuxt (Workbox, `generateSW`)                          | Icons generated from `logo.svg` at build by @vite-pwa/assets-generator.        |
 | i18n            | @nuxtjs/i18n                                                    | FR, EN.                                                                        |
 | Styling         | Tailwind CSS 4 via `@tailwindcss/vite`, native CSS as needed    | `@nuxtjs/tailwindcss` is ruled out: it supports Tailwind 3 only.               |
 | Font            | Archivo, files of `@fontsource-variable/archivo`                | Dev dependency: bundled at build time, served by Veyro (NFR-03).               |
@@ -417,7 +417,10 @@ Import validates the whole file with Zod before writing anything (FAV-05).
 
 - The SPA shell is prerendered at build time (`nitro.prerender.routes: ['/']`) and precached along with the assets, i18n messages and icons. Navigations fall back to this shell (`navigateFallback`), except `/api/`.
 - `/api/` is never cached by the service worker: offline data comes from IndexedDB.
-- No `skipWaiting`: the new version waits until all windows are closed and activates on the next launch (PWA-03).
+- No `skipWaiting`: the new version waits until all windows are closed and activates on the next launch (PWA-03). The service worker is registered by the client plugin of `@vite-pwa/nuxt` in `prompt` mode, without any prompt: the app never sends the `SKIP_WAITING` message that would activate a waiting version. Outdated precaches are removed once the new version is active.
+- Manifest (`manifest.webmanifest`, generated): name and short name Veyro, the English description of the product (`lang: en`, the default interface language), `display: standalone`, `orientation: any`, start URL and scope `/`, theme and background colors the near-black of the logo (`#0B0A10`). The shell carries the manifest link, the `theme-color` meta, the iOS metas (`apple-mobile-web-app-capable`, status bar `black-translucent` over the near-black of the top safe area, title Veyro), the favicon and the Apple touch icon.
+- Icons generated at build time from `logo.svg` by the PWA module (`pwaAssets`, with sharp): 64, 192 and 512 px edge to edge, a 512 px maskable icon and the 180 px Apple touch icon on near-black with padding (30 % and 20 %), so that the arcs stay inside the safe zone, and `favicon.ico`.
+- The service worker is not registered by `nuxt dev`.
 - Nuxt's public runtime config is not used: the client needs no environment values, and the image stays identical whatever the environment.
 
 ### i18n
@@ -450,7 +453,7 @@ The interface language is set on launch by `app/plugins/locale.ts` (PREF-08): Fr
 | `Permissions-Policy`      | `camera=(), microphone=(), geolocation=()`                                                                                                                                                                                                |
 | `X-Robots-Tag`            | `noindex, nofollow` (ABOUT-03), with a `robots.txt` that disallows everything                                                                                                                                                             |
 
-- The Nuxt shell holds inline scripts: the runtime configuration (`window.__NUXT__`) and the import map of the entry. When a shell is rendered, the renderer plugin `server/renderer/csp.ts` adds the SHA-256 hash of each of them to the `script-src` of its policy; data blocks (`application/json`) are not hashed. The shell carries no request data. A shell prerendered at build time must carry the same hashes. A Playwright test fails on any CSP violation reported in the console.
+- The Nuxt shell holds inline scripts: the runtime configuration (`window.__NUXT__`) and the import map of the entry. When a shell is rendered, the renderer plugin `server/renderer/csp.ts` adds the SHA-256 hash of each of them to the `script-src` of its policy; data blocks (`application/json`) are not hashed. The shell carries no request data. The shell prerendered at build time for the service worker is served as a static file, which the renderer plugin never sees: the `prerender:generate` hook of `nuxt.config.ts` computes the hashes of its inline scripts (`server/http/script-hashes.ts`) and adds its policy to the route rules of `/` and `/index.html`, which Nuxt compiles into the server after prerendering. Playwright tests fail on any CSP violation reported in the console, on the prerendered shell and on the shell served offline by the service worker.
 - HSTS is set by Apache.
 - Caching: versioned `/_nuxt/*` assets as `public, max-age=31536000, immutable`, from the rule Nitro derives from their public asset directory and removes when the asset does not exist; shell, `sw.js`, manifest and every other path as `no-cache`; `/api` as `no-store`.
 - Request bodies are limited to 128 KiB by both Nitro and Apache.
@@ -478,7 +481,7 @@ Nitro listens on port 3000 inside the container; the host port comes from `PORT`
 - No images, no full content: strict CSP with no third-party domain, minimal local storage, no content reproduction concerns.
 - In-memory rate limiting: a single `app` instance; counters reset on restart, which is acceptable for a small circle of users.
 - Security and cache headers through the route rules of Nitro rather than a middleware: Nitro serves the static assets before any middleware runs.
-- CSP hashes of the shell computed when it is rendered rather than at build time: Nuxt renders the shell of an SPA on each request, so no build output holds it.
+- CSP hashes of the shell computed when it is rendered, and at prerendering for the shell served as a static file: Nuxt renders the shell of an SPA on each request, and the prerendered shell is the only build output that holds one.
 - Every error under `/api` uses the JSON error format, `404 not_found` and `405 method_not_allowed` included; any error outside `/api` shows the Nuxt error page: decision of the project owner (2026-12-10).
 - On mobile, the More tab opens a sheet listing Sources, Preferences and About rather than a page: decision of the project owner (2026-12-11). The sheet is a native modal `<dialog>`, which traps the focus and closes on Escape and on the back gesture of Android. French labels of the tabs, also decided by the project owner: Flux, Recherche, Favoris, Historique, Plus.
 - Interface language detected by the app rather than by @nuxtjs/i18n: PREF-08 reads only the first language of the browser.
