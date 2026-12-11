@@ -1,6 +1,6 @@
 # Veyro — Deployment and operations
 
-Production runs on a single VPS: Docker Compose for the services, with Apache on the host as the front end. There is no staging environment: `develop` is validated by CI, `main` is deployed. The design is described in [architecture.md](architecture.md), the local environment in [development.md](development.md).
+Production, `https://veyro.dev-it.app`, runs on a single VPS: Docker Compose for the services, with Apache on the host as the front end. There is no staging environment: `develop` is validated by CI, `main` is deployed. The design is described in [architecture.md](architecture.md), the local environment in [development.md](development.md).
 
 ## Image
 
@@ -53,8 +53,8 @@ All defined as repository secrets.
 | `SSH_USER`           | Deployment user.                                                                                                               | Dedicated user, member of the `docker` group.                                                                              |
 | `SSH_PRIVATE_KEY`    | Deployment key.                                                                                                                | Dedicated ed25519 key, without a passphrase, whose public key is the only one authorized for `SSH_USER`.                   |
 | `SSH_KNOWN_HOSTS`    | Verification of the VPS fingerprint. Without it, CI would have to disable host key checking and would accept a spoofed server. | Output of `ssh-keyscan -p <SSH_PORT> <SSH_HOST>`, checked against the fingerprint displayed on the VPS before being saved. |
-| `PORT`               | Production `.env`.                                                                                                             | Integer, a free port on the host. Must be identical to the one in `apache.conf`.                                           |
-| `NUXT_PUBLIC_URL`    | Production `.env`.                                                                                                             | `https://veyro.example.fr`, without a trailing slash.                                                                      |
+| `PORT`               | Production `.env`.                                                                                                             | `4348`, the proxy port of `apache.conf`: the two must be identical.                                                        |
+| `NUXT_PUBLIC_URL`    | Production `.env`.                                                                                                             | `https://veyro.dev-it.app`, without a trailing slash.                                                                      |
 | `DB_PASSWORD`        | Production `.env`.                                                                                                             | 64 hexadecimal characters.                                                                                                 |
 | `DEPLOY_PATH`        | VPS directory that receives `docker-compose.yml` and `.env`.                                                                   | Absolute path, for example `/opt/veyro`, owned by `SSH_USER`.                                                              |
 
@@ -103,21 +103,19 @@ Conventions of the github-actions skill: `*.flow.yml` files (triggered by events
 - Docker Engine and Compose 2.22 or later.
 - `SSH_USER` dedicated to deployment, key-based authentication only, member of the `docker` group. This group is equivalent to root access on the host: the deployment key must be treated as such.
 - `DEPLOY_PATH` created and owned by `SSH_USER`.
-- Apache 2.4 with `mod_ssl`, `mod_proxy`, `mod_proxy_http`, `mod_headers`; TLS certificate already managed on the host.
+- Apache 2.4 with `mod_ssl`, `mod_http2`, `mod_rewrite`, `mod_proxy`, `mod_proxy_http`, `mod_headers`, `mod_deflate`, `mod_filter`; TLS certificate managed on the host by Certbot (webroot `/var/www/certbot`).
 - Outbound HTTPS allowed to Docker Hub and to the sources.
 
 ## Apache
 
 - `apache.conf`, at the repository root, is the version-controlled copy of the production virtual host. CI never deploys it. Any change is applied by hand on the VPS (`apachectl configtest`, then reload) and carried over to the repository in the same pull request, so that the two stay identical.
-- The proxy port is hardcoded in it: it must equal the `PORT` secret. Changing one requires changing the other.
-- Apache handles only TLS, the HTTP to HTTPS redirect, HSTS, the request size limit and the proxy. The other security and cache headers are set by the app (see [architecture.md](architecture.md#security)).
+- The proxy port, `4348`, is hardcoded in it: it must equal the `PORT` secret. Changing one requires changing the other.
+- Apache handles TLS, HTTP/2, the HTTP to HTTPS redirect (except Certbot's ACME challenges), HSTS, the compression of the responses and the proxy. The other security and cache headers are set by the app (see [architecture.md](architecture.md#security)).
 - `mod_proxy_http` appends the client IP as the last entry of `X-Forwarded-For`, which the app uses for rate limiting.
-
-- Until the first deployment, `apache.conf` holds the expected contents, with a placeholder domain, certificate paths and proxy port; the actual copy from the server then replaces it.
 
 ## First deployment
 
-1. DNS record pointing the subdomain to the VPS; TLS certificate issued by the host's existing tooling.
+1. DNS record pointing `veyro.dev-it.app` to the VPS; TLS certificate issued by Certbot.
 2. Virtual host installed from `apache.conf`, `apachectl configtest`, Apache reload.
 3. Deployment user, authorized public key, `DEPLOY_PATH` created.
 4. GitHub secrets created (table above).

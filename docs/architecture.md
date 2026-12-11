@@ -487,7 +487,7 @@ The interface language is set on launch by `app/plugins/locale.ts` (PREF-08): Fr
 - The Nuxt shell holds inline scripts: the runtime configuration (`window.__NUXT__`) and the import map of the entry. When a shell is rendered, the renderer plugin `server/renderer/csp.ts` adds the SHA-256 hash of each of them to the `script-src` of its policy; data blocks (`application/json`) are not hashed. The shell carries no request data. The shell prerendered at build time for the service worker is served as a static file, which the renderer plugin never sees: the `prerender:generate` hook of `nuxt.config.ts` computes the hashes of its inline scripts (`server/http/script-hashes.ts`) and adds its policy to the route rules of `/` and `/index.html`, which Nuxt compiles into the server after prerendering. Playwright tests fail on any CSP violation reported in the console, on the prerendered shell and on the shell served offline by the service worker.
 - HSTS is set by Apache.
 - Caching: versioned `/_nuxt/*` assets as `public, max-age=31536000, immutable`, from the rule Nitro derives from their public asset directory and removes when the asset does not exist; shell, `sw.js`, manifest and every other path as `no-cache`; `/api` as `no-store`.
-- Request bodies are limited to 128 KiB by both Nitro and Apache.
+ - Request bodies are limited to 128 KiB by the app (`server/http/body.ts`).
 - Neither request bodies nor preferences are logged (P-02). Drizzle puts the parameters of a failed query in its error message: `server/http/api.ts` logs only the SQL text, with its placeholders, and the cause.
 - PostgreSQL is reachable only from the project's Docker network.
 
