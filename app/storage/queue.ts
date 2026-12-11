@@ -11,6 +11,20 @@ export async function readQueue(database: VeyroDatabase): Promise<QueueRecord[]>
   return records.flatMap((raw) => parseStoredRecord(queueRecordSchema, raw, 'queue') ?? []);
 }
 
+// The articles of the reserve in rank order, without their rank, which the history and the favorites
+// must not copy.
+export async function readQueuedArticles(database: VeyroDatabase): Promise<ArticleDto[]> {
+  return (await readQueue(database)).map((record) => ({
+    id: record.id,
+    url: record.url,
+    discussionUrl: record.discussionUrl,
+    sourceId: record.sourceId,
+    title: record.title,
+    excerpt: record.excerpt,
+    publishedAt: record.publishedAt,
+  }));
+}
+
 // Starts the reserve of a new session (FEED-03). Keeps the first articles up to the capacity and
 // returns how many were stored.
 export async function replaceQueue(database: VeyroDatabase, articles: readonly ArticleDto[]): Promise<number> {

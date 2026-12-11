@@ -51,9 +51,10 @@ const NODE_OPTIONS = {
 };
 
 // Paths are relative to the build directory (.nuxt/), where the tsconfigs are written.
-const APP_TESTS = ['../tests/app/**/*'];
-// tests/types/ holds the test-only types, such as the Vitest augmentation of the integration tests.
-const SERVER_TESTS = ['../tests/unit/**/*', '../tests/integration/**/*', '../tests/types/**/*'];
+// tests/types/ holds the test-only types, such as the Vitest augmentation of the integration tests;
+// tests/types/app/ those that depend on the client, checked with it.
+const APP_TESTS = ['../tests/app/**/*', '../tests/types/app/**/*'];
+const SERVER_TESTS = ['../tests/unit/**/*', '../tests/integration/**/*', '../tests/types/*'];
 // Configuration files and the Playwright tests, run by Node.
 const CONFIG_FILES = ['../vitest.config.ts', '../drizzle.config.ts', '../playwright.config.ts', '../tests/e2e/**/*'];
 

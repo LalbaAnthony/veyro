@@ -21,6 +21,7 @@ Veyro aggregates tech articles from 18 public sources on the server and shows th
 - `server/http/`: API error format, rate limiting, response headers, without h3; `server/middleware/rate-limit.ts` applies the rate limiting; `server/renderer/csp.ts` adds the hashes of the inline scripts of the shell to its CSP.
 - `app/navigation/`: routes and destinations of the tab bar, the sidebar and the More sheet (`app/components/navigation/`); `app/plugins/locale.ts`: interface language on launch; `app/components/ui/`: buttons and notice of DESIGN.md.
 - `app/storage/`: IndexedDB database `veyro` (session, reserve, seen articles, history, favorites) and the localStorage preferences; `app/composables/usePreferences.ts` shares the preferences; `app/validation/storage.ts` validates every read.
+- `app/feed/`: feed engine (session, reserve, seen timer, load states) and client of `POST /api/feed`, whose responses `app/validation/api.ts` validates; `app/composables/useFeed.ts` holds the feed of the document.
 - `tests/`: Vitest projects `unit/` (Node), `integration/` (Node, real PostgreSQL) and `app/` (happy-dom); Playwright tests in `e2e/` (`*.spec.ts`).
 - Each source root has its own `types/` and `validation/`.
 - `docs/`: specifications, architecture, development, deployment, delivery plan.
@@ -101,6 +102,8 @@ npm run build && npm run test:e2e
 - Keep the browser detection of @nuxtjs/i18n off (`detectBrowserLanguage: false`): it picks French for any French entry of `navigator.languages`, whereas PREF-08 reads only the first one (`app/plugins/locale.ts`).
 - `localStorage` and `JSON.parse` are banned outside `validation/` by ESLint: get the storage from `browserLocalStorage()` (`app/validation/storage.ts`), which returns null when the browser refuses it. Reads typed by the `idb` schema are still validated: the data outlives the code that wrote it.
 - A new IndexedDB store or index raises `DATABASE_VERSION` and adds its step to `upgrade` (`app/storage/database.ts`); never change a step that has shipped. Storage tests open a fresh fake-indexeddb database through `tests/app/storage/support.ts`.
+- Feed engine tests go through `createFeedHarness` (`tests/app/feed/support.ts`): fake API, and a manual clock injected into the engine (`scheduler.advance`) rather than `vi.useFakeTimers()`, which would also fake the timers fake-indexeddb schedules its work on.
+- Test types that import client code go in `tests/types/app/`, checked with the client tsconfig; `tests/types/*.ts` is checked with the server one, which has no DOM.
 - A new page goes in `app/pages/` and in `ROUTES` (`app/navigation/routes.ts`), and in `tests/e2e/navigation.spec.ts`, which reaches every page from every other.
 
 ## References
