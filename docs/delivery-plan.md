@@ -182,7 +182,7 @@ Depends on: 6, 10. Size: M.
 
 - @vite-pwa/nuxt `generateSW`: shell prerendered (`/`) and precached with the assets, messages, fonts and icons; `navigateFallback` except `/api/`; no caching of `/api`; no `skipWaiting` (PWA-01, PWA-03).
 - Manifest and icons derived from the logo, iOS meta tags.
-- SHA-256 hash of any inline shell script added to `script-src` at build time.
+- The prerendered shell, served as a static file, carries the SHA-256 hashes of its inline scripts in its `script-src`: the renderer plugin of lot 6 covers only the shells rendered on request.
 
 Tests (E2E): cold start offline reading the reserve (FEED-02, PWA-02); no CSP violation in the console.
 
