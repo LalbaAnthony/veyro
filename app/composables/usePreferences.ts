@@ -37,5 +37,5 @@ function setPreferences(next: FilterPreferences): void {
 export function usePreferences(): PreferencesHandle {
   current ??= load();
   const state = current;
-  return { preferences: computed(() => state.value), setPreferences };
+  return { preferences: computed(() => state.value), setPreferences, persistent: storage !== null };
 }

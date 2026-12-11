@@ -17,11 +17,6 @@ export interface MoreSheetProps {
   readonly open: boolean;
 }
 
-export interface PagePlaceholderProps {
-  // Key of the page title in i18n/locales/.
-  readonly titleKey: string;
-}
-
 export interface TabBarProps {
   // The More sheet is open.
   readonly moreOpen: boolean;

@@ -10,6 +10,7 @@ import NoticeBar from '../components/ui/NoticeBar.vue';
 import StepButton from '../components/ui/StepButton.vue';
 import { useFavorites } from '../composables/useFavorites';
 import { useFeed } from '../composables/useFeed';
+import { useIosInstallHint } from '../composables/useInstall';
 import { useShareNotice } from '../composables/useShareNotice';
 import { stepForKey } from '../feed/keys';
 import { designIcon } from '../navigation/icons';
@@ -90,6 +91,9 @@ const rateLimitNotice = computed(() => feed.loadState.value === 'rate-limited' &
 // Share (ART-08), and the notice that follows it.
 const sharing = useShareNotice();
 
+// PWA-04: in iOS and iPadOS Safari outside the installed app, how to install, until closed.
+const installHint = useIosInstallHint();
+
 // ART-06: opening the original or the discussion marks the article seen and adds it to the history.
 function open(article: ArticleDto): void {
   void feed.markSeen(article);
@@ -164,11 +168,14 @@ const NEXT_ICON = designIcon(ChevronDown);
       </div>
     </div>
     <div
-      v-if="rateLimitNotice || sharing.notice.value !== null"
+      v-if="rateLimitNotice || sharing.notice.value !== null || installHint.visible.value"
       class="flex shrink-0 flex-col gap-2 px-2 pb-2 medium:px-6 expanded:mx-auto expanded:w-full expanded:max-w-xl expanded:px-0 expanded:pb-8"
     >
       <NoticeBar v-if="rateLimitNotice">{{ t('feed.state.rateLimited', { seconds: seconds ?? 0 }) }}</NoticeBar>
       <ShareNotices :notice="sharing.notice.value" :link="sharing.link.value" @close="sharing.close()" />
+      <NoticeBar v-if="installHint.visible.value" :close-label="t('action.close')" @close="installHint.dismiss()">
+        {{ t('feed.iosInstallHint') }}
+      </NoticeBar>
     </div>
   </div>
 </template>
