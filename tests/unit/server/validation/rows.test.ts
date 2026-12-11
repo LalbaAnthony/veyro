@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readOlderRows, readRecentRows } from '../../../../server/validation/rows';
+import { readOlderRows, readRecentRows, readSearchRows } from '../../../../server/validation/rows';
 
 const ROW = {
   id: 'q3Xk2v8mHn1pW0aZbC4dEf',
@@ -22,5 +22,12 @@ describe('feed rows', () => {
 
     expect(readOlderRows([row])).toEqual([row]);
     expect(() => readOlderRows([ROW])).toThrow();
+  });
+});
+
+describe('search rows', () => {
+  it('reads the articles of a search page', () => {
+    expect(readSearchRows([ROW])).toEqual([ROW]);
+    expect(() => readSearchRows([{ ...ROW, published_at: '9 December' }])).toThrow();
   });
 });

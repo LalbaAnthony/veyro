@@ -228,7 +228,7 @@ Response: `{ "asOf": "...", "articles": [ArticleDto], "nextCursor": "opaque or n
 | `themes`   | Optional, comma-separated identifiers. |
 | `page`     | 1 to 25, default 1.                    |
 
-Response: `{ "articles": [ArticleDto], "page": 1, "hasMore": true }`, 20 articles per page. No preferences are sent (SEARCH-05).
+Response: `{ "articles": [ArticleDto], "page": 1, "hasMore": true }`, 20 articles per page; `hasMore` is `false` on page 25 (SEARCH-06). No preferences are sent (SEARCH-05): any other parameter is ignored, and a repeated parameter is an `invalid_request`.
 
 ### `GET /api/health`
 
@@ -284,9 +284,10 @@ Keyset pagination, never offset: an article collected or purged between two page
 ## Search
 
 - `search_vector` is computed on insert: `setweight(to_tsvector(cfg, unaccent(title)), 'A') || setweight(to_tsvector(cfg, unaccent(coalesce(excerpt, ''))), 'B')`, with `cfg` set to `french` or `english` according to `language`. It is a regular column rather than a generated one, because `unaccent` is not `IMMUTABLE`. Changing this formula requires a migration that recomputes the column.
-- Query: `websearch_to_tsquery('french', unaccent(q)) || websearch_to_tsquery('english', unaccent(q))`. The language of the query is unknown; the union of both parses finds articles in each language with their own stemming.
-- Sort: `ts_rank_cd(search_vector, query) DESC, published_at DESC, id DESC`. Offset pagination, capped at 25 pages: relevance ordering does not lend itself to keyset pagination, and the depth is limited.
-- Filters: `source_id = ANY(...)`, `language = ...`, and themes translated into a list of sources through the catalog. Only catalog sources are queried (SRC-06).
+- Query (`server/search/query.ts`): the language of the query is unknown, so it is parsed with both configurations, `websearch_to_tsquery('french', unaccent(q))` and `websearch_to_tsquery('english', unaccent(q))`, and each article is matched against the parse of its own language, the one its `search_vector` was built with (SEARCH-01). Matching an article against either parse would let an excluded word through: `cloud -security` parses to `!'secur'` in English and `!'security'` in French, so an English article about security would match through the French parse (SEARCH-02). Consequence: a stop word of one language typed in the query is required in the articles of the other language (`le cloud` finds no English article), as SEARCH-02 requires every word.
+- Sort: `ts_rank_cd(search_vector, <parse of the article's language>) DESC, published_at DESC, id DESC`. Offset pagination, capped at 25 pages: relevance ordering does not lend itself to keyset pagination, and the depth is limited.
+- Filters: `source_id` among the catalog sources left by the `sources` and `themes` filters, themes being translated into a list of sources through the catalog, and `language = ...`. An empty list is no filter; unknown identifiers are ignored, so a filter made only of unknown identifiers finds nothing. Only catalog sources are queried (SRC-06).
+- A query made only of stop words parses to an empty query, which finds nothing and raises a PostgreSQL notice. postgres.js prints every notice with `console.log`, outside the JSON log lines: the connections of `server/db/client.ts` set `client_min_messages` to `warning`.
 
 ## Aggregator
 

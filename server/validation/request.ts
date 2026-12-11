@@ -1,6 +1,6 @@
 import type { ZodError } from 'zod';
-import type { FeedRequest } from '../../shared/types/api';
-import { feedRequestSchema } from '../../shared/validation/api';
+import type { FeedRequest, SearchQuery } from '../../shared/types/api';
+import { feedRequestSchema, searchQuerySchema } from '../../shared/validation/api';
 import { ApiError } from '../http/api';
 
 // A few issues are enough to fix a request; a list of 3,000 invalid identifiers would not be read.
@@ -27,6 +27,17 @@ export function parseFeedRequest(text: string): FeedRequest {
     throw error;
   }
   const result = feedRequestSchema.safeParse(raw);
+  if (!result.success) {
+    throw new ApiError(400, 'invalid_request', describeIssues(result.error));
+  }
+  return result.data;
+}
+
+// Query string of GET /api/search (docs/architecture.md, "GET /api/search"), as parsed by h3: a
+// repeated parameter is an array, which is rejected. Other parameters, preferences included, are
+// ignored (SEARCH-05). 400 invalid_request when it is not a valid search.
+export function parseSearchQuery(raw: unknown): SearchQuery {
+  const result = searchQuerySchema.safeParse(raw);
   if (!result.success) {
     throw new ApiError(400, 'invalid_request', describeIssues(result.error));
   }

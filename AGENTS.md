@@ -17,7 +17,7 @@ Veyro aggregates tech articles from 18 public sources on the server and shows th
 - `shared/`: isomorphic code, run in the browser and in Node.
 - `server/db/`: Drizzle schema, SQL migrations (`migrations/`), insert function shared by the aggregator and the seeder; `server/migrate.ts` applies the migrations.
 - `server/aggregator/`: aggregator process (`main.ts`), fetch policy, normalization, collection, purge; `server/sources/`: endpoints and adapters of the sources (`registry.ts`), collection filters (`filters.ts`). `tests/fixtures/sources/`: real responses recorded per source.
-- `server/feed/`: queries and pages of `POST /api/feed` (feed algorithm, keyset cursor, excluded keyword patterns).
+- `server/feed/`: queries and pages of `POST /api/feed` (feed algorithm, keyset cursor, excluded keyword patterns); `server/search/`: query and pages of `GET /api/search`; `server/db/sql.ts`: SQL fragments shared by both.
 - `server/http/`: API error format, rate limiting, response headers, without h3; `server/middleware/rate-limit.ts` applies the rate limiting; `server/renderer/csp.ts` adds the hashes of the inline scripts of the shell to its CSP when it is rendered, the `prerender:generate` hook of `nuxt.config.ts` to the route rules of the prerendered shell.
 - `app/navigation/`: routes and destinations of the tab bar, the sidebar and the More sheet (`app/components/navigation/`); `app/plugins/locale.ts`: interface language on launch; `app/components/ui/`: buttons and notice of DESIGN.md.
 - `app/storage/`: IndexedDB database `veyro` (session, reserve, seen articles, history, favorites) and the localStorage preferences; `app/composables/usePreferences.ts` shares the preferences; `app/validation/storage.ts` validates every read.

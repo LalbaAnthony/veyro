@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import type { OlderRow, RecentRow } from '../types/rows';
+import type { OlderRow, RecentRow, SearchRow } from '../types/rows';
 
-// Rows of the raw SQL queries of the feed (server/feed/query.ts). Dates are formatted by the query
-// as ISO 8601 in UTC.
+// Rows of the raw SQL queries of the feed (server/feed/query.ts) and the search
+// (server/search/query.ts). Dates are formatted by the query as ISO 8601 in UTC.
 
 const articleRowSchema = z.object({
   id: z.string().min(1),
@@ -30,4 +30,11 @@ export function readRecentRows(rows: unknown): RecentRow[] {
 
 export function readOlderRows(rows: unknown): OlderRow[] {
   return z.array(olderRowSchema).parse(rows);
+}
+
+// A search result: the article alone, already in the order of the page.
+export const searchRowSchema = articleRowSchema;
+
+export function readSearchRows(rows: unknown): SearchRow[] {
+  return z.array(searchRowSchema).parse(rows);
 }
