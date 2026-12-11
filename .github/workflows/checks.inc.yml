@@ -2,6 +2,11 @@ name: Checks
 
 on:
   workflow_call:
+    inputs:
+      docker-build:
+        description: Build the production image. A release skips it, since it publishes that image.
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -88,11 +93,19 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run build
-      # The seeder refuses NODE_ENV=production; playwright.config.ts starts the server with it.
-      - run: npm run db:migrate
+      # The bundle that app-prod runs, rather than `npm run db:migrate`.
+      - run: node dist/migrate.mjs
         env:
           NODE_ENV: test
+      # The seeder refuses NODE_ENV=production; playwright.config.ts starts the server with it.
       - run: npm run db:seed
         env:
           NODE_ENV: test
       - run: npm run test:e2e
+
+  image:
+    if: inputs.docker-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose --env-file .env.example --profile prod build --pull app-prod

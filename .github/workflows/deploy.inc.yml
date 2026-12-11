@@ -1,0 +1,108 @@
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      image-tag:
+        type: string
+        required: true
+    secrets:
+      DOCKERHUB_USERNAME:
+        required: true
+      SSH_HOST:
+        required: true
+      SSH_PORT:
+        required: true
+      SSH_USER:
+        required: true
+      SSH_PRIVATE_KEY:
+        required: true
+      SSH_KNOWN_HOSTS:
+        required: true
+      DEPLOY_PATH:
+        required: true
+      PORT:
+        required: true
+      NUXT_PUBLIC_URL:
+        required: true
+      DB_PASSWORD:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configure SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host vps
+            HostName $SSH_HOST
+            Port $SSH_PORT
+            User $SSH_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+            StrictHostKeyChecking yes
+            ServerAliveInterval 30
+          EOF
+
+      - name: Copy the Compose file
+        run: scp docker-compose.yml "vps:$DEPLOY_PATH/docker-compose.yml"
+
+      # Through standard input, so that no secret appears in a command line of the VPS, and through a
+      # temporary file, so that .env is always complete and has the permissions of the umask.
+      - name: Write the .env file
+        env:
+          PORT: ${{ secrets.PORT }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          NUXT_PUBLIC_URL: ${{ secrets.NUXT_PUBLIC_URL }}
+          IMAGE_REGISTRY: docker.io/${{ secrets.DOCKERHUB_USERNAME }}
+          IMAGE_TAG: ${{ inputs.image-tag }}
+        run: |
+          # shellcheck disable=SC2029 # DEPLOY_PATH is expanded here, on the runner.
+          printf '%s\n' \
+            "PORT=$PORT" \
+            "DB_PASSWORD=$DB_PASSWORD" \
+            "NUXT_PUBLIC_URL=$NUXT_PUBLIC_URL" \
+            "IMAGE_REGISTRY=$IMAGE_REGISTRY" \
+            "IMAGE_TAG=$IMAGE_TAG" |
+            ssh vps "umask 077 && cd '$DEPLOY_PATH' && cat > .env.new && mv .env.new .env"
+
+      # --no-build: the VPS has no source to build from. --wait fails the job if a service is not healthy.
+      - name: Start the services
+        run: |
+          # shellcheck disable=SC2029 # DEPLOY_PATH is expanded here, on the runner.
+          ssh vps "
+            set -e
+            cd '$DEPLOY_PATH'
+            docker compose --profile prod pull --quiet
+            docker compose --profile prod up --detach --no-build --remove-orphans --wait
+          "
+
+      # Every release has its own tag, so a plain prune, which only removes untagged images, keeps
+      # them all: the images of previous releases are removed by label, then the untagged ones.
+      - name: Remove the unused images
+        run: |
+          ssh vps '
+            set -e
+            docker image prune --force --all --filter label=org.opencontainers.image.title=veyro-app
+            docker image prune --force
+          '

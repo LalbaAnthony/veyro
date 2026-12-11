@@ -225,7 +225,7 @@ Tests: keyword validation (`app` project); switching the interface language (E2E
 Depends on: 0 and 2 technically; its place in the order follows decision D1. Size: M.
 
 - `Dockerfile.prod` multi-stage, `build:node` with esbuild (`dist/aggregator.mjs`, `dist/migrate.mjs`), `prod` profile (`app-prod` on `127.0.0.1`, `aggregator-prod`, healthchecks, log rotation, `init: true`), `image` job in the checks.
-- `publish.inc.yml`, `deploy.inc.yml`, `release.flow.yml` (guard, monthly schedule, `workflow_dispatch`, `release` concurrency group), Docker actions pinned by commit SHA.
+- `publish.inc.yml`, `deploy.inc.yml`, `release.flow.yml` (guard, monthly schedule, `workflow_dispatch`, `release` concurrency group), `docker/login-action` pinned by commit SHA.
 - `apache.conf`, the actual copy from the server.
 
 Your actions: the steps of [First deployment](deployment.md#first-deployment) (DNS and TLS, virtual host, deployment user and key, `DEPLOY_PATH`, GitHub secrets) and the actual `apache.conf`.
@@ -244,7 +244,7 @@ Depends on: every other lot. Size: M.
 
 | ID  | Decision                                                                                                                 | Needed before                                 |
 | --- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| D1  | Scope and timing of the first production release.                                                                        | Lot 15.                                       |
+| D1  | Scope and timing of the first production release. Settled: option A, lot 15 having started after lots 0 to 14 (2026-12-11). | Lot 15.                                       |
 | D2  | About content: publisher identity or the non-professional statement, means of contact, host name, address and phone. Settled: a private individual publishing on a non-professional basis, named, with a contact e-mail and the publication director; the host, Hostinger International Ltd, with its address and its contact e-mail, since it publishes no phone number (ABOUT-01 amended accordingly) (2026-12-11). | Lot 14, and the first public deployment.      |
 | D3  | Design briefs of the pages other than the feed. Settled: the "More" tab, a sheet; the list pages, Search, History and Favorites (`.impeccable/surfaces/app-pages-search-vue.md`); Sources, Preferences and About (`.impeccable/surfaces/app-pages-sources-vue.md`) (2026-12-11). | Lot 14.                                       |
 

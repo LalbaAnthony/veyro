@@ -7,7 +7,8 @@
   },
   "scripts": {
     "dev": "nuxt dev --host 0.0.0.0",
-    "build": "nuxt build",
+    "build": "nuxt build && npm run build:node",
+    "build:node": "esbuild aggregator=server/aggregator/main.ts migrate=server/migrate.ts --bundle --platform=node --target=node26 --format=esm --outdir=dist --out-extension:.js=.mjs",
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
     "lint": "eslint .",
@@ -44,6 +45,7 @@
     "@types/node": "^22.20.8",
     "@vite-pwa/assets-generator": "^2.0.0",
     "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
     "fake-indexeddb": "^6.2.9",
     "happy-dom": "^21.0.4",

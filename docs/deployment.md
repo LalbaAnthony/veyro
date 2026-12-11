@@ -68,14 +68,14 @@ Conventions of the github-actions skill: `*.flow.yml` files (triggered by events
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `checks.inc.yml`   | `workflow_call`, input `docker-build` (boolean, default `true`)                                                                | Jobs `audit` (`npm audit --audit-level=critical`), `lint` (ESLint, `nuxt typecheck`), `test` (Vitest, `postgres:18-alpine` service), `e2e` (production build, migrations, seeder, Playwright Chromium and WebKit), `image` (build of `Dockerfile.prod` without push, if `docker-build`).                   |
 | `checks.flow.yml`  | `pull_request` to `develop` and `main`, `push` to `develop`                                                                    | Includes `checks.inc.yml`. Per-branch concurrency, `cancel-in-progress: true`.                                                                                                                                                                                                                             |
-| `publish.inc.yml`  | `workflow_call`, input `image-tag`, secrets `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`                                            | Docker Hub login, `docker compose --env-file .env.example --profile prod build --pull app-prod` then `push app-prod`, with `IMAGE_REGISTRY` and `IMAGE_TAG` provided by the job environment (taking precedence over the file).                                                                             |
-| `deploy.inc.yml`   | `workflow_call`, input `image-tag`, SSH secrets, `PORT`, `NUXT_PUBLIC_URL`, `DB_PASSWORD`, `DEPLOY_PATH`, `DOCKERHUB_USERNAME` | Key and `known_hosts` written on the runner, `docker-compose.yml` copied with `scp`, `.env` written over `ssh` (`umask 077`), then on the VPS: `docker compose --profile prod pull`, `docker compose --profile prod up -d --remove-orphans --wait`, `docker image prune -f`.                               |
+| `publish.inc.yml`  | `workflow_call`, input `image-tag`, secrets `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`                                            | `docker compose --env-file .env.example --profile prod build --pull app-prod`, Docker Hub login, then `push app-prod`, with `IMAGE_REGISTRY` and `IMAGE_TAG` provided by the job environment (taking precedence over the file).                                                                             |
+| `deploy.inc.yml`   | `workflow_call`, input `image-tag`, SSH secrets, `PORT`, `NUXT_PUBLIC_URL`, `DB_PASSWORD`, `DEPLOY_PATH`, `DOCKERHUB_USERNAME` | Key and `known_hosts` written on the runner, `docker-compose.yml` copied with `scp`, `.env` written over `ssh` (`umask 077`), then on the VPS: `docker compose --profile prod pull`, `docker compose --profile prod up -d --no-build --remove-orphans --wait`, then removal of the unused images (Operations section).                               |
 | `release.flow.yml` | `push` to `main`; `schedule` on the 1st of each month at 04:17 UTC (`17 4 1 * *`); `workflow_dispatch`                         | `guard` job that fails if `github.ref` is not `refs/heads/main`, then `checks.inc.yml` (`docker-build: false`), `publish.inc.yml` and `deploy.inc.yml`, with `image-tag: ${{ github.sha }}-${{ github.run_id }}`. Concurrency group `release`, `cancel-in-progress: false`: two deployments never overlap. |
 
 - `checks.inc.yml` is included by two flows; `publish` and `deploy` are standard stages isolated behind an interface of inputs and secrets.
 - `publish` depends on every job in `checks.inc.yml`: a single failure, `audit` included, blocks publishing and therefore deployment. On a pull request, the same failure blocks the merge through the required checks.
 - `--wait` fails the job if a service does not reach a healthy state: a broken deployment shows up red in Actions.
-- SSH and SCP are invoked directly on the runner, without any third-party action. The official Docker actions (`docker/login-action`, `docker/setup-buildx-action`) are pinned by commit SHA.
+- SSH and SCP are invoked directly on the runner, without any third-party action. The only Docker action, the official `docker/login-action`, is pinned by commit SHA and runs after the build, so that the dependencies run during the build never see the token; the BuildKit of the runner is enough, without `docker/setup-buildx-action`.
 - `actionlint` runs on `.github/workflows/` whenever that directory changes: `actionlint.flow.yml`, on pull requests and on pushes to `develop` and `main` filtered on that path, through the `rhysd/actionlint` image pinned by version, which bundles shellcheck. Being path-filtered, it is not a required check.
 
 ### Dependency audit
@@ -113,34 +113,7 @@ Conventions of the github-actions skill: `*.flow.yml` files (triggered by events
 - Apache handles only TLS, the HTTP to HTTPS redirect, HSTS, the request size limit and the proxy. The other security and cache headers are set by the app (see [architecture.md](architecture.md#security)).
 - `mod_proxy_http` appends the client IP as the last entry of `X-Forwarded-For`, which the app uses for rate limiting.
 
-Expected contents, to be replaced with the actual copy from the server:
-
-```apache
-<VirtualHost *:80>
-    ServerName veyro.example.fr
-    Redirect permanent / https://veyro.example.fr/
-</VirtualHost>
-
-<VirtualHost *:443>
-    ServerName veyro.example.fr
-
-    SSLEngine on
-    SSLCertificateFile    /etc/letsencrypt/live/veyro.example.fr/fullchain.pem
-    SSLCertificateKeyFile /etc/letsencrypt/live/veyro.example.fr/privkey.pem
-
-    Header always set Strict-Transport-Security "max-age=31536000"
-    LimitRequestBody 131072
-
-    ProxyPreserveHost On
-    ProxyTimeout 30
-    RequestHeader set X-Forwarded-Proto "https"
-    ProxyPass        / http://127.0.0.1:3000/
-    ProxyPassReverse / http://127.0.0.1:3000/
-
-    ErrorLog  ${APACHE_LOG_DIR}/veyro-error.log
-    CustomLog ${APACHE_LOG_DIR}/veyro-access.log combined
-</VirtualHost>
-```
+- Until the first deployment, `apache.conf` holds the expected contents, with a placeholder domain, certificate paths and proxy port; the actual copy from the server then replaces it.
 
 ## First deployment
 
@@ -162,4 +135,4 @@ Expected contents, to be replaced with the actual copy from the server:
 - Monitoring: logs only, no alerting. A failing source or a stopped aggregator goes unnoticed as long as nobody reads the logs; this is an accepted limitation.
 - Immediate collection: `docker compose --profile prod exec aggregator-prod node dist/aggregator.mjs --once`.
 - Wiping the production database: `docker compose --profile prod down`, `docker volume rm veyro_db-data`, then `docker compose --profile prod up -d --wait`. Migrations recreate the schema when `app-prod` starts and the aggregator collects again right away. Functional consequences are described in AGG-06. Destructive operation: run it only on an explicit decision.
-- Disk: `docker image prune -f` on every deployment; with 90-day retention, the database stays on the order of a few tens of MB.
+- Disk: every deployment removes the app images that no container uses, selected by the label of `Dockerfile.prod` (`docker image prune -a -f --filter label=org.opencontainers.image.title=veyro-app`) so that the images of the other projects of the VPS are kept, then the untagged images (`docker image prune -f`). The second command alone would keep every release, since each one has its own tag. With 90-day retention, the database stays on the order of a few tens of MB.

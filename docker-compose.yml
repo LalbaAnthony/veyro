@@ -1,5 +1,23 @@
 name: veyro
 
+# Without rotation, the logs grow without bound on the VPS disk.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+# app-prod and aggregator-prod run the same image, built by CI and pulled on the VPS.
+x-prod: &prod
+  profiles: [prod]
+  build:
+    context: .
+    dockerfile: Dockerfile.prod
+  image: ${IMAGE_REGISTRY}/veyro-app:${IMAGE_TAG}
+  init: true
+  restart: unless-stopped
+  logging: *logging
+
 services:
   app-dev:
     profiles: [dev]
@@ -14,7 +32,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    healthcheck:
+    healthcheck: &app-healthcheck
       # Passes once the migrations are applied and the database answers.
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/api/health"]
       interval: 10s
@@ -92,10 +110,38 @@ services:
         - action: rebuild
           path: Dockerfile.dev
 
+  app-prod:
+    <<: *prod
+    environment:
+      DATABASE_URL: postgres://veyro:${DB_PASSWORD}@db:5432/veyro
+    ports:
+      # Loopback only, behind Apache: Docker publishes ports past the host firewall, which would expose
+      # the app without TLS and let clients forge X-Forwarded-For.
+      - "127.0.0.1:${PORT}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck: *app-healthcheck
+    networks:
+      default:
+        aliases: [app]
+
+  aggregator-prod:
+    <<: *prod
+    command: ["node", "dist/aggregator.mjs"]
+    environment:
+      DATABASE_URL: postgres://veyro:${DB_PASSWORD}@db:5432/veyro
+      PUBLIC_URL: ${NUXT_PUBLIC_URL}
+    depends_on:
+      # Healthy once the migrations are applied.
+      app-prod:
+        condition: service_healthy
+
   db:
     image: postgres:18-alpine
     profiles: [dev, prod]
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_USER: veyro
       POSTGRES_PASSWORD: ${DB_PASSWORD}

@@ -57,7 +57,8 @@ npm run build && npm run test:e2e
 
 - Work is split into the lots of `docs/delivery-plan.md`; each lot lists its scope, its tests and its definition of done.
 - Branches start from `develop`, are named `<type>/<description>` and are merged into `develop` through a pull request. A production release is a pull request from `develop` to `main`.
-- CI (`.github/workflows/checks.flow.yml`, on pull requests to `develop` and `main` and on pushes to `develop`): `npm audit --audit-level=critical`, then `npm run lint` and `npm run typecheck`, then `npm test` against a `postgres:18-alpine` service, and the `e2e` job (production build, migrations, seeder, `npm run test:e2e`). `actionlint.flow.yml` lints the workflows when `.github/workflows/` changes.
+- CI (`.github/workflows/checks.flow.yml`, on pull requests to `develop` and `main` and on pushes to `develop`): `npm audit --audit-level=critical`, then `npm run lint` and `npm run typecheck`, then `npm test` against a `postgres:18-alpine` service, the `e2e` job (production build, migrations, seeder, `npm run test:e2e`) and the `image` job (build of `Dockerfile.prod`). `actionlint.flow.yml` lints the workflows when `.github/workflows/` changes.
+- Every push to `main` deploys to production (`release.flow.yml`: the same checks, then `publish.inc.yml` and `deploy.inc.yml`), and so does the 1st of every month.
 
 ## Conventions
 
@@ -94,6 +95,8 @@ npm run build && npm run test:e2e
 - The `develop.watch` entries of `docker-compose.yml` list the synced folders and files: a new top-level folder or configuration file needs its own entry.
 - PostgreSQL 18 images store data under `/var/lib/postgresql/18/docker`: the `db-data` volume is mounted on `/var/lib/postgresql`, not on `/var/lib/postgresql/data`.
 - `docker compose --profile dev down -v` deletes the dev database volume; production is never handled from this repository.
+- The `prod` profile shares the project name, hence the `db` container and its volume, and the `PORT` of the `dev` one: to run the production image locally, give it its own project and variables (`docker compose -p veyro-prodtest --env-file <file> --profile prod up --build --wait`).
+- `npm run build` also bundles the aggregator and the migration script into `dist/` (`build:node`, esbuild): the production image has no `node_modules`, so these two entry points must not read files of a package at run time.
 - Run `npm run db:generate` on the host: `develop.watch` syncs one way, so a migration generated inside `app-dev` never reaches the repository. drizzle-kit does not manage extensions: `CREATE EXTENSION unaccent` was added by hand to the first migration.
 - Migrations run when `app-dev` starts (`Dockerfile.dev`): a new migration is applied by restarting `app-dev`.
 - `npm run aggregate` polls only the sources whose `next_allowed_at` (`source_states`) has passed: within an hour of the last collection it polls nothing.

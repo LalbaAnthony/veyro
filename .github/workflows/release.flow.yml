@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Monthly redeploy: the latest patches of the base images, without any code change (docs/deployment.md).
+    - cron: "17 4 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Two deployments never overlap.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # A manual run can start from any branch, and the schedule runs on the default branch.
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse any branch but main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Only main is deployed, not $GITHUB_REF."
+          exit 1
+
+  checks:
+    needs: guard
+    uses: ./.github/workflows/checks.inc.yml
+    with:
+      docker-build: false
+
+  publish:
+    needs: checks
+    uses: ./.github/workflows/publish.inc.yml
+    with:
+      image-tag: ${{ github.sha }}-${{ github.run_id }}
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  deploy:
+    needs: publish
+    uses: ./.github/workflows/deploy.inc.yml
+    with:
+      image-tag: ${{ github.sha }}-${{ github.run_id }}
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_PORT: ${{ secrets.SSH_PORT }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+      PORT: ${{ secrets.PORT }}
+      NUXT_PUBLIC_URL: ${{ secrets.NUXT_PUBLIC_URL }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
