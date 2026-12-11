@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from '#imports';
-import logoUrl from '../../logo.svg';
+import logoUrl from '../assets/logo.svg';
 import { SOURCES } from '../../shared/catalog/sources';
 import {
   HOST_ADDRESS,

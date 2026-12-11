@@ -66,7 +66,7 @@ const CONFIG_FILES = ['../vitest.config.ts', '../drizzle.config.ts', '../playwri
 // screen, and the ground of the icons that need one.
 const NEAR_BLACK = '#0B0A10';
 
-// Icons of the installed app, generated at build time from logo.svg, a near-black square: edge to
+// Icons of the installed app, generated at build time from app/assets/logo.svg, a near-black square: edge to
 // edge where the platform shows the image as is; on near-black with room around the arcs where it
 // cuts a shape out of it (maskable: the safe zone is the centered circle of 80 %) or rounds it (iOS).
 const ICON_PRESET = {
@@ -145,7 +145,8 @@ export default defineNuxtConfig({
       background_color: NEAR_BLACK,
     },
     pwaAssets: {
-      image: 'logo.svg',
+      // Absolute, so that it does not depend on the directory the PWA module resolves it from.
+      image: fileURLToPath(new URL('app/assets/logo.svg', import.meta.url)),
       preset: ICON_PRESET,
       overrideManifestIcons: true,
     },

@@ -60,9 +60,6 @@ services:
         - action: sync
           path: ./playwright.config.ts
           target: /app/playwright.config.ts
-        - action: sync
-          path: ./logo.svg
-          target: /app/logo.svg
         - action: rebuild
           path: package-lock.json
         - action: rebuild

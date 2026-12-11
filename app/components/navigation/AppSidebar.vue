@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from '#imports';
-import logoUrl from '../../../logo.svg';
+import logoUrl from '../../assets/logo.svg';
 import { MAIN_DESTINATIONS, MORE_DESTINATIONS } from '../../navigation/destinations';
 import NavRailLink from './NavRailLink.vue';
 
