@@ -262,6 +262,19 @@ components:
     textColor: "{colors.shell-ink}"
     rounded: "{rounded.sm}"
     width: "480px"
+  confirm-dialog:
+    backgroundColor: "{colors.shell}"
+    textColor: "{colors.shell-ink}"
+    rounded: "{rounded.sm}"
+    padding: "24px"
+    width: "400px"
+  button-danger:
+    backgroundColor: "{colors.danger-dark}"
+    textColor: "{colors.shell}"
+    typography: "{typography.meta}"
+    rounded: "{rounded.sm}"
+    padding: "0 16px"
+    height: "44px"
 ---
 
 # Design System: Veyro
@@ -299,15 +312,15 @@ A "full palette" of six named roles, confined to the bands, on a cold neutral ba
 
 ### Neutral
 
-- **Logo near-black** (#0B0A10): app background around the covers and the lists, tab bar, sidebar navigation, More sheet, Search filters sheet, the link field of the share fallback, and the backdrop of both sheets at 60 %; ink of light covers and of the primary button, text of the selected language and check of the checked boxes in the filters sheet.
+- **Logo near-black** (#0B0A10): app background around the covers and the lists, tab bar, sidebar navigation, More sheet, Search filters sheet, confirmation dialog, the link field of the share fallback, and the backdrop of the sheets and of the dialog at 60 %; ink of light covers and of the primary button, text of the selected language and check of the checked boxes in the filters sheet, text of the destructive button.
 - **Raised near-black** (#1A1922): current item of the sidebar navigation and of the More sheet, hover of the sheets' Close button and of the options of the filters sheet, background of non-blocking notices, fill of the search field.
-- **Line on dark** (#3A3845): outline of the buttons placed on the dark background (Previous and Next beside the desktop cover, Close of a notice, Filters and Reset of Search), border of the link field and of the search field, outline of the language choices at rest, separator of the sidebar, top edge of the sheets and the rule above the footer of the filters sheet; neutral band in dark mode.
+- **Line on dark** (#3A3845): outline of the buttons placed on the dark background (Previous and Next beside the desktop cover, Close of a notice, Filters and Reset of Search, the header buttons of History and Favorites, Cancel of the confirmation dialog), border of the link field and of the search field, outline of the language choices at rest and of the confirmation dialog, separator of the sidebar, top edge of the sheets and the rule above the footer of the filters sheet; neutral band in dark mode.
 - **Cold white** (#F5F6FA): cover in light mode, list rows in light mode, text on the dark background, hover of the primary button in dark mode and on the dark background, the selected language and the checked boxes of the filters sheet.
 - **Dimmed cover** (#26252F): cover and list rows in dark mode, hover of the primary button in light mode.
-- **Secondary ink** (#4D4A5A in light mode, #A9A7B6 in dark mode and on the dark background): date, excerpt, inactive tabs and navigation items, the More heading; on the dark background, the hover outline of outlined buttons, the icon and placeholder of the search field, the help of Search, the headings and the language codes of the filters sheet, the border of its boxes.
+- **Secondary ink** (#4D4A5A in light mode, #A9A7B6 in dark mode and on the dark background): date, excerpt, inactive tabs and navigation items, the More heading; on the dark background, the hover outline of outlined buttons, the icon and placeholder of the search field, the help of Search, the headings and the language codes of the filters sheet, the border of its boxes, the message of the confirmation dialog.
 - **Light ink** (#ECEBF2): text and primary button on the dimmed cover; the primary button on the dark background (Show results, Retry of Search).
 - **Neutral band** (#D6D5DE in light mode, #3A3845 in dark mode): the empty band of the state covers (loading, end, offline, no source, error, rate limit).
-- **Error red** (#B3321C in light mode, #FF8A73 in dark mode): error text and confirmation of destructive actions (Clear all). Never as a field. Defined as a token, not used by a built surface yet.
+- **Error red** (#B3321C in light mode, #FF8A73 in dark mode): error text and confirmation of destructive actions. Never as a field. The destructive button of the confirmation dialog takes the light red #FF8A73 in both modes, since the dialog sits on the near-black; #B3321C is not used by a built surface yet.
 
 ### Named Rules
 
@@ -327,17 +340,17 @@ A "full palette" of six named roles, confined to the bands, on a cold neutral ba
 
 ### Hierarchy
 
-- **Cover title** (600, clamp 25 to 36 px, line height 1.12, tracking −0.015 em): the article title, always at the same position, balanced across its lines, long words broken rather than overflowing. 36 px on desktop. A 150-character title fits in 6 lines on a 375 × 667 screen. On a state cover, the message takes this style and this slot.
+- **Cover title** (600, clamp 25 to 36 px, line height 1.12, tracking −0.015 em): the article title, always at the same position, balanced across its lines, long words broken rather than overflowing. 36 px on desktop. A 150-character title fits in 6 lines on a 375 × 667 screen. On a state cover, the message takes this style and this slot. The title of the History and Favorites pages takes it too, in cold white on the near-black.
 - **Band source** (600, clamp 20 to 24 px, line height 1.15): the source name, at the bottom left of the first field, in its original case.
 - **Band label** (600, 13 px, tracking 0.08 em, capitals): the theme name, at the top left of each field. English: Dev, Security, AI, Open source, Infra, Tech news. French: Dev, Sécurité, IA, Open source, Infra, Actu tech.
 - **Body** (400, 16 px, line height 1.5, 68 characters per line at most): the excerpt, in secondary ink.
 - **Meta** (400, 15 px, line height 1.3): the date, under the rule, in secondary ink; the text of notices and of the link field. At 600: the items of the sidebar navigation and of the More sheet, the More heading, the Close button of notices.
-- **List title** (600, 17 px, line height 1.32): the title in Search, History and Favorites rows.
+- **List title** (600, 17 px, line height 1.32): the title in Search, History and Favorites rows; the heading of the confirmation dialog.
 - **Small** (400, 13 px, line height 1.35): source and date in list rows; the language code of the sources in the filters sheet.
 - **Button** (600, 17 px): the primary button, and the Veyro name in the sidebar. Action labels (600, 12 px) under the icons. Tab labels (600, 11.5 px).
 - **Cartouche** (600, 11.5 px, tracking 0.08 em, capitals): the theme in list rows and in the filters sheet.
 
-The search field takes the body size, 16 px, so that iOS does not zoom on it. The excerpt of a Search row, the help of Search and its messages take the meta size; the labels of the filters sheet too, its headings and the language choices at 600.
+The search field takes the body size, 16 px, so that iOS does not zoom on it. The excerpt of a Search row, the help of Search and its messages take the meta size; the labels of the filters sheet too, its headings and the language choices at 600; the empty and failure messages of History and Favorites, and the message of the confirmation dialog.
 
 Article dates are relative under 7 days, in the short style of the interface language (il y a 5 h, 3 days ago; never 0 min), then the day and the short month (28 nov., Nov 28), plus the year when it is not the current one, in the browser's time zone.
 
@@ -363,7 +376,7 @@ Breakpoints: compact below 600 px (tab bar, full-screen cover); medium from 600 
 
 Non-blocking notices sit in the layout flow below the covers and above the tab bar, 8 px apart, with the side margins of the cover (8 px compact, 24 px medium) and 8 px below them. The covers shrink to make room for them and are never covered. From 1024 px the notices are centered, at most 576 px wide (xl), 32 px above the bottom edge.
 
-List pages (Search; History and Favorites in lot 13): a header on the near-black, then the rows in a single column, 8 px from the screen edges below 600 px, 24 px from 600 px, centered and at most 720 px wide from 1024 px, where it takes the full height of the screen, 32 px below its top. In Search the header holds the search field and the Filters button, 8 px apart, aligned with the column; the results scroll in their own area between the header and the notices, which sit as in the feed. Before the first query, the help of Search sits in the column, 12 px in from its edges, at most 68 characters wide; the messages of the results take the same place.
+List pages (Search, History, Favorites): a header on the near-black, then the rows in a single column, 8 px from the screen edges below 600 px, 24 px from 600 px, centered and at most 720 px wide from 1024 px, where it takes the full height of the screen, 32 px below its top. The rows scroll in their own area between the header and the notices, which sit as in the feed. In Search the header holds the search field and the Filters button, 8 px apart, aligned with the column. Before the first query, the help of Search sits in the column, 12 px in from its edges, at most 68 characters wide; the messages of the results take the same place. In History and Favorites the header holds the visible page title, 12 px in from the column edges, and the outlined buttons of the page, 8 px apart (History: Clear all; Favorites: Export, Import, Clear all): below 600 px they wrap under the title, 12 px below it; from 600 px they sit on the right of the title, on its line. The header starts 16 px below the top safe area below 600 px, 24 px from 600 px, 32 px from 1024 px, and leaves 16 px above the rows. Every entry is shown at once, without paging. The empty and failure messages take the place of the help of Search, in cold white.
 
 Rhythm: 4 px base (4, 8, 12, 16, 20, 24, 32), with the template's own offsets of 14 and 22 px. List rows have 14 px of padding above and below, 16 px on the left and 8 px on the right of their 48 px buttons, and are separated by a rule at 14 % of the ink.
 
@@ -373,11 +386,11 @@ Rhythm: 4 px base (4, 8, 12, 16, 20, 24, 32), with the template's own offsets of
 
 ## Elevation & Depth
 
-A flat system. Depth comes from the contrast between the cover and the near-black background, never from a shadow. Non-blocking notices stand out through the raised near-black. Only overlaid panels carry a shadow: the More sheet and the Search filters sheet, which also dim the page behind them with the near-black at 60 %, the overflow menu of list rows, then the Clear all confirmation once built.
+A flat system. Depth comes from the contrast between the cover and the near-black background, never from a shadow. Non-blocking notices stand out through the raised near-black. Only overlaid panels carry a shadow: the More sheet, the Search filters sheet and the confirmation dialog, which also dim the page behind them with the near-black at 60 %, and the overflow menu of list rows.
 
 ### Shadow Vocabulary
 
-- **Overlaid panel** (`box-shadow: 0 12px 32px rgba(11, 10, 16, 0.45)`): the More sheet, the filters sheet, the overflow menu above the content; later the confirmation dialog.
+- **Overlaid panel** (`box-shadow: 0 12px 32px rgba(11, 10, 16, 0.45)`): the More sheet, the filters sheet, the confirmation dialog, the overflow menu above the content.
 
 ### Named Rules
 
@@ -393,7 +406,8 @@ Sharp corners for everything that belongs to print: cover, band, cartouche (0). 
 
 - **Shape:** almost sharp corners (2 px).
 - **Primary:** "Open article" and state actions (Refresh, Retry), ink background and cold-white text in light mode, light-ink background and near-black text in dark mode. 52 px high, full width, 20 px side padding, the icon 10 px after the label (arrow out for the original, a circular arrow for Refresh and Retry). One per screen at most. On hover the fill turns to the dimmed cover in light mode, to cold white in dark mode. A link to the original opens in a new tab. On the dark background (Show results of the filters sheet, Retry of Search), it takes the dark-mode colors whatever the mode: light ink, near-black text, cold white on hover.
-- **Outlined:** Filters and Reset of Search, Close of a notice. 44 px high, 12 px side padding, 1 px line-on-dark outline, label in the meta style at 600 in cold white, an optional icon 8 px before it; the outline turns to secondary ink on hover. Filters carries the number of filters chosen: Filters (2).
+- **Outlined:** Filters and Reset of Search, Close of a notice, Clear all of History, Export, Import and Clear all of Favorites (each with its icon: trash, download, upload), Cancel of the confirmation dialog. 44 px high, 12 px side padding (16 px in the dialog), 1 px line-on-dark outline, label in the meta style at 600 in cold white, an optional icon 8 px before it; the outline turns to secondary ink on hover. Filters carries the number of filters chosen: Filters (2). Clear all and Export are disabled while their list is empty; Import stays enabled.
+- **Destructive:** the confirming button of the confirmation dialog, Clear all. The light error red as its fill in both modes, near-black label in the meta style at 600, 44 px high, 16 px side padding; on hover the fill drops to 85 %.
 - **Row:** Favorite and More actions of a list row, and Close of the filters sheet. Icon only with an accessible name, 48 × 48 px, no background at rest, the hover of the action buttons.
 - **Action:** Favorite, Share, Discussion, and the Sources and Preferences links of the no-source state. Icon above the label, 4 px apart, no background or outline at rest, 72 × 54 px; on hover a background of ink at 6 % (light ink at 8 % in dark mode). Pressed Favorite: filled icon, `aria-pressed`. Discussion is a link opened in a new tab.
 - **Step:** Previous and Next, icon only (chevrons up and down) with an accessible name. Below 1024 px, 48 × 54 px inside the cover, with the hover of the action buttons. From 1024 px, 48 × 48 px on the near-black beside the cover, cold-white icon, 1 px outline in line on dark that turns to secondary ink on hover.
@@ -440,9 +454,13 @@ Share and Discussion of a list row, in that order; Discussion is absent when the
 
 The filters of Search (SEARCH-04). A modal panel on the near-black with the overlaid panel shadow, the page dimmed behind it with the near-black at 60 %: from the bottom edge below 1024 px (full width, at most 85 % of the screen height, 2 px top corners, line-on-dark top edge, the bottom safe area added below its footer), centered from 1024 px (480 px wide, at most 80 % of the screen height, 2 px corners, line-on-dark outline). Header: the "Filters" heading in the meta style at 600 and secondary ink, Reset (outlined, disabled while nothing is chosen) and Close (row button). Body, scrolling on its own: Language (the language choice), Themes (checkboxes labelled by cartouches, in two columns), Sources (checkboxes in catalog order, each with its name then its language code in secondary ink, in one column, two from 600 px); each group under a heading in the meta style at 600 and secondary ink, 20 px above it. Footer, under a line-on-dark rule: the primary Show results on the dark background. The choices apply when the sheet closes, whatever the way: Show results, Close, Escape, the back gesture or a tap outside.
 
+### Confirmation dialog
+
+Clear all of History (HIST-04) and of Favorites (FAV-03). A modal panel centered at every width, 16 px from the screen edges, at most 400 px wide, on the near-black with a line-on-dark outline, 2 px corners and the overlaid panel shadow, the page dimmed behind it with the near-black at 60 %. 24 px of padding: the question as a heading in the list title style, the consequence 8 px below it in the meta style and secondary ink, then 24 px below, aligned right and 8 px apart, Cancel (outlined) and the destructive button, which repeats the action (Clear all). Cancel takes the focus on opening, so that Enter never destroys by accident; Escape and a tap outside cancel.
+
 ### Non-blocking notice
 
-Rate limiting while articles are left, copy confirmation (gone after 4 s), the copy-this-link field of the share fallback (stays until closed), and the installation prompt on iOS (not built yet): a raised near-black strip with cold-white text in the meta style, 12 × 14 px padding, 2 px corners; a 44 px outlined Close button (line on dark, secondary ink on hover) when the notice can be dismissed. Placed as described in Layout.
+Rate limiting while articles are left, copy confirmation (gone after 4 s), the copy-this-link field of the share fallback (stays until closed), the import summary of Favorites (gone after 4 s), the rejection of an import file and the storage failures of Favorites (stay until closed), and the installation prompt on iOS (not built yet): a raised near-black strip with cold-white text in the meta style, 12 × 14 px padding, 2 px corners; a 44 px outlined Close button (line on dark, secondary ink on hover) when the notice can be dismissed. Placed as described in Layout.
 
 ### Brand mark
 
