@@ -55,13 +55,13 @@ The finite feed (the "you've seen it all" screen), the source selection and its 
 ## Brand Commitments
 
 - Name: Veyro, final.
-- Logo: `logo.svg` at the root, final, used as is. A near-black square bearing four concentric arcs, from violet to green through blue and turquoise. The leftover editor attributes of its `<svg>` element (an inline `transform` style at 66 %, `cursor: move`, `class`, `id`) were removed during integration (lot 7); the paths and colors did not change.
+- Logo: `app/assets/logo.svg`, final, used as is. A near-black square bearing four concentric arcs, from violet to green through blue and turquoise. The leftover editor attributes of its `<svg>` element (an inline `transform` style at 66 %, `cursor: move`, `class`, `id`) were removed during integration (lot 7); the paths and colors did not change.
 - Voice: the French interface addresses the user with the informal « tu » (« tu as tout vu », « masquée par tes préférences »). No other tone trait is fixed.
 
 ## Evidence on Hand
 
 - Functional specifications with requirement identifiers: `docs/specifications.md`. Design and operations: `docs/architecture.md`, `docs/development.md`, `docs/deployment.md`.
-- Logo: `logo.svg`.
+- Logo: `app/assets/logo.svg`.
 - The real catalog of 18 sources (spec section 4): names, URLs, access type, languages, themes. It is the content of the Sources page and of the credits on the About page.
 - Fake articles for development: `@faker-js/faker` seed (`npm run db:seed`).
 - Missing, not to be invented: the publisher's identity, means of contact and the host's details required by the About page (ABOUT-01). No interface code, no mockup, no screenshot. No testimonial or usage figure, and Veyro does not need any.
