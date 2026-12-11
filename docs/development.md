@@ -136,7 +136,7 @@ Scenarios: every page reachable from every other at the compact, medium and expa
 
 The E2E environment is the production app (`npm run build`, then `node .output/server/index.mjs`) against a migrated database populated by the seeder. `playwright.config.ts` starts the server on port 3100 with `NODE_ENV=production`; `DATABASE_URL` and `PUBLIC_URL` come from the environment of the run. The tests live in `tests/e2e/`, as `*.spec.ts` files.
 
-On the host, once: `npx playwright install chromium webkit` (add `--with-deps` on Linux). Then `npm run build` and `npm run test:e2e`, with `DATABASE_URL` and `PUBLIC_URL` set. The port of the dev database is not published on the host: the pages that call the API need a database the host can reach, except the feed, whose tests mock `POST /api/feed` (`tests/e2e/support/feed.ts`) to control its sessions, failures and delays, and to stay under its rate limit. The CI job `e2e` runs the whole chain against a PostgreSQL service container.
+On the host, once: `npx playwright install chromium webkit` (add `--with-deps` on Linux). Then `npm run build` and `npm run test:e2e`, with `DATABASE_URL` and `PUBLIC_URL` set. The port of the dev database is not published on the host: the pages that call the API need a database the host can reach, except the feed, whose tests mock `POST /api/feed` (`tests/e2e/support/feed.ts`) to control its sessions, failures and delays, and to stay under its rate limit, and Search, whose tests mock `GET /api/search` (`tests/e2e/support/search.ts`) for the same reasons. The CI job `e2e` runs the whole chain against a PostgreSQL service container.
 
 ## Git
 

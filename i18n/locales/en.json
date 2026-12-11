@@ -35,6 +35,36 @@
       "rateLimited": "Too many requests. Retrying in {seconds} s."
     }
   },
+  "search": {
+    "field": "Search articles",
+    "clear": "Clear",
+    "filters": "Filters",
+    "filtersCount": "Filters ({count})",
+    "language": "Language",
+    "allLanguages": "All",
+    "themes": "Themes",
+    "sources": "Sources",
+    "reset": "Reset",
+    "showResults": "Show results",
+    "help": {
+      "scope": "Titles and excerpts of the last 90 days, every source. Every word is required.",
+      "phraseExample": "\"zero-day flaw\"",
+      "phrase": "the exact phrase",
+      "excludeExample": "rust -game",
+      "exclude": "without that word",
+      "eitherExample": "zig or rust",
+      "either": "either one"
+    },
+    "tooShort": "Type at least 2 characters.",
+    "searching": "Searching…",
+    "noResult": "No article matches.",
+    "removeFilters": "Remove filters to widen the search.",
+    "offline": "Search needs a connection. It will resume as soon as the network is back.",
+    "capped": "The first 500 results are shown. Refine the search to see the others."
+  },
+  "list": {
+    "moreActions": "More actions"
+  },
   "theme": {
     "dev": "Dev",
     "security": "Security",

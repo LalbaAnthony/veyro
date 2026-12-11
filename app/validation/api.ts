@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { apiErrorSchema, feedResponseSchema } from '../../shared/validation/api';
-import type { ApiErrorCode, FeedResponse } from '../../shared/types/api';
+import { apiErrorSchema, feedResponseSchema, searchResponseSchema } from '../../shared/validation/api';
+import type { ApiErrorCode, FeedResponse, SearchResponse } from '../../shared/types/api';
 
 // Bodies and headers of the API responses read by the client (docs/architecture.md, "API contract").
 
@@ -25,6 +25,16 @@ export async function readFeedResponse(response: Response): Promise<FeedResponse
     return result.data;
   }
   console.warn(`Invalid response of POST /api/feed:\n${z.prettifyError(result.error)}`);
+  return null;
+}
+
+// Null after a warning when the body does not match the contract.
+export async function readSearchResponse(response: Response): Promise<SearchResponse | null> {
+  const result = searchResponseSchema.safeParse(await readJsonBody(response));
+  if (result.success) {
+    return result.data;
+  }
+  console.warn(`Invalid response of GET /api/search:\n${z.prettifyError(result.error)}`);
   return null;
 }
 

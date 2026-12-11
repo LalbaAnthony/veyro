@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ChevronDown, ChevronUp } from '@lucide/vue';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from '#imports';
-import { browserShareDevice, shareArticle } from '../article/share';
+import ShareNotices from '../components/article/ShareNotices.vue';
 import ArticleCover from '../components/feed/ArticleCover.vue';
 import FeedPager from '../components/feed/FeedPager.vue';
 import StateCover from '../components/feed/StateCover.vue';
@@ -10,6 +10,7 @@ import NoticeBar from '../components/ui/NoticeBar.vue';
 import StepButton from '../components/ui/StepButton.vue';
 import { useFavorites } from '../composables/useFavorites';
 import { useFeed } from '../composables/useFeed';
+import { useShareNotice } from '../composables/useShareNotice';
 import { stepForKey } from '../feed/keys';
 import { designIcon } from '../navigation/icons';
 import type { ArticleDto } from '../../shared/types/api';
@@ -86,34 +87,8 @@ const seconds = computed(() => {
 // With articles left to read, the rate limit is a notice; without, the state cover says it (NFR-01).
 const rateLimitNotice = computed(() => feed.loadState.value === 'rate-limited' && feed.current.value !== null);
 
-// Share (ART-08): the copy confirmation goes away on its own; the selectable field stays until closed.
-const COPIED_NOTICE_MS = 4000;
-const shareNotice = ref<'copied' | 'manual' | null>(null);
-const manualLink = shallowRef('');
-const manualField = useTemplateRef<HTMLInputElement>('manualField');
-let shareNoticeTimer: number | undefined;
-
-async function share(article: ArticleDto): Promise<void> {
-  const outcome = await shareArticle(article, browserShareDevice());
-  window.clearTimeout(shareNoticeTimer);
-  if (outcome === 'copied') {
-    shareNotice.value = 'copied';
-    shareNoticeTimer = window.setTimeout(() => {
-      shareNotice.value = null;
-    }, COPIED_NOTICE_MS);
-  } else if (outcome === 'manual') {
-    manualLink.value = article.url;
-    shareNotice.value = 'manual';
-    await nextTick();
-    manualField.value?.focus();
-    manualField.value?.select();
-  }
-}
-
-function closeShareNotice(): void {
-  window.clearTimeout(shareNoticeTimer);
-  shareNotice.value = null;
-}
+// Share (ART-08), and the notice that follows it.
+const sharing = useShareNotice();
 
 // ART-06: opening the original or the discussion marks the article seen and adds it to the history.
 function open(article: ArticleDto): void {
@@ -128,7 +103,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.clearTimeout(clockTimer);
-  window.clearTimeout(shareNoticeTimer);
   window.removeEventListener('keydown', onKeydown);
   feed.deactivate();
 });
@@ -162,7 +136,7 @@ const NEXT_ICON = designIcon(ChevronDown);
                 :can-next="canNext"
                 @open="open(item)"
                 @toggle-favorite="favorites.toggle(item)"
-                @share="share(item)"
+                @share="sharing.share(item)"
                 @previous="move(-1)"
                 @next="move(1)"
               />
@@ -190,25 +164,11 @@ const NEXT_ICON = designIcon(ChevronDown);
       </div>
     </div>
     <div
-      v-if="rateLimitNotice || shareNotice !== null"
+      v-if="rateLimitNotice || sharing.notice.value !== null"
       class="flex shrink-0 flex-col gap-2 px-2 pb-2 medium:px-6 expanded:mx-auto expanded:w-full expanded:max-w-xl expanded:px-0 expanded:pb-8"
     >
       <NoticeBar v-if="rateLimitNotice">{{ t('feed.state.rateLimited', { seconds: seconds ?? 0 }) }}</NoticeBar>
-      <NoticeBar v-if="shareNotice === 'copied'" :close-label="t('action.close')" @close="closeShareNotice">
-        {{ t('article.copied') }}
-      </NoticeBar>
-      <NoticeBar v-if="shareNotice === 'manual'" :close-label="t('action.close')" @close="closeShareNotice">
-        <label class="flex flex-col gap-2">
-          {{ t('article.copyThisLink') }}
-          <input
-            ref="manualField"
-            :value="manualLink"
-            readonly
-            class="h-11 w-full rounded-sm border border-shell-line bg-shell px-3 text-meta text-shell-ink"
-            @focus="manualField?.select()"
-          >
-        </label>
-      </NoticeBar>
+      <ShareNotices :notice="sharing.notice.value" :link="sharing.link.value" @close="sharing.close()" />
     </div>
   </div>
 </template>

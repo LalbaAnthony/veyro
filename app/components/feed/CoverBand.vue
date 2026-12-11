@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ThemeId } from '../../../shared/types/catalog';
+import { THEME_FIELD_CLASS } from '../../article/themes';
 import type { CoverBandProps } from '../../types/feed';
 
 // The band of a cover (DESIGN.md, "Layout"): 22 % of the cover, between 96 and 184 px. One flat field
@@ -7,15 +7,6 @@ import type { CoverBandProps } from '../../types/feed';
 // capitals at the top left of each field, the source name at the bottom left of the first. Band text
 // is near-black, white on AI violet (Ink-on-Band Rule). A state cover takes the neutral band, empty.
 defineProps<CoverBandProps>();
-
-const FIELD_CLASS = {
-  dev: 'bg-theme-dev text-ink',
-  security: 'bg-theme-security text-ink',
-  ai: 'bg-theme-ai text-on-theme-ai',
-  oss: 'bg-theme-oss text-ink',
-  infra: 'bg-theme-infra text-ink',
-  news: 'bg-theme-news text-ink',
-} as const satisfies Record<ThemeId, string>;
 </script>
 
 <template>
@@ -28,7 +19,7 @@ const FIELD_CLASS = {
       v-for="(field, position) in fields"
       :key="field.theme"
       class="flex min-w-0 flex-col justify-between gap-2 px-5 pt-3.5 pb-4"
-      :class="FIELD_CLASS[field.theme]"
+      :class="THEME_FIELD_CLASS[field.theme]"
     >
       <span class="text-band-label uppercase">{{ field.label }}</span>
       <span v-if="position === 0 && source !== null" class="text-band-source break-words">{{ source }}</span>
