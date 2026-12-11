@@ -3,6 +3,7 @@ import {
   addFavorite,
   clearFavorites,
   isFavorite,
+  mergeFavorites,
   readFavorites,
   removeFavorite,
 } from '../../../app/storage/favorites';
@@ -51,6 +52,21 @@ describe('favorites (FAV-01 to FAV-05)', () => {
 
     await clearFavorites(database);
     expect(await readFavorites(database)).toEqual([]);
+  });
+
+  it('merges imported favorites, keeping the ones present and adding an article once (FAV-05)', async () => {
+    await addFavorite(database, toSnapshot(testArticle(1)), referenceTime());
+    const imported = { ...toSnapshot(testArticle(2)), addedAt: referenceTime(2000) };
+
+    expect(
+      await mergeFavorites(database, [
+        { ...toSnapshot(testArticle(1, { title: 'Changed' })), addedAt: referenceTime(1000) },
+        imported,
+        { ...imported, title: 'Twice in the file' },
+      ]),
+    ).toEqual({ imported: 1, present: 2 });
+
+    expect(await readFavorites(database)).toEqual([imported, { ...toSnapshot(testArticle(1)), addedAt: referenceTime() }]);
   });
 
   it('discards a corrupted favorite with a warning (P-01)', async () => {
