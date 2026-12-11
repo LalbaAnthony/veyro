@@ -64,6 +64,11 @@ jobs:
             ServerAliveInterval 30
           EOF
 
+      - name: Create the deployment directory
+        run: |
+          # shellcheck disable=SC2029 # DEPLOY_PATH is expanded here, on the runner.
+          ssh vps "mkdir -p '$DEPLOY_PATH'"
+
       - name: Copy the Compose file
         run: scp docker-compose.yml "vps:$DEPLOY_PATH/docker-compose.yml"
 

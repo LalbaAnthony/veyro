@@ -69,7 +69,7 @@ Conventions of the github-actions skill: `*.flow.yml` files (triggered by events
 | `checks.inc.yml`   | `workflow_call`, input `docker-build` (boolean, default `true`)                                                                | Jobs `audit` (`npm audit --audit-level=critical`), `lint` (ESLint, `nuxt typecheck`), `test` (Vitest, `postgres:18-alpine` service), `e2e` (production build, migrations, seeder, Playwright Chromium and WebKit), `image` (build of `Dockerfile.prod` without push, if `docker-build`).                   |
 | `checks.flow.yml`  | `pull_request` to `develop` and `main`, `push` to `develop`                                                                    | Includes `checks.inc.yml`. Per-branch concurrency, `cancel-in-progress: true`.                                                                                                                                                                                                                             |
 | `publish.inc.yml`  | `workflow_call`, input `image-tag`, secrets `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`                                            | `docker compose --env-file .env.example --profile prod build --pull app-prod`, Docker Hub login, then `push app-prod`, with `IMAGE_REGISTRY` and `IMAGE_TAG` provided by the job environment (taking precedence over the file).                                                                             |
-| `deploy.inc.yml`   | `workflow_call`, input `image-tag`, SSH secrets, `PORT`, `NUXT_PUBLIC_URL`, `DB_PASSWORD`, `DEPLOY_PATH`, `DOCKERHUB_USERNAME` | Key and `known_hosts` written on the runner, `docker-compose.yml` copied with `scp`, `.env` written over `ssh` (`umask 077`), then on the VPS: `docker compose --profile prod pull`, `docker compose --profile prod up -d --no-build --remove-orphans --wait`, then removal of the unused images (Operations section).                               |
+| `deploy.inc.yml`   | `workflow_call`, input `image-tag`, SSH secrets, `PORT`, `NUXT_PUBLIC_URL`, `DB_PASSWORD`, `DEPLOY_PATH`, `DOCKERHUB_USERNAME` | Key and `known_hosts` written on the runner, `DEPLOY_PATH` created if it is missing, `docker-compose.yml` copied with `scp`, `.env` written over `ssh` (`umask 077`), then on the VPS: `docker compose --profile prod pull`, `docker compose --profile prod up -d --no-build --remove-orphans --wait`, then removal of the unused images (Operations section).                               |
 | `release.flow.yml` | `push` to `main`; `schedule` on the 1st of each month at 04:17 UTC (`17 4 1 * *`); `workflow_dispatch`                         | `guard` job that fails if `github.ref` is not `refs/heads/main`, then `checks.inc.yml` (`docker-build: false`), `publish.inc.yml` and `deploy.inc.yml`, with `image-tag: ${{ github.sha }}-${{ github.run_id }}`. Concurrency group `release`, `cancel-in-progress: false`: two deployments never overlap. |
 
 - `checks.inc.yml` is included by two flows; `publish` and `deploy` are standard stages isolated behind an interface of inputs and secrets.
@@ -102,7 +102,7 @@ Conventions of the github-actions skill: `*.flow.yml` files (triggered by events
 
 - Docker Engine and Compose 2.22 or later.
 - `SSH_USER` dedicated to deployment, key-based authentication only, member of the `docker` group. This group is equivalent to root access on the host: the deployment key must be treated as such.
-- `DEPLOY_PATH` created and owned by `SSH_USER`.
+- `DEPLOY_PATH` owned by `SSH_USER`. The deployment creates it if it is missing, which requires write access to its parent directory: under a directory owned by root, such as `/opt`, it must be created by hand.
 - Apache 2.4 with `mod_ssl`, `mod_http2`, `mod_rewrite`, `mod_proxy`, `mod_proxy_http`, `mod_headers`, `mod_deflate`, `mod_filter`; TLS certificate managed on the host by Certbot (webroot `/var/www/certbot`).
 - Outbound HTTPS allowed to Docker Hub and to the sources.
 
@@ -117,7 +117,7 @@ Conventions of the github-actions skill: `*.flow.yml` files (triggered by events
 
 1. DNS record pointing `veyro.dev-it.app` to the VPS; TLS certificate issued by Certbot.
 2. Virtual host installed from `apache.conf`, `apachectl configtest`, Apache reload.
-3. Deployment user, authorized public key, `DEPLOY_PATH` created.
+3. Deployment user and authorized public key created, and `DEPLOY_PATH` if the deployment cannot create it (see [VPS prerequisites](#vps-prerequisites)).
 4. GitHub secrets created (table above).
 5. Push to `main`: the `release` workflow tests, publishes and deploys.
 6. Check: `docker compose --profile prod ps` in `DEPLOY_PATH`, all services `running`, `app-prod` and `db` `healthy`; the `aggregator-prod` logs show the first collection.
