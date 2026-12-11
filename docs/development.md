@@ -132,9 +132,11 @@ Rows read through Drizzle's typed queries are not raw input.
 | `ios`     | WebKit, iPhone 15 (approximation of iOS Safari) |
 | `desktop` | Chromium, desktop                               |
 
-Scenarios: swipe to the next and previous article; article marked seen after 2 seconds and present in the history; reading the reserve offline; end screen and Refresh; "connection required" message in search when offline; favorites export then import; share falling back to copy; switching the interface language; keyboard and mouse wheel navigation on desktop; no CSP violation in the console.
+Scenarios: every page reachable from every other at the compact, medium and expanded breakpoints, in both languages; swipe to the next and previous article; article marked seen after 2 seconds and present in the history; reading the reserve offline; end screen and Refresh; "connection required" message in search when offline; favorites export then import; share falling back to copy; switching the interface language; keyboard and mouse wheel navigation on desktop; no CSP violation in the console.
 
-The E2E environment is the production app (`npm run build`, then `node .output/server/index.mjs`) against a migrated database populated by the seeder.
+The E2E environment is the production app (`npm run build`, then `node .output/server/index.mjs`) against a migrated database populated by the seeder. `playwright.config.ts` starts the server on port 3100 with `NODE_ENV=production`; `DATABASE_URL` and `PUBLIC_URL` come from the environment of the run. The tests live in `tests/e2e/`, as `*.spec.ts` files.
+
+On the host, once: `npx playwright install chromium webkit` (add `--with-deps` on Linux). Then `npm run build` and `npm run test:e2e`, with `DATABASE_URL` and `PUBLIC_URL` set. The port of the dev database is not published on the host: the pages that call the API need a database the host can reach. The CI job `e2e` runs the whole chain against a PostgreSQL service container.
 
 ## Git
 

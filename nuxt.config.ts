@@ -54,7 +54,8 @@ const NODE_OPTIONS = {
 const APP_TESTS = ['../tests/app/**/*'];
 // tests/types/ holds the test-only types, such as the Vitest augmentation of the integration tests.
 const SERVER_TESTS = ['../tests/unit/**/*', '../tests/integration/**/*', '../tests/types/**/*'];
-const CONFIG_FILES = ['../vitest.config.ts', '../drizzle.config.ts'];
+// Configuration files and the Playwright tests, run by Node.
+const CONFIG_FILES = ['../vitest.config.ts', '../drizzle.config.ts', '../playwright.config.ts', '../tests/e2e/**/*'];
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-10',

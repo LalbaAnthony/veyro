@@ -58,6 +58,9 @@ services:
           path: ./drizzle.config.ts
           target: /app/drizzle.config.ts
         - action: sync
+          path: ./playwright.config.ts
+          target: /app/playwright.config.ts
+        - action: sync
           path: ./logo.svg
           target: /app/logo.svg
         - action: rebuild

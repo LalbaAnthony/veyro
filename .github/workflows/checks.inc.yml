@@ -58,3 +58,41 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+
+  e2e:
+    runs-on: ubuntu-latest
+    # The production build against a migrated database populated by the seeder (docs/development.md).
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: veyro
+          POSTGRES_PASSWORD: veyro
+          POSTGRES_DB: veyro
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U veyro -d veyro"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://veyro:veyro@localhost:5432/veyro
+      PUBLIC_URL: http://localhost:3100
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run build
+      # The seeder refuses NODE_ENV=production; playwright.config.ts starts the server with it.
+      - run: npm run db:migrate
+        env:
+          NODE_ENV: test
+      - run: npm run db:seed
+        env:
+          NODE_ENV: test
+      - run: npm run test:e2e
