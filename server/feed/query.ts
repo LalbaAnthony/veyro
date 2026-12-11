@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
+import { isoTimestamp, textList } from '../db/sql';
 import type { Database } from '../types/db';
 import type { FeedFilter, OlderPosition, RecentPosition } from '../types/feed-page';
 import type { OlderRow, RecentRow } from '../types/rows';
@@ -14,15 +15,6 @@ export const HALF_LIFE_HOURS = 24;
 // u = (n + 0.5) / 2^52, with n the first 52 bits of md5(seed || id): uniform in the open interval
 // (0, 1), and exact in double precision.
 const U_DENOMINATOR = 2 ** 52;
-
-// A list of strings as one parameter: a JSON array expanded by PostgreSQL. An empty list is valid.
-function textList(values: readonly string[]): SQL {
-  return sql`(select jsonb_array_elements_text(${JSON.stringify(values)}::jsonb))`;
-}
-
-function isoTimestamp(column: SQL, precision: 'MS' | 'US'): SQL {
-  return sql`to_char(${column} at time zone 'UTC', ${`YYYY-MM-DD"T"HH24:MI:SS.${precision}"Z"`})`;
-}
 
 // Eligible set, shared by both phases: collected before the reference time (FEED-03), from a visible
 // source (PREF-06, SRC-06), not seen, and without an excluded keyword (PREF-05).
