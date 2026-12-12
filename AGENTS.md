@@ -125,3 +125,4 @@ npm run build && npm run test:e2e
 - `docs/development.md`: before changing the dev environment, the scripts, the TypeScript or test setup.
 - `docs/deployment.md`: before touching CI, the images or production.
 - `PRODUCT.md` and `DESIGN.md`: before any UI work.
+- `.claude/skills/add-source/SKILL.md`: before adding a source to the catalog, the complete checklist (vetting, owner choices, code, tests and documents that pin the catalog, real collection).

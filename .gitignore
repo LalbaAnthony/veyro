@@ -1,6 +1,8 @@
-# Claude Code: personal settings, and the Impeccable skill with its subagents, installed locally
+# Claude Code: personal settings, and the Impeccable skill with its subagents, installed locally;
+# the project skills are committed
 .claude/settings.local.json
-.claude/skills/
+.claude/skills/*
+!.claude/skills/add-source/
 .claude/agents/
 
 # Impeccable: local consent file
