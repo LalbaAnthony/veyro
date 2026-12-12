@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { e2eArticles, expectCurrent, feedPage, mockFeed, storedIds } from './support/feed.ts';
 
-// History (lot 13): the articles seen in the feed, and Clear all behind a confirmation, against a
+// History: the articles seen in the feed, and Clear all behind a confirmation, against a
 // mocked POST /api/feed. The order and the cap of the list are covered by the storage tests.
 
 const SESSION = e2eArticles(0, 4);

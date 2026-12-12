@@ -4,11 +4,6 @@ import type { Locator, Page } from '@playwright/test';
 import { e2eArticle, e2eArticles, expectCurrent, feedPage, mockFeed, storedIds, title } from './support/feed.ts';
 import { mockSearch } from './support/search.ts';
 
-// WCAG 2.2 AA (PRODUCT.md, "Accessibility & Inclusion"), checked by axe-core on every page and on its
-// sheets and dialogs, in the light and dark color schemes. axe finds the failures a machine can find:
-// keyboard use, focus and reading order are covered by the other scenarios and by the audits of
-// docs/audits/.
-
 const SESSION = e2eArticles(0, 4);
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
 const COLOR_SCHEMES = ['light', 'dark'] as const;

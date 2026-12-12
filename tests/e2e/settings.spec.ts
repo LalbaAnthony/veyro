@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { e2eArticles, expectCurrent, feedPage, mockFeed } from './support/feed.ts';
 
-// Sources, Preferences and About (lot 14), and the installation banner of the Feed. The visibility
+// Sources, Preferences and About, and the installation banner of the Feed. The visibility
 // rules and the keyword matching are covered by the unit and app tests.
 
 test.use({ locale: 'en-US' });

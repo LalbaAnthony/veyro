@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { e2eArticles, expectCurrent, feedPage, mockFeed, storedIds, title } from './support/feed.ts';
 import type { E2eArticle } from '../types/e2e.ts';
 
-// Favorites (lot 13): removal from the list, export, import and Clear all, from a favorite added in
+// Favorites: removal from the list, export, import and Clear all, from a favorite added in
 // the feed, against a mocked POST /api/feed. The merge and the validation of the file are covered by
 // the app tests.
 

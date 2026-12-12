@@ -28,7 +28,7 @@ Veyro aggregates tech articles from 18 public sources on the server and shows th
 - `app/preferences/`: excluded keywords, switches and layout classes of the Sources and Preferences screens (`app/pages/sources.vue`, `app/pages/settings.vue`), installation offer; `app/composables/useInstall.ts` keeps the installation prompt that `app/plugins/install.ts` catches on launch, and the iOS banner of the Feed. `app/about/legal.ts`: legal notice of the About screen (`app/pages/about.vue`).
 - `tests/`: Vitest projects `unit/` (Node), `integration/` (Node, real PostgreSQL) and `app/` (happy-dom); Playwright tests in `e2e/` (`*.spec.ts`).
 - Each source root has its own `types/` and `validation/`.
-- `docs/`: specifications, architecture, development, deployment, delivery plan; `docs/audits/`: WCAG, affordance and platform audits, one file per audit and date.
+- `docs/`: specifications, architecture, development, deployment
 
 ## Commands
 
@@ -55,7 +55,7 @@ npm run build && npm run test:e2e
 
 ## Workflows
 
-- Work is split into the lots of `docs/delivery-plan.md`; each lot lists its scope, its tests and its definition of done.
+- A pull request updates, in the same change, every document it makes stale.
 - Branches start from `develop`, are named `<type>/<description>` and are merged into `develop` through a pull request. A production release is a pull request from `develop` to `main`.
 - CI (`.github/workflows/checks.flow.yml`, on pull requests to `develop` and `main` and on pushes to `develop`): `npm audit --audit-level=critical`, then `npm run lint` and `npm run typecheck`, then `npm test` against a `postgres:18-alpine` service, the `e2e` job (production build, migrations, seeder, `npm run test:e2e`) and the `image` job (build of `Dockerfile.prod`). `actionlint.flow.yml` lints the workflows when `.github/workflows/` changes.
 - Every push to `main` deploys to production (`release.flow.yml`: the same checks, then `publish.inc.yml` and `deploy.inc.yml`), and so does the 1st of every month.
@@ -124,5 +124,4 @@ npm run build && npm run test:e2e
 - `docs/architecture.md`: before adding a module, an endpoint, a table or a dependency.
 - `docs/development.md`: before changing the dev environment, the scripts, the TypeScript or test setup.
 - `docs/deployment.md`: before touching CI, the images or production.
-- `docs/delivery-plan.md`: at the start of a lot.
 - `PRODUCT.md` and `DESIGN.md`: before any UI work.

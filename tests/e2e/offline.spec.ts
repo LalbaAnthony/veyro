@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { e2eArticles, expectCurrent, feedPage, mockFeed, storedIds } from './support/feed.ts';
 
-// The installable app and its offline shell (lot 11): the production build, its prerendered shell
+// The installable app and its offline shell: the production build, its prerendered shell
 // precached by the service worker, a mocked POST /api/feed.
 
 const SESSION = e2eArticles(0, 12);

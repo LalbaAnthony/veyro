@@ -2,7 +2,7 @@
 
 ## Scope and mode
 
-Operate mode for Sources and Preferences, Read mode for About (lot 14). No new visual world: the feed's world applies (DESIGN.md, `app-pages-index-vue.md`), with the page header of History and Favorites (`app-pages-search-vue.md`).
+Operate mode for Sources and Preferences, Read mode for About. No new visual world: the feed's world applies (DESIGN.md, `app-pages-index-vue.md`), with the page header of History and Favorites (`app-pages-search-vue.md`).
 
 ## Job
 

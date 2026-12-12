@@ -144,5 +144,6 @@ On the host, once: `npx playwright install chromium webkit` (add `--with-deps` o
 
 - `main` is production: every push to `main` is deployed, and the latest commit on `main` is rebuilt and redeployed on the 1st of every month ([monthly redeploy](deployment.md#monthly-redeploy)). `develop` is the integration branch.
 - Working branches start from `develop`, are named `<type>/<description>`, and are merged back into it through a pull request. A production release is a pull request from `develop` to `main`.
+- A pull request updates, in the same change, every document it makes stale.
 - Commit messages follow the Conventional Commits format.
 - `main` and `develop` are protected: a pull request is mandatory and the checks of the `checks` workflow are required.

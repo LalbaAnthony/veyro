@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { e2eArticles } from './support/feed.ts';
 import { mockSearch, searchParameters } from './support/search.ts';
 
-// Search (lot 12): the field, the filters sheet, the list rows and their overflow menu, with a mocked
+// Search: the field, the filters sheet, the list rows and their overflow menu, with a mocked
 // GET /api/search. The query, its ranking and its filters are covered by the integration tests.
 
 const PAGE_SIZE = 20;

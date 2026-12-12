@@ -242,8 +242,6 @@ Depends on: every other lot. Size: M.
 - WCAG 2.2 AA audit as set in PRODUCT.md, affordance audit, fixes.
 - DESIGN.md refreshed from the complete app.
 
-Audits of 2026-12-11: [WCAG 2.2 AA](audits/wcag-2026-12-11.md), three failures fixed (page titles, the cover on short screens, the action row at 320 px), axe-core run on every page in the E2E tests; [affordance](audits/ui-affordance-2026-12-11.md), touch targets brought to 44 px. Settled by the project owner (2026-12-11): on a short screen the cover title shrinks with the screen height, then is cut with an ellipsis, inside a compact cover below 500 px of height; the Favorite button of list rows stays icon-only; external links get no ↗ indicator; the About credits take 44 px rows. Remaining: the manual pass on real devices, [platforms](audits/platforms-2026-12-11.md).
-
 ## Decisions to make
 
 | ID  | Decision                                                                                                                 | Needed before                                 |

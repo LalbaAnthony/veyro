@@ -2,7 +2,7 @@
 
 ## Scope and mode
 
-Operate mode. The Search page (`app/pages/search.vue`, lot 12) with all its states, and the list pattern it introduces, reused by History and Favorites (lot 13): page header, list row, overflow menu, list states. No new visual world: the feed's world applies (DESIGN.md, `app-pages-index-vue.md`).
+Operate mode. The Search page (`app/pages/search.vue`) with all its states, and the list pattern it introduces, reused by History and Favorites: page header, list row, overflow menu, list states. No new visual world: the feed's world applies (DESIGN.md, `app-pages-index-vue.md`).
 
 ## Job
 
@@ -31,7 +31,7 @@ Query from 2 to 200 characters. Results by pages of 20, up to 500. Titles from 2
 - Overflow menu (DESIGN.md): Share, then Discussion when the source has one.
 - Notices (copy confirmation, link field of the share fallback) as on the feed, above the tab bar.
 - Filters sheet: modal `<dialog>`, from the bottom edge below 1024 px, a centered panel at most 480 px wide from 1024 px. Filters heading and Close; Language as three radio buttons; Themes as six checkboxes, each labelled by its cartouche; Sources as 18 checkboxes in catalog order, name then language code. Footer: Reset, and the primary Show results. The changes apply when the sheet closes, whatever the way it closes, as one request.
-- History and Favorites header (lot 13): the title as a visible `h1` on the near-black, the page buttons after it, wrapping under it below 600 px.
+- History and Favorites header: the title as a visible `h1` on the near-black, the page buttons after it, wrapping under it below 600 px.
 
 ## Behavior
 
@@ -68,7 +68,7 @@ In the list area, as one line or a short paragraph in the meta style, cold white
 
 No result counter, no relevance score, no highlighted match, no recent searches, no suggestion while typing, no theme color outside the cartouches, no card per result.
 
-## History and Favorites (lot 13)
+## History and Favorites
 
 ### Decisions confirmed by the user (2026-12-11)
 

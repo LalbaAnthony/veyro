@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { e2eArticle, e2eArticles, expectCurrent, feedPage, mockFeed, storedIds, title } from './support/feed.ts';
 import type { E2eArticle } from '../types/e2e.ts';
 
-// The feed screen (lot 10), against a mocked POST /api/feed: English interface, articles numbered
+// The feed screen, against a mocked POST /api/feed: English interface, articles numbered
 // from 0 in the order of the session.
 
 const SESSION = e2eArticles(0, 12);
