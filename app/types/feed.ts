@@ -1,5 +1,5 @@
 import type { ComputedRef } from 'vue';
-import type { ArticleDto, FeedResponse, FilterPreferences } from '../../shared/types/api';
+import type { ArticleDto, FeedArticleDto, FeedResponse, FilterPreferences, PopularityLevel } from '../../shared/types/api';
 import type { BandField } from './article';
 import type { VeyroDatabase } from './storage';
 
@@ -44,10 +44,14 @@ export interface FeedCoverProps {
 }
 
 export interface ArticleCoverProps extends FeedCoverProps {
-  readonly article: ArticleDto;
+  readonly article: FeedArticleDto;
   readonly favorite: boolean;
   // Time of the clock the relative date is measured against, in milliseconds since the epoch.
   readonly now: number;
+}
+
+export interface PopularityGaugeProps {
+  readonly level: PopularityLevel;
 }
 
 export interface StateCoverProps extends FeedCoverProps {
@@ -58,7 +62,7 @@ export interface StateCoverProps extends FeedCoverProps {
 
 export interface FeedPagerProps {
   // The covers: the articles of the session, then null for the state that follows them.
-  readonly items: readonly (ArticleDto | null)[];
+  readonly items: readonly (FeedArticleDto | null)[];
   readonly index: number;
 }
 
@@ -86,10 +90,10 @@ export interface FeedEnvironment {
 
 export interface FeedEngine {
   // The articles of the session in this document: those already displayed, then the reserve.
-  readonly articles: ComputedRef<readonly ArticleDto[]>;
+  readonly articles: ComputedRef<readonly FeedArticleDto[]>;
   // Position of the current article; equal to the number of articles past the last one.
   readonly index: ComputedRef<number>;
-  readonly current: ComputedRef<ArticleDto | null>;
+  readonly current: ComputedRef<FeedArticleDto | null>;
   // The state shown in place of an article past the last one; null while an article is current.
   readonly tail: ComputedRef<FeedTail | null>;
   // The state past the last article, whichever article is current: the feed screen shows it as the

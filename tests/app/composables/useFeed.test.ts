@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { testArticle } from '../storage/support';
+import { testFeedArticle } from '../storage/support';
 
 describe('useFeed (FEED-01, NAV-02)', () => {
   afterEach(() => {
@@ -33,7 +33,7 @@ describe('useFeed (FEED-01, NAV-02)', () => {
     const { appendToQueue, readQueuedArticles } = await import('../../../app/storage/queue');
     const { readHistory } = await import('../../../app/storage/history');
     const database = await veyroDatabase();
-    const [opened, other] = [testArticle(1), testArticle(2)];
+    const [opened, other] = [testFeedArticle(1), testFeedArticle(2)];
     await appendToQueue(database, [opened, other]);
 
     await markSeenElsewhere(opened);

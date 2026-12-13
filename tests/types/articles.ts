@@ -8,4 +8,6 @@ export interface TestArticle {
   readonly collectedAt?: Date;
   readonly title?: string;
   readonly excerpt?: string | null;
+  // None when absent (ART-09).
+  readonly popularity?: number | null;
 }

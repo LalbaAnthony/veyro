@@ -22,6 +22,7 @@ The thresholds of a filter and the wording of its requirement are business rules
 - `nonEmpty()` turns empty strings into `null`, so that an empty URL or description counts as missing.
 - Discussion link (SRC-05): an item with an external link has `link` set to it and `discussionLink` set to its discussion page; an item without one has `link` set to its discussion page and `discussionLink` set to `null`.
 - `summaryHtml` takes the summary, `contentHtml` the full content when the API returns it; the normalization makes the 500-character excerpt and never stores the content.
+- `popularity` takes the count of votes, or of comments when the API has no votes, read with `.nullish()` so that an item without it is kept; `null` when the API exposes neither (ART-09). The insert function drops a count outside the bounds of its column.
 
 Then register the adapter name in three places; the compiler catches the first two:
 
@@ -50,5 +51,5 @@ Titles cite the requirements, such as `(SRC-05)` or the new filter's identifier.
 
 ## Documents
 
-- `docs/architecture.md`, "Collection registry": the row, with its mappings in the last column (url, discussionUrl, excerpt, date), as for the three API sources.
+- `docs/architecture.md`, "Collection registry": the row, with its mappings in the last column (url, discussionUrl, excerpt, date, popularity), as for the three API sources.
 - `docs/architecture.md`, "Collecting a source", step 5, already covers JSON APIs and needs no change.

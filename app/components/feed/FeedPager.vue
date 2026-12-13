@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
 import type { VNode } from 'vue';
 import { createWheelStepper } from '../../feed/wheel';
-import type { ArticleDto } from '../../../shared/types/api';
+import type { FeedArticleDto } from '../../../shared/types/api';
 import type { FeedPagerProps, FeedStep } from '../../types/feed';
 
 // The vertical feed (FEED-09, FEED-10, docs/architecture.md, "Feed lifecycle"): one cover per screen
@@ -13,7 +13,7 @@ import type { FeedPagerProps, FeedStep } from '../../types/feed';
 // trackpad gesture is reported as one `step`; a change of index from outside scrolls to it.
 const props = defineProps<FeedPagerProps>();
 const emit = defineEmits<{ settle: [position: number]; step: [step: FeedStep] }>();
-defineSlots<{ default: (scope: { item: ArticleDto | null }) => VNode[] }>();
+defineSlots<{ default: (scope: { item: FeedArticleDto | null }) => VNode[] }>();
 
 // After a layout change, the browser puts the container back on the element it was snapped to (CSS
 // Scroll Snap, "re-snapping after layout changes"), and scroll anchoring would follow it too. Kept

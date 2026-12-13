@@ -1,17 +1,18 @@
 import { visibleSourceIds } from '../../shared/catalog/visibility';
-import type { ArticleDto, FeedCursor, FeedRequest, FeedResponse } from '../../shared/types/api';
+import type { FeedArticleDto, FeedCursor, FeedRequest, FeedResponse } from '../../shared/types/api';
 import { decodeFeedCursor, encodeFeedCursor } from '../../shared/validation/api';
 import { ApiError } from '../http/api';
 import type { Database } from '../types/db';
 import type { FeedFilter } from '../types/feed-page';
 import type { OlderRow, RecentRow } from '../types/rows';
 import { keywordPatterns } from './keywords';
+import { popularityLevel } from './popularity';
 import { selectOlderArticles, selectRecentArticles } from './query';
 
 // POST /api/feed (docs/architecture.md, "POST /api/feed" and "Feed algorithm").
 export const FEED_PAGE_SIZE = 50;
 
-function toDto(row: RecentRow | OlderRow): ArticleDto {
+function toDto(row: RecentRow | OlderRow): FeedArticleDto {
   return {
     id: row.id,
     url: row.url,
@@ -20,6 +21,7 @@ function toDto(row: RecentRow | OlderRow): ArticleDto {
     title: row.title,
     excerpt: row.excerpt,
     publishedAt: row.published_at,
+    popularity: popularityLevel(row.popularity_counts),
   };
 }
 

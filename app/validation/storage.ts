@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { articleDtoSchema, articleIdSchema, filterPreferencesSchema, seedSchema } from '../../shared/validation/api';
+import {
+  articleDtoSchema,
+  articleIdSchema,
+  feedArticleDtoSchema,
+  filterPreferencesSchema,
+  popularityLevelSchema,
+  seedSchema,
+} from '../../shared/validation/api';
 import type { AppLocale } from '../types/locale';
 import type { StoredPreferences } from '../types/storage';
 
@@ -19,8 +26,12 @@ export const sessionRecordSchema = z.object({
   exhausted: z.boolean(),
 });
 
-// An article of the reserve, with its rank in the session.
-export const queueRecordSchema = articleDtoSchema.extend({ rank: z.number().int().nonnegative() });
+// An article of the reserve, with its rank in the session. A popularity missing, as in a reserve
+// stored before FEED-17, or unreadable, reads as none.
+export const queueRecordSchema = feedArticleDtoSchema.extend({
+  popularity: popularityLevelSchema.nullable().catch(null),
+  rank: z.number().int().nonnegative(),
+});
 
 export const seenRecordSchema = z.object({
   id: articleIdSchema,

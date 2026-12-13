@@ -39,6 +39,9 @@ const rssItemSchema = z.looseObject({
   pubDate: textSchema.optional(),
   'dc:date': textSchema.optional(),
   comments: textSchema.optional(),
+  // RSS Slash module: the number of comments (ART-09). Unreadable, it leaves the item without
+  // popularity rather than invalid.
+  'slash:comments': textSchema.optional().catch(undefined),
 });
 
 const rssDocumentSchema = z.looseObject({
@@ -69,6 +72,14 @@ function nonEmpty(value: string | null | undefined): string | null {
   return value === undefined || value === null || value === '' ? null : value;
 }
 
+// A count written in decimal digits, such as the Slash module's; null otherwise. Nine digits at most
+// keep it within the integer column that stores it.
+const COUNT = /^\d{1,9}$/;
+
+function count(value: string | null | undefined): number | null {
+  return value !== undefined && value !== null && COUNT.test(value) ? Number(value) : null;
+}
+
 function parseXml(body: string): unknown {
   const validation = XMLValidator.validate(body);
   if (validation !== true) {
@@ -96,7 +107,7 @@ function parseItems<T>(
 }
 
 // RSS 2.0: link, title, description falling back to content:encoded, pubDate falling back to
-// dc:date, comments as the discussion link.
+// dc:date, comments as the discussion link, slash:comments as the popularity.
 export function parseRssFeed(body: string): FeedParseResult {
   const document = rssDocumentSchema.safeParse(parseXml(body));
   if (!document.success) {
@@ -109,6 +120,7 @@ export function parseRssFeed(body: string): FeedParseResult {
     contentHtml: nonEmpty(item['content:encoded']),
     published: nonEmpty(item.pubDate) ?? nonEmpty(item['dc:date']),
     discussionLink: nonEmpty(item.comments),
+    popularity: count(item['slash:comments']),
   }));
 }
 
@@ -121,7 +133,8 @@ function atomLink(links: z.infer<typeof atomLinkSchema>[] | undefined): string |
 }
 
 // Atom 1.0: link[rel=alternate] falling back to the first link, title, summary falling back to
-// content, published falling back to updated. Atom has no discussion link.
+// content, published falling back to updated. Atom has no discussion link, and no popularity in the
+// feeds of the catalog.
 export function parseAtomFeed(body: string): FeedParseResult {
   const document = atomDocumentSchema.safeParse(parseXml(body));
   if (!document.success) {
@@ -134,5 +147,6 @@ export function parseAtomFeed(body: string): FeedParseResult {
     contentHtml: nonEmpty(entry.content),
     published: nonEmpty(entry.published) ?? nonEmpty(entry.updated),
     discussionLink: null,
+    popularity: null,
   }));
 }

@@ -3,7 +3,7 @@ import { deleteDB, openDB } from 'idb';
 import type { IDBPDatabase } from 'idb';
 import { DATABASE_NAME, openVeyroDatabase } from '../../../app/storage/database';
 import type { VeyroDatabase } from '../../../app/types/storage';
-import type { ArticleDto } from '../../../shared/types/api';
+import type { ArticleDto, FeedArticleDto } from '../../../shared/types/api';
 
 // IndexedDB of the tests: fake-indexeddb, a fresh `veyro` database per test.
 
@@ -40,6 +40,11 @@ export function testArticle(n: number, overrides: Partial<ArticleDto> = {}): Art
     publishedAt: new Date(REFERENCE_TIME - n * HOUR_MS).toISOString(),
     ...overrides,
   };
+}
+
+// The same article as the feed returns it: without popularity unless one is given (FEED-17).
+export function testFeedArticle(n: number, overrides: Partial<FeedArticleDto> = {}): FeedArticleDto {
+  return { ...testArticle(n), popularity: null, ...overrides };
 }
 
 export function referenceTime(offsetMs = 0): number {

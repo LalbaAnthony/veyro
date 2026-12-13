@@ -5,7 +5,7 @@ import { readQueue, replaceQueue } from '../../../app/storage/queue';
 import { markArticleSeen, pruneSeen, readSeenPublishedSince } from '../../../app/storage/seen';
 import { toSnapshot } from '../../../app/storage/snapshot';
 import type { VeyroDatabase } from '../../../app/types/storage';
-import { DAY_MS, deleteTestDatabase, HOUR_MS, openRawDatabase, openTestDatabase, referenceTime, testArticle } from './support';
+import { DAY_MS, deleteTestDatabase, HOUR_MS, openRawDatabase, openTestDatabase, referenceTime, testArticle, testFeedArticle } from './support';
 
 describe('seen articles and history (FEED-08, HIST-01 to HIST-07)', () => {
   let database: VeyroDatabase;
@@ -20,7 +20,7 @@ describe('seen articles and history (FEED-08, HIST-01 to HIST-07)', () => {
   });
 
   it('records a seen article in the seen articles and the history, and removes it from the reserve (FEED-08)', async () => {
-    await replaceQueue(database, [testArticle(1), testArticle(2)]);
+    await replaceQueue(database, [testFeedArticle(1), testFeedArticle(2)]);
 
     await markArticleSeen(database, toSnapshot(testArticle(1)), referenceTime());
 

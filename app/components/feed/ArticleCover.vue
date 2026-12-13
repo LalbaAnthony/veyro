@@ -13,10 +13,12 @@ import ActionButton from '../ui/ActionButton.vue';
 import PrimaryButton from '../ui/PrimaryButton.vue';
 import CoverBand from './CoverBand.vue';
 import FeedCover from './FeedCover.vue';
+import PopularityGauge from './PopularityGauge.vue';
 
 // An article in the cover template (DESIGN.md): the band of its source, the title in the language of
-// the source, the rule, the date, the excerpt cut at the last full line, then "Open article" and
-// Favorite, Share, Discussion (last, absent without a discussion link).
+// the source, the rule, the date followed by the popularity gauge (absent without a popularity), the
+// excerpt cut at the last full line, then "Open article" and Favorite, Share, Discussion (last,
+// absent without a discussion link).
 const props = defineProps<ArticleCoverProps>();
 const emit = defineEmits<{ open: []; toggleFavorite: []; share: []; previous: []; next: [] }>();
 const { t, locale } = useI18n();
@@ -47,6 +49,7 @@ const DISCUSSION_ICON = designIcon(MessageSquare);
     <hr class="mt-4 shrink-0 border-ink short:mt-2.5 dark:border-ink-dark" >
     <p class="mt-3 shrink-0 text-meta text-ink-muted short:mt-2 dark:text-ink-muted-dark">
       <time :datetime="article.publishedAt">{{ date }}</time>
+      <PopularityGauge v-if="article.popularity !== null" class="ml-3" :level="article.popularity" />
     </p>
     <div ref="excerptBox" class="mt-3 min-h-0 flex-1 overflow-hidden text-body">
       <p

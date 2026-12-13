@@ -15,13 +15,20 @@ const articleRowSchema = z.object({
   published_at: z.iso.datetime(),
 });
 
+const countSchema = z.number().int().nonnegative();
+
+// Built by POPULARITY_COUNTS (server/feed/popularity.ts), null for an article without popularity.
+const popularityCountsSchema = z.object({ below: countSchema, equal: countSchema, total: countSchema }).nullable();
+
 export const recentRowSchema = articleRowSchema.extend({
+  popularity_counts: popularityCountsSchema,
   key: z.number(),
 });
 
 export const olderRowSchema = articleRowSchema.extend({
   // To the microsecond, as stored: the keyset position of the cursor.
   published_position: z.iso.datetime(),
+  popularity_counts: popularityCountsSchema,
 });
 
 export function readRecentRows(rows: unknown): RecentRow[] {

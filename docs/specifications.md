@@ -84,12 +84,13 @@ Requirements carry an identifier (`FEED-04`, `PREF-06`...) cited by the technica
 
 - ART-01 An article has: a title, the source name, a publication date, a plain-text excerpt (500 characters at most, absent if the source provides none), a link to the original, and a discussion link when available (SRC-05). No image, no HTML.
 - ART-02 The publication date is the one provided by the source. When missing or in the future, it is replaced by the collection date.
-- ART-03 Deduplication: two items with the same normalized URL are the same article. The source collected first wins; the duplicate is ignored entirely, discussion link included. Normalization ignores the scheme (`http`/`https`), the `www.` prefix, the fragment and tracking parameters (`utm_*` and equivalents).
+- ART-03 Deduplication: two items with the same normalized URL are the same article. The source collected first wins; the duplicate is ignored entirely, discussion link and popularity included. The source that collected the article only refreshes its popularity when it exposes it again (ART-09). Normalization ignores the scheme (`http`/`https`), the `www.` prefix, the fragment and tracking parameters (`utm_*` and equivalents).
 - ART-04 An article's identifier is derived from its normalized URL. It is identical from one collection to the next, including after a database wipe: seen articles, history and favorites remain valid.
 - ART-05 On every screen that displays an article (feed, search, history, favorites), the article offers: open the original, open the discussion (if available), favorite, share.
 - ART-06 Opening the original or the discussion opens the link in a new tab (in the system browser for the installed app), immediately marks the article as seen and adds it to the history, whatever the screen of origin.
 - ART-07 Favorite is a toggle. Adding one stores in the browser a full copy of the article (ART-01), independent of the server database.
 - ART-08 Share uses the device's native share sheet (Web Share API) with the title and the URL of the original. When native sharing is unavailable, the URL is copied to the clipboard with a visible confirmation; if copying fails, the URL is shown in a selectable field.
+- ART-09 Popularity: an article has a popularity when its source exposes a count of votes, or of comments when it has no votes: the points of Hacker News, the score of Lobsters, the reactions of DEV Community, the comments of Ars Technica and Krebs on Security. The other sources expose none, and their articles have no popularity. The count is refreshed at every collection where the source still exposes the article; when it no longer does, the last count read is kept. The popularity is a level from 1 to 3, the percentile rank of the count among the articles of the same source in the database: the share of them with a lower count, plus half of those with the same count. Level 3 from the 80th percentile, level 2 from the 50th, level 1 below. A source with fewer than 10 articles with a count gives no level, and none of its articles has a popularity.
 
 ## 6. Pages and navigation
 
@@ -135,6 +136,10 @@ Requirements carry an identifier (`FEED-04`, `PREF-06`...) cited by the technica
 - FEED-14 If the preferences leave no source visible, the feed shows a dedicated empty state that links to the Sources and Preferences pages.
 - FEED-15 A change of preferences during the session applies immediately to the reserve and to subsequent loads, without restarting the session.
 - FEED-16 On a server error, the feed continues on the reserve. If the reserve is empty, it shows an error state with a Retry action.
+
+### 7.5 Cover
+
+- FEED-17 The cover of an article with a popularity (ART-09) shows it after the date, as a gauge of three bars with as many filled as its level. An article without popularity shows nothing in its place. Search, History and Favorites do not show it, and the copies of History and Favorites do not keep it.
 
 ## 8. Search
 

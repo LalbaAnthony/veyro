@@ -8,6 +8,8 @@ export interface FeedItem {
   readonly contentHtml: string | null;
   readonly published: string | null;
   readonly discussionLink: string | null;
+  // Count of votes, or of comments when the source has no votes (ART-09); null when it exposes none.
+  readonly popularity: number | null;
 }
 
 export interface FeedParseResult {

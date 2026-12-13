@@ -107,6 +107,7 @@ Rows read through Drizzle's typed queries are not raw input.
 - spreads publication dates over 90 days, about 40% of them within the last 72 hours, to exercise both phases of the feed;
 - writes text in French or English depending on the language of the source;
 - uses URLs of the form `https://example.com/<sourceId>/<slug>`, with discussion links on aggregator sources;
+- gives a popularity from 0 to 999 to the articles of the five sources that expose one (ART-09), about 33 per source, enough for the feed to show their levels;
 - goes through the same insert function as the aggregator, hence the same normalization, identifiers and `search_vector`.
 
 ## Tests

@@ -13,8 +13,8 @@ export interface E2ePage {
   readonly inMoreSheet: boolean;
 }
 
-// An article as POST /api/feed returns it (ArticleDto): the end-to-end tests cannot import the shared
-// types, whose relative imports carry no extension.
+// An article as POST /api/feed returns it (FeedArticleDto): the end-to-end tests cannot import the
+// shared types, whose relative imports carry no extension.
 export interface E2eArticle {
   readonly id: string;
   readonly url: string;
@@ -23,6 +23,7 @@ export interface E2eArticle {
   readonly title: string;
   readonly excerpt: string | null;
   readonly publishedAt: string;
+  readonly popularity: 1 | 2 | 3 | null;
 }
 
 // The parts of a feed request the tests check.

@@ -5,6 +5,8 @@ import {
   SEED_AGGREGATOR_SOURCES,
   SEED_ARTICLE_COUNT,
   SEED_EXCERPT_LENGTH,
+  SEED_MAX_POPULARITY,
+  SEED_POPULARITY_SOURCES,
   SEED_TITLE_LENGTH,
 } from '../../../../server/db/seeder';
 import { SOURCES } from '../../../../shared/catalog/sources';
@@ -71,6 +73,22 @@ describe('buildSeedArticles', () => {
       }
     }
     expect(new Set(items.map((item) => item.url)).size).toBe(SEED_ARTICLE_COUNT);
+  });
+
+  it('gives a popularity to the articles of the sources that expose one, and to them only (ART-09)', () => {
+    for (const item of items) {
+      if (SEED_POPULARITY_SOURCES.has(item.sourceId)) {
+        expect(Number.isInteger(item.popularity)).toBe(true);
+        expect(item.popularity).toBeGreaterThanOrEqual(0);
+        expect(item.popularity).toBeLessThanOrEqual(SEED_MAX_POPULARITY);
+      } else {
+        expect(item.popularity).toBeNull();
+      }
+    }
+    for (const sourceId of SEED_POPULARITY_SOURCES) {
+      const values = new Set(items.filter((item) => item.sourceId === sourceId).map((item) => item.popularity));
+      expect(values.size).toBeGreaterThan(10);
+    }
   });
 
   it('writes the same text on every run', () => {

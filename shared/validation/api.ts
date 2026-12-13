@@ -35,6 +35,15 @@ export const articleDtoSchema = z.object({
   publishedAt: timestampSchema,
 });
 
+// Popularity level of an article within its source, from 1 to 3 (ART-09).
+export const POPULARITY_LEVELS = [1, 2, 3] as const;
+export const popularityLevelSchema = z.literal(POPULARITY_LEVELS);
+
+// An article of the feed: an ArticleDto and its popularity level, null when it has none (FEED-17).
+export const feedArticleDtoSchema = articleDtoSchema.extend({
+  popularity: popularityLevelSchema.nullable(),
+});
+
 // Lists of disabled items (PREF-02 to PREF-05). Identifiers unknown to the server are ignored: the
 // client may run a different catalog version during a deployment.
 export const MAX_PREFERENCE_ENTRIES = 100;
@@ -65,7 +74,7 @@ export const feedRequestSchema = z.object({
 
 export const feedResponseSchema = z.object({
   asOf: timestampSchema,
-  articles: z.array(articleDtoSchema),
+  articles: z.array(feedArticleDtoSchema),
   nextCursor: z.string().nullable(),
 });
 

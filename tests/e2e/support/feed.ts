@@ -16,6 +16,7 @@ const ARTICLES: readonly Omit<E2eArticle, 'id' | 'publishedAt'>[] = [
     title: 'SQLite’s WAL2 mode lands in the main branch after six years',
     excerpt:
       'The second write-ahead log mode lets checkpoints run without blocking writers. This post walks through the design, the benchmarks against WAL, and what changes for applications that already tune checkpoint intervals by hand.',
+    popularity: 3,
   },
   {
     url: 'https://example.org/jdh/postgres-18',
@@ -24,6 +25,7 @@ const ARTICLES: readonly Omit<E2eArticle, 'id' | 'publishedAt'>[] = [
     title: 'PostgreSQL 18 : ce que change l’I/O asynchrone pour les gros scans',
     excerpt:
       'Retour d’expérience sur une base de 2 To migrée la semaine dernière : les lectures séquentielles gagnent près de 40 %, les index ne bougent pas, et deux paramètres méritent d’être revus avant la mise en production.',
+    popularity: null,
   },
   {
     url: 'https://example.org/krebs/sim-swap',
@@ -31,6 +33,7 @@ const ARTICLES: readonly Omit<E2eArticle, 'id' | 'publishedAt'>[] = [
     sourceId: 'krebs-on-security',
     title: 'Inside a SIM-swapping crew that targeted crypto exchange employees',
     excerpt: null,
+    popularity: 1,
   },
   {
     url: 'https://example.org/willison/llm-evals',
@@ -39,6 +42,7 @@ const ARTICLES: readonly Omit<E2eArticle, 'id' | 'publishedAt'>[] = [
     title: 'Notes on running evals for a prompt that has to stay boring',
     excerpt:
       'A small harness, a spreadsheet of expected outputs and one rule: every regression gets a test case before it gets a fix.',
+    popularity: null,
   },
   {
     url: 'https://example.org/linuxfr/kernel',
@@ -47,6 +51,7 @@ const ARTICLES: readonly Omit<E2eArticle, 'id' | 'publishedAt'>[] = [
     title: 'Sortie du noyau Linux 6.19',
     excerpt:
       'Au menu de cette version : l’ordonnanceur extensible gagne de nouveaux points d’accroche, Rust entre dans deux pilotes réseau et la prise en charge des processeurs RISC-V progresse.',
+    popularity: null,
   },
   {
     url: 'https://example.org/register/datacenter',
@@ -54,6 +59,7 @@ const ARTICLES: readonly Omit<E2eArticle, 'id' | 'publishedAt'>[] = [
     sourceId: 'the-register',
     title: 'Datacenter operator blames squirrel for 40-minute outage, again',
     excerpt: 'The rodent, the operator insists, was a different squirrel this time.',
+    popularity: null,
   },
 ];
 

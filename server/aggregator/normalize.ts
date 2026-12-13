@@ -80,5 +80,6 @@ export function normalizeFeedItem(item: FeedItem, context: { readonly baseUrl: s
     title,
     excerpt: excerptOf(item),
     publishedAt: clampPublicationDate(item.published, context.now),
+    popularity: item.popularity,
   };
 }

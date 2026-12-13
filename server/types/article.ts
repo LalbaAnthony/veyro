@@ -6,6 +6,9 @@ export interface ArticleInput {
   readonly title: string;
   readonly excerpt: string | null;
   readonly publishedAt: Date;
+  // Count of votes or comments read from the source (ART-09), stored when it is a non-negative
+  // integer; null when the source exposes none.
+  readonly popularity: number | null;
 }
 
 export interface InsertResult {

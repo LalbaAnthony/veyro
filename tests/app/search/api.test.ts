@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { requestSearchPage, SEARCH_ENDPOINT, searchUrl } from '../../../app/search/api';
 import { NO_FILTERS } from '../../../app/search/engine';
-import { errorResponse, testArticles } from '../feed/support';
-import { searchResponse } from './support';
+import { errorResponse } from '../feed/support';
+import { searchArticles, searchResponse } from './support';
 
 function answering(response: Response): typeof fetch {
   return () => Promise.resolve(response);
@@ -26,9 +26,9 @@ describe('search API client (SEARCH-08, NFR-01)', () => {
   });
 
   it('returns the validated page', async () => {
-    const result = await requestSearchPage(answering(searchResponse(testArticles(0, 2), 1, true)), '/api/search?q=rust&page=1');
+    const result = await requestSearchPage(answering(searchResponse(searchArticles(0, 2), 1, true)), '/api/search?q=rust&page=1');
 
-    expect(result).toEqual({ kind: 'page', response: { articles: testArticles(0, 2), page: 1, hasMore: true } });
+    expect(result).toEqual({ kind: 'page', response: { articles: searchArticles(0, 2), page: 1, hasMore: true } });
   });
 
   it('reports a page that does not match the contract as a server error', async () => {

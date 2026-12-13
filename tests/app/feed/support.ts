@@ -2,10 +2,10 @@ import { computed, shallowRef } from 'vue';
 import { createFeedEngine } from '../../../app/feed/engine';
 import { defaultPreferences } from '../../../app/storage/preferences';
 import { bytesToBase64url } from '../../../shared/text/base64url';
-import type { ApiErrorCode, ArticleDto, FeedRequest, FilterPreferences } from '../../../shared/types/api';
+import type { ApiErrorCode, FeedArticleDto, FeedRequest, FilterPreferences } from '../../../shared/types/api';
 import { feedRequestSchema } from '../../../shared/validation/api';
 import type { DeferredReply, FeedHarness, FeedReply, ManualScheduler } from '../../types/app/feed';
-import { deleteTestDatabase, openTestDatabase, referenceTime, testArticle } from '../storage/support';
+import { deleteTestDatabase, openTestDatabase, referenceTime, testFeedArticle } from '../storage/support';
 
 // Feed engine tests: a fake POST /api/feed, a manual clock, fake-indexeddb.
 
@@ -50,10 +50,10 @@ export function testSeed(n: number): string {
 export const TEST_AS_OF = new Date(referenceTime()).toISOString();
 
 // Articles numbered from `first`, alternately from Lobsters (even) and Hacker News (odd) when `mixed`.
-export function testArticles(first: number, count: number, mixed = false): ArticleDto[] {
+export function testArticles(first: number, count: number, mixed = false): FeedArticleDto[] {
   return Array.from({ length: count }, (_, offset) => {
     const n = first + offset;
-    return testArticle(n, mixed && n % 2 === 1 ? { sourceId: 'hacker-news' } : {});
+    return testFeedArticle(n, mixed && n % 2 === 1 ? { sourceId: 'hacker-news' } : {});
   });
 }
 
@@ -61,7 +61,7 @@ function jsonResponse(status: number, body: object, headers: Readonly<Record<str
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
 }
 
-export function pageResponse(articles: readonly ArticleDto[], nextCursor: string | null, asOf = TEST_AS_OF): Response {
+export function pageResponse(articles: readonly FeedArticleDto[], nextCursor: string | null, asOf = TEST_AS_OF): Response {
   return jsonResponse(200, { asOf, articles, nextCursor });
 }
 

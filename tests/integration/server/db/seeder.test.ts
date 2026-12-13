@@ -13,7 +13,7 @@ beforeEach(() => resetTestDatabase(db));
 
 async function insertRealArticle(): Promise<void> {
   await insertSourceArticles(db, 'linuxfr', [
-    { url: 'https://linuxfr.org/news/real', discussionUrl: null, title: 'Real article', excerpt: null, publishedAt: NOW },
+    { url: 'https://linuxfr.org/news/real', discussionUrl: null, title: 'Real article', excerpt: null, publishedAt: NOW, popularity: null },
   ]);
 }
 

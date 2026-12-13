@@ -15,9 +15,11 @@ export const hnHitSchema = z.looseObject({
   created_at_i: z.number(),
 });
 
-// Lobsters: https://lobste.rs/hottest.json. `url` is empty for a text post.
+// Lobsters: https://lobste.rs/hottest.json. `url` is empty for a text post. A story without a
+// readable `score` is kept, without popularity (ART-09).
 export const lobstersStorySchema = z.looseObject({
   title: z.string(),
+  score: z.number().nullish().catch(null),
   url: z.string(),
   comments_url: z.string(),
   description: z.string(),

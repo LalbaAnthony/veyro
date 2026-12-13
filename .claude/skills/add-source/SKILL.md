@@ -62,6 +62,7 @@ Everything in the catalog entry shows in the app. These are the owner's decision
 | Position          | `SOURCES` is the display order of every list of sources; the table of the specifications follows it.                                                                                                                                         |
 | Endpoint          | When the site has several feeds.                                                                                                                                                                                                             |
 | Collection filter | None by default (SRC-04). A filter (score, reactions, time window) is a new business rule with its own requirement, like SRC-02 and SRC-03.                                                                                                  |
+| Popularity        | Whether the cover shows a popularity gauge (FEED-17): the count of votes, or of comments when there are none, that the source exposes. The `rss` adapter reads `slash:comments` on its own; an API maps its count in its adapter. ART-09 lists the sources. |
 
 ## 3. Write the code
 
@@ -73,7 +74,7 @@ Everything in the catalog entry shows in the app. These are the owner's decision
    ```
 
 3. `server/sources/registry.ts`: `feed('<id>', '<endpoint>', '<adapter>')` at the same position. Comment any surprise, as for The Register (`// Serves RSS 2.0 despite the extension.`). The `feed` helper gives the 60-minute default; when the source publishes a stricter limit (AGG-02), write a `RegistryEntry` literal with its `minIntervalMinutes` and cite the limit.
-4. For an aggregator in the sense of SRC-05, add the identifier to `SEED_AGGREGATOR_SOURCES` (`server/db/seeder.ts`), so that its fake articles carry a discussion link too.
+4. For an aggregator in the sense of SRC-05, add the identifier to `SEED_AGGREGATOR_SOURCES` (`server/db/seeder.ts`), so that its fake articles carry a discussion link too; for a source with a popularity (ART-09), to `SEED_POPULARITY_SOURCES`, so that they carry one.
 5. For a JSON API or a collection filter, read `references/api-adapter.md` first.
 6. Record the fixture: copy the body fetched in step 1 to `tests/fixtures/sources/<id>.xml` for `rss` and `atom`, `<id>.json` for an API (`fixtureOf` in the adapter test picks the extension from the adapter). Keep the bytes as served, without reformatting or trimming: the fixtures are real responses, and no test reaches the network.
 
@@ -88,7 +89,7 @@ Most tests derive from `SOURCES` and `REGISTRY` and follow on their own: the gen
 | `tests/integration/server/db/seeder.test.ts`                    | The count in the title and in `toHaveLength`.                                                                          |
 | `tests/e2e/settings.spec.ts`, `tests/e2e/accessibility.spec.ts` | The `toHaveCount` of the About credits.                                                                                |
 | `tests/unit/server/search/page.test.ts`                         | The `themes` expectations, in catalog order, when the new source carries one of the themes they filter on.             |
-| `tests/unit/server/aggregator/adapters.test.ts`                 | The comment that dates the recordings, when the new fixture is recorded on another day.                                |
+| `tests/unit/server/aggregator/adapters.test.ts`                 | The comment that dates the recordings, when the new fixture is recorded on another day; `POPULARITY_SOURCES`, when the fixture carries a count (ART-09), which the generic test otherwise rejects. |
 
 The table drifts; the grep does not. It lists every hardcoded count, from the count on `develop`, with a few unrelated hits to skip (a height in pixels) and without the seeder floor above:
 
@@ -112,6 +113,7 @@ In the same change, as the AGENTS.md workflow requires:
 
 - `docs/specifications.md`, section 4: the row of the table at its position. Access `RSS`, `Atom` or `API (<kind>)`; language `FR` or `EN`; themes by their names, in the order of their identifiers: `ai` is AI, `news` is tech news, `oss` is open source, the others keep their identifier. A filter gets its requirement next to SRC-02 and SRC-03; an aggregator joins the list of SRC-05.
 - `docs/architecture.md`, "Collection registry": the row of the table (endpoint, adapter, notes such as a misleading extension or a mapping).
+- `docs/specifications.md`, ART-09: the source in the list of those with a popularity, when it exposes a count.
 - Every count the grep of step 4 finds in a document: `README.md`, the overview of `AGENTS.md`, `PRODUCT.md` (twice), the rows of the Sources panel in `DESIGN.md`, the seeder in `docs/development.md`, and `.impeccable/surfaces/app-pages-sources-vue.md` (the count, the About tagline in both languages, and its 21-character note when the name is longer).
 - Leave `docs/delivery-plan.md`: it breaks down the initial delivery and does not describe the current catalog.
 

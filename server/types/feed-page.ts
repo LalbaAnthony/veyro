@@ -20,6 +20,15 @@ export interface RecentPosition {
   readonly id: string;
 }
 
+// Popularity distribution of the source of an article, around the popularity of the article
+// (docs/architecture.md, "Popularity"): its articles with a lower value, with the same value, and
+// with a value at all.
+export interface PopularityCounts {
+  readonly below: number;
+  readonly equal: number;
+  readonly total: number;
+}
+
 // Keyset position in phase 2: publication date, to the microsecond, and identifier.
 export interface OlderPosition {
   readonly publishedAt: string;

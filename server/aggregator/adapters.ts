@@ -20,7 +20,7 @@ function nonEmpty(value: string | null | undefined): string | null {
 
 // SRC-02, also enforced by the query of the endpoint. The item links to the submitted article and to
 // its discussion; an item without an external link, such as Ask HN, links to its discussion page
-// only (SRC-05).
+// only (SRC-05). Its points are its popularity (ART-09).
 const hnAlgolia: FeedParser = (body, now) => {
   const { items, invalid } = parseHnSearch(body);
   const since = now.getTime() - HN_WINDOW_MS;
@@ -37,13 +37,15 @@ const hnAlgolia: FeedParser = (body, now) => {
           contentHtml: null,
           published: hit.created_at,
           discussionLink: external === null ? null : page,
+          popularity: hit.points,
         };
       }),
     invalid,
   };
 };
 
-// SRC-05: a text post, without an external link, links to its discussion page only.
+// SRC-05: a text post, without an external link, links to its discussion page only. The score is
+// the popularity (ART-09).
 const lobsters: FeedParser = (body) => {
   const { items, invalid } = parseLobstersStories(body);
   return {
@@ -56,13 +58,15 @@ const lobsters: FeedParser = (body) => {
         contentHtml: null,
         published: story.created_at,
         discussionLink: external === null ? null : story.comments_url,
+        popularity: story.score ?? null,
       };
     }),
     invalid,
   };
 };
 
-// SRC-03: the reactions are filtered here, the 3 days by `top=3` in the endpoint.
+// SRC-03: the reactions are filtered here, the 3 days by `top=3` in the endpoint. They are also the
+// popularity (ART-09).
 const forem: FeedParser = (body) => {
   const { items, invalid } = parseForemArticles(body);
   return {
@@ -77,6 +81,7 @@ const forem: FeedParser = (body) => {
           contentHtml: null,
           published: article.published_timestamp,
           discussionLink: null,
+          popularity: article.public_reactions_count,
         };
       }),
     invalid,

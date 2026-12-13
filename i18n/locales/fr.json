@@ -20,7 +20,8 @@
     "share": "Partager",
     "discussion": "Discussion",
     "copied": "Lien copié.",
-    "copyThisLink": "Copie ce lien :"
+    "copyThisLink": "Copie ce lien :",
+    "popularity": "Popularité : {level} sur {max}"
   },
   "feed": {
     "previous": "Précédent",

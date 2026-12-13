@@ -14,6 +14,7 @@ function item(overrides: Partial<FeedItem> = {}): FeedItem {
     contentHtml: null,
     published: '2026-12-09T08:00:00Z',
     discussionLink: null,
+    popularity: null,
     ...overrides,
   };
 }
@@ -77,7 +78,7 @@ describe('normalizeFeedItem', () => {
   it('builds an article from an item', () => {
     expect(
       normalizeFeedItem(
-        item({ title: 'AT&amp;T <em>news</em>', summaryHtml: '<p>Summary</p>', discussionLink: 'https://example.com/post#comments' }),
+        item({ title: 'AT&amp;T <em>news</em>', summaryHtml: '<p>Summary</p>', discussionLink: 'https://example.com/post#comments', popularity: 12 }),
         CONTEXT,
       ),
     ).toEqual({
@@ -86,6 +87,7 @@ describe('normalizeFeedItem', () => {
       title: 'AT&T news',
       excerpt: 'Summary',
       publishedAt: new Date('2026-12-09T08:00:00Z'),
+      popularity: 12,
     });
   });
 

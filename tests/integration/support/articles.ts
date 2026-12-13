@@ -19,7 +19,14 @@ export async function insertArticles(db: Database, items: readonly TestArticle[]
       throw new Error(`${url} has no identifier.`);
     }
     const result = await insertSourceArticles(db, item.sourceId, [
-      { url, discussionUrl: null, title: item.title ?? `Article ${sequence}`, excerpt: item.excerpt ?? null, publishedAt: item.publishedAt },
+      {
+        url,
+        discussionUrl: null,
+        title: item.title ?? `Article ${sequence}`,
+        excerpt: item.excerpt ?? null,
+        publishedAt: item.publishedAt,
+        popularity: item.popularity ?? null,
+      },
     ]);
     if (result.inserted !== 1) {
       throw new Error(`${url} was not inserted.`);

@@ -106,8 +106,18 @@ describe('feed request (FEED-01, PREF-07)', () => {
   });
 
   it('accepts a response page', () => {
-    const response = { asOf: '2026-12-09T10:00:00.000Z', articles: [ARTICLE], nextCursor: null };
+    const response = { asOf: '2026-12-09T10:00:00.000Z', articles: [{ ...ARTICLE, popularity: null }], nextCursor: null };
     expect(feedResponseSchema.safeParse(response).success).toBe(true);
+  });
+
+  it('carries a popularity level from 1 to 3, or null, on every article of a page (FEED-17)', () => {
+    const page = (popularity: number | string | null | undefined) => ({ asOf: '2026-12-09T10:00:00.000Z', articles: [{ ...ARTICLE, popularity }], nextCursor: null });
+    for (const level of [1, 2, 3, null]) {
+      expect(feedResponseSchema.safeParse(page(level)).success).toBe(true);
+    }
+    for (const invalid of [0, 4, 2.5, '2', undefined]) {
+      expect(feedResponseSchema.safeParse(page(invalid)).success).toBe(false);
+    }
   });
 });
 

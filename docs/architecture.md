@@ -123,11 +123,12 @@ Database `veyro`, user `veyro`. The source catalog lives in code: there is no `s
 | `title`          | `text`        | not null, at most 300 characters            | Plain text.                                                                     |
 | `excerpt`        | `text`        | nullable, at most 500 characters            | Plain text.                                                                     |
 | `published_at`   | `timestamptz` | not null                                    | ART-02.                                                                         |
+| `popularity`     | `integer`     | nullable, `CHECK (popularity >= 0)`         | Votes or comments counted by the source, refreshed by its collections (ART-09). |
 | `collected_at`   | `timestamptz` | not null, default `now()`                   | Bounds sessions (FEED-03).                                                      |
 | `match_text`     | `text`        | not null                                    | Normalized title and excerpt, for excluded keyword matching.                    |
 | `search_vector`  | `tsvector`    | not null                                    | Full-text index, computed on insert.                                            |
 
-Indexes: `(published_at DESC, id)`, `(source_id, published_at DESC)`, `GIN (search_vector)`.
+Indexes: `(published_at DESC, id)`, `(source_id, published_at DESC)`, `GIN (search_vector)`, `(source_id, popularity) WHERE popularity IS NOT NULL` (see Popularity).
 
 ### `source_states` table
 
@@ -153,7 +154,7 @@ The identifier is computed as follows (`shared/text/url.ts`, tested against real
 3. Deduplication key: lowercase host without the `www.` prefix, port removed if it is the default one, path without a trailing slash (except for the root), sorted parameters. The scheme is not part of it.
 4. `id`: SHA-256 of the key, first 16 bytes encoded as base64url (22 characters).
 
-Inserts use `INSERT ... ON CONFLICT (id) DO NOTHING`: the first source collected wins and the duplicate is ignored entirely (ART-03). The identifier depends only on the URL, so it survives a database wipe (ART-04).
+Inserts use `INSERT ... ON CONFLICT (id) DO NOTHING`: the first source collected wins and the duplicate is ignored entirely (ART-03). Then, for each article of the batch that already existed, an `UPDATE` sets the new count when the article belongs to the same source and its count differs (ART-09); an item without count leaves the stored one. The identifier depends only on the URL, so it survives a database wipe (ART-04).
 
 ## API contract
 
@@ -190,6 +191,8 @@ Article object returned by the API (`ArticleDto`):
 }
 ```
 
+Article object of the feed (`FeedArticleDto`): an `ArticleDto` with `"popularity"`, its level from 1 to 3, or `null` when it has none (ART-09, FEED-17). Search returns plain `ArticleDto` objects.
+
 ### `POST /api/feed`
 
 POST rather than GET: the body carries the list of seen articles, too long for a URL, and the response is never cacheable.
@@ -219,7 +222,7 @@ POST rather than GET: the body carries the list of seen articles, too long for a
 | `preferences.*` | Lists of disabled items (PREF-02 to PREF-05). Identifiers unknown to the server are ignored: the client may run a different catalog version during a deployment. At most 100 entries per list; keywords are limited to 50 entries of 1 to 50 characters. |
 | `exclude`       | Identifiers of seen articles whose publication date falls within the recent window, at most 3,000 (the most recent ones).                                                                                                                                |
 
-Response: `{ "asOf": "...", "articles": [ArticleDto], "nextCursor": "opaque or null" }`. A page holds 50 articles; a partial page with `nextCursor` set to `null` means both phases are exhausted (FEED-12).
+Response: `{ "asOf": "...", "articles": [FeedArticleDto], "nextCursor": "opaque or null" }`. A page holds 50 articles; a partial page with `nextCursor` set to `null` means both phases are exhausted (FEED-12).
 
 ### `GET /api/search`
 
@@ -284,6 +287,12 @@ Keyset pagination, never offset: an article collected or purged between two page
 
 `shared/text/normalize.ts` produces the comparison form: NFD decomposition, diacritics stripped, lowercase, whitespace collapsed. It is used for `match_text` (computed on insert), for keywords on the server side and for filtering the reserve on the client side. `match_text` holds the normalized title and the normalized excerpt joined by a line break, so that a phrase never spans both. A keyword matches if it is bounded on each side by the start or end of the text, or by a character that is neither a letter nor a digit (PREF-05). In SQL: `match_text ~ ('(^|[^[:alnum:]])' || <escaped keyword> || '($|[^[:alnum:]])')`, every character of the keyword other than a letter, a digit or a space escaped with a backslash. Letters and digits are those of the `[[:alnum:]]` class of the `postgres:18-alpine` image: letters, decimal digits of any script and letter numbers, written `[\p{L}\p{Nd}\p{Nl}]` in `shared/text/keywords.ts`; superscripts, fractions and circled digits are not. A test checks that the SQL and TypeScript implementations give the same results on a shared set of cases.
 
+### Popularity
+
+`server/feed/popularity.ts` gives each article of a page its level (ART-09). Both phase queries start with the CTE `popularity_ranks`: for each source and each value of `popularity`, the number of its articles with a lower value (`below`), with that value (`equal`) and with a value at all (`total`), from one index-only scan of `(source_id, popularity) WHERE popularity IS NOT NULL` grouped by source and value, with two window sums. Each article is joined to the row of its own source and value and returns the three counts as one JSON column, `null` without popularity. The level is computed in TypeScript (`popularityLevel`): none below 10 articles with a value in the source, otherwise the percentile rank `(below + equal / 2) / total`, level 3 from 0.8, level 2 from 0.5, level 1 below.
+
+The distribution covers every article of the source in the database, whatever the preferences, the reference time and the articles seen: the level of an article depends neither on the reader nor on the session, and a new collection or the purge can move it from one page to the next. The scan reads a few thousand index entries per page, whatever the size of the page.
+
 ## Search
 
 - `search_vector` is computed on insert: `setweight(to_tsvector(cfg, unaccent(title)), 'A') || setweight(to_tsvector(cfg, unaccent(coalesce(excerpt, ''))), 'B')`, with `cfg` set to `french` or `english` according to `language`. It is a regular column rather than a generated one, because `unaccent` is not `IMMUTABLE`. Changing this formula requires a migration that recomputes the column.
@@ -316,45 +325,47 @@ Keyset pagination, never offset: an article collected or purged between two page
 
 5. Parsing: XML through fast-xml-parser, then RSS 2.0 / Atom 1.0 Zod schemas (`server/validation/feeds.ts`); JSON APIs through their own Zod schemas (`server/validation/apis.ts`). An invalid item is skipped and counted; it does not fail the source.
 6. Normalization: tags stripped from title and excerpt, entities decoded, whitespace collapsed; excerpt cut at 500 characters on the last whole word, followed by "…"; date clamped (ART-02); URLs normalized (see Article identity).
-7. Insertion in one transaction per source, `ON CONFLICT (id) DO NOTHING`.
+7. Insertion in one transaction per source, `ON CONFLICT (id) DO NOTHING`, then the refresh of the counts of the articles the source had already stored (see Article identity).
 8. Logging: one JSON line per source, `{ level, msg, sourceId, status, fetched, inserted, skipped, durationMs, error }`, on standard output. `status` is `ok`, `not_modified`, `deferred` (`Retry-After`) or `failed`; `skipped` counts invalid items and duplicates; `error` is null unless the source failed.
 
 ### Collection registry
 
 Minimum interval of 60 minutes for all sources: none publishes a stricter limit for hourly use. Hacker News via Algolia documents 10,000 requests per hour per IP.
 
-| Source                  | Endpoint                                                                                                                    | Adapter      | Filter and mappings                                                                                                                                           |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `hacker-news`           | `https://hn.algolia.com/api/v1/search_by_date?tags=story&numericFilters=points>=250,created_at_i>{now-72h}&hitsPerPage=100` | `hn-algolia` | `url`: `hit.url`, falling back to the item page. `discussionUrl`: the item page if `hit.url` exists. Excerpt: `story_text` as plain text. Date: `created_at`. |
-| `lobsters`              | `https://lobste.rs/hottest.json`                                                                                            | `lobsters`   | `url`: `url`, falling back to `comments_url`. `discussionUrl`: `comments_url` if `url` exists. Excerpt: `description`. Date: `created_at`.                    |
-| `dev-community`         | `https://dev.to/api/articles?top=3&per_page=100`                                                                            | `forem`      | `public_reactions_count >= 50`, filtered by Veyro. Excerpt: `description`. Date: `published_timestamp`.                                                       |
-| `journal-du-hacker`     | `https://www.journalduhacker.net/rss`                                                                                       | `rss`        | `<link>`: external article; `<comments>`: discussion.                                                                                                         |
-| `ars-technica`          | `https://feeds.arstechnica.com/arstechnica/technology-lab`                                                                  | `rss`        |                                                                                                                                                               |
-| `the-register`          | `https://www.theregister.com/headlines.atom`                                                                                | `rss`        | Serves RSS 2.0 despite the extension.                                                                                                                         |
-| `techcrunch`            | `https://techcrunch.com/feed/`                                                                                              | `rss`        |                                                                                                                                                               |
-| `the-verge`             | `https://www.theverge.com/rss/index.xml`                                                                                    | `atom`       | Serves Atom despite the path.                                                                                                                                 |
-| `le-monde-informatique` | `https://www.lemondeinformatique.fr/flux-rss/thematique/toutes-les-actualites/rss.xml`                                      | `rss`        |                                                                                                                                                               |
-| `zdnet-fr`              | `https://www.zdnet.fr/feeds/rss/actualites/`                                                                                | `rss`        |                                                                                                                                                               |
-| `linuxfr`               | `https://linuxfr.org/news.atom`                                                                                             | `atom`       |                                                                                                                                                               |
-| `cert-fr`               | `https://www.cert.ssi.gouv.fr/feed/`                                                                                        | `rss`        |                                                                                                                                                               |
-| `krebs-on-security`     | `https://krebsonsecurity.com/feed/`                                                                                         | `rss`        |                                                                                                                                                               |
-| `simon-willison`        | `https://simonwillison.net/atom/everything/`                                                                                | `atom`       |                                                                                                                                                               |
-| `github-blog`           | `https://github.blog/feed/`                                                                                                 | `rss`        |                                                                                                                                                               |
-| `infoq`                 | `https://feed.infoq.com/`                                                                                                   | `rss`        |                                                                                                                                                               |
-| `korben`                | `https://korben.info/feed`                                                                                                  | `rss`        |                                                                                                                                                               |
-| `developpez`            | `https://www.developpez.com/index/rss`                                                                                      | `rss`        |                                                                                                                                                               |
+| Source                  | Endpoint                                                                                                                    | Adapter      | Filter and mappings                                                                                                                                                                 |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hacker-news`           | `https://hn.algolia.com/api/v1/search_by_date?tags=story&numericFilters=points>=250,created_at_i>{now-72h}&hitsPerPage=100` | `hn-algolia` | `url`: `hit.url`, falling back to the item page. `discussionUrl`: the item page if `hit.url` exists. Excerpt: `story_text` as plain text. Date: `created_at`. Popularity: `points`. |
+| `lobsters`              | `https://lobste.rs/hottest.json`                                                                                            | `lobsters`   | `url`: `url`, falling back to `comments_url`. `discussionUrl`: `comments_url` if `url` exists. Excerpt: `description`. Date: `created_at`. Popularity: `score`.                     |
+| `dev-community`         | `https://dev.to/api/articles?top=3&per_page=100`                                                                            | `forem`      | `public_reactions_count >= 50`, filtered by Veyro. Excerpt: `description`. Date: `published_timestamp`. Popularity: `public_reactions_count`.                                       |
+| `journal-du-hacker`     | `https://www.journalduhacker.net/rss`                                                                                       | `rss`        | `<link>`: external article; `<comments>`: discussion.                                                                                                                               |
+| `ars-technica`          | `https://feeds.arstechnica.com/arstechnica/technology-lab`                                                                  | `rss`        |                                                                                                                                                                                     |
+| `the-register`          | `https://www.theregister.com/headlines.atom`                                                                                | `rss`        | Serves RSS 2.0 despite the extension.                                                                                                                                               |
+| `techcrunch`            | `https://techcrunch.com/feed/`                                                                                              | `rss`        |                                                                                                                                                                                     |
+| `the-verge`             | `https://www.theverge.com/rss/index.xml`                                                                                    | `atom`       | Serves Atom despite the path.                                                                                                                                                       |
+| `le-monde-informatique` | `https://www.lemondeinformatique.fr/flux-rss/thematique/toutes-les-actualites/rss.xml`                                      | `rss`        |                                                                                                                                                                                     |
+| `zdnet-fr`              | `https://www.zdnet.fr/feeds/rss/actualites/`                                                                                | `rss`        |                                                                                                                                                                                     |
+| `linuxfr`               | `https://linuxfr.org/news.atom`                                                                                             | `atom`       |                                                                                                                                                                                     |
+| `cert-fr`               | `https://www.cert.ssi.gouv.fr/feed/`                                                                                        | `rss`        |                                                                                                                                                                                     |
+| `krebs-on-security`     | `https://krebsonsecurity.com/feed/`                                                                                         | `rss`        |                                                                                                                                                                                     |
+| `simon-willison`        | `https://simonwillison.net/atom/everything/`                                                                                | `atom`       |                                                                                                                                                                                     |
+| `github-blog`           | `https://github.blog/feed/`                                                                                                 | `rss`        |                                                                                                                                                                                     |
+| `infoq`                 | `https://feed.infoq.com/`                                                                                                   | `rss`        |                                                                                                                                                                                     |
+| `korben`                | `https://korben.info/feed`                                                                                                  | `rss`        |                                                                                                                                                                                     |
+| `developpez`            | `https://www.developpez.com/index/rss`                                                                                      | `rss`        |                                                                                                                                                                                     |
 
 Generic adapter mappings:
 
-- `rss`: `link`; `title`; excerpt from `description`, falling back to truncated `content:encoded`; date from `pubDate`, falling back to `dc:date`; `comments` as the discussion link.
-- `atom`: `link[rel=alternate]` (falling back to the first `link`); `title`; excerpt from `summary`, falling back to truncated `content`; date from `published`, falling back to `updated`.
+- `rss`: `link`; `title`; excerpt from `description`, falling back to truncated `content:encoded`; date from `pubDate`, falling back to `dc:date`; `comments` as the discussion link; `slash:comments` as the popularity, when it is a whole number of at most nine digits. Among the sources of the catalog, only Ars Technica and Krebs on Security fill it.
+- `atom`: `link[rel=alternate]` (falling back to the first `link`); `title`; excerpt from `summary`, falling back to truncated `content`; date from `published`, falling back to `updated`; no popularity.
+
+The popularity is the count of votes of the source, or of comments when it has no votes (ART-09); a count outside the bounds of the `integer` column is stored as no popularity.
 
 Full content is never stored: it is only used to produce an excerpt of at most 500 characters when the source provides no summary.
 
 ### Adding a source
 
 1. Add the identifier to the `SourceId` type in `shared/types/catalog.ts`, then an entry to the catalog in `shared/catalog/sources.ts`: identifier, name, root URL, access type, language, themes.
-2. Add an entry to the registry in `server/sources/registry.ts`: endpoint (a function of the collection time when it holds a time window), adapter, minimum interval. A collection filter is applied by the adapter in `server/aggregator/adapters.ts`, with its thresholds in `server/sources/filters.ts`.
+2. Add an entry to the registry in `server/sources/registry.ts`: endpoint (a function of the collection time when it holds a time window), adapter, minimum interval. A collection filter is applied by the adapter in `server/aggregator/adapters.ts`, with its thresholds in `server/sources/filters.ts`. An API adapter maps the count of votes, or of comments, to `popularity`, `null` when the source exposes none (ART-09), and ART-09 lists the source.
 3. Record a real response in `tests/fixtures/sources/<id>.xml|json` and test the adapter against that fixture.
 4. Update section 4 of the [specifications](specifications.md) and the table above.
 
@@ -370,12 +381,13 @@ A source requiring an API key would receive it through an environment variable o
 | Dismissed iOS install banner | localStorage `veyro:ios-install-hint-dismissed` |                                 | boolean                                                                                |
 | UI language                  | localStorage `veyro:locale`                     |                                 | `fr` or `en`; absent while the interface follows the browser (Automatic)               |
 | Session                      | IndexedDB, `session` store, key `current`       | 1 record                        | `{ seed, asOf, cursor, exhausted }`                                                    |
-| Reserve                      | IndexedDB, `queue` store, index `rank`          | 200 articles                    | `ArticleDto` and `rank` in the session                                                 |
+| Reserve                      | IndexedDB, `queue` store, index `rank`          | 200 articles                    | `FeedArticleDto` and `rank` in the session                                             |
 | Seen articles                | IndexedDB, `seen` store, index `publishedAt`    | published less than 90 days ago | `{ id, publishedAt, seenAt }`                                                          |
 | History                      | IndexedDB, `history` store, index `viewedAt`    | 500 entries                     | `ArticleSnapshot` and `viewedAt`                                                       |
 | Favorites                    | IndexedDB, `favorites` store, index `addedAt`   |                                 | `ArticleSnapshot` and `addedAt`                                                        |
 
 - `ArticleSnapshot` is an `ArticleDto` plus the source name, so that it stays readable if the source leaves the catalog; a source unknown to the catalog of the client is named by its identifier, except in a copy made from another copy (a favorite added from History), which keeps the name of the first one.
+- A reserve record without `popularity`, written before FEED-17, or with an unreadable one, reads as an article without popularity. `ArticleSnapshot` copies the fields of an `ArticleDto` only: History and Favorites keep no popularity (FEED-17).
 - IndexedDB database `veyro`, schema version 1, schema changes in the `upgrade` callback of `idb` (`app/storage/database.ts`). Records are flat, keyed by the article `id`. The times written by the client (`publishedAt` and `seenAt` of the seen articles, `viewedAt`, `addedAt`) are milliseconds since the epoch, so that the indexes order and bound them as numbers; the article fields keep the ISO strings of the API, and the export converts `addedAt` back to ISO.
 - Every read goes through `app/validation/storage.ts`, the only module that touches `localStorage`. An invalid record is skipped, left in place, and reported with `console.warn`; invalid preferences are replaced by the defaults and reported the same way. When the browser refuses `localStorage`, the preferences last for the visit.
 - Seen article: `markArticleSeen` writes `seen`, moves the article to the top of `history` and removes it from `queue` in one transaction, then deletes the oldest history entries beyond 500. `pruneSeen` deletes the seen articles published more than 90 days ago.

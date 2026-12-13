@@ -20,6 +20,7 @@ function item(overrides: Partial<ArticleInput> = {}): ArticleInput {
     title: 'A title',
     excerpt: 'An excerpt',
     publishedAt: new Date('2026-12-01T10:00:00.000Z'),
+    popularity: null,
     ...overrides,
   };
 }
@@ -78,6 +79,65 @@ describe('insertSourceArticles', () => {
       title: 'First',
       discussionUrl: 'https://news.ycombinator.com/item?id=1',
     });
+  });
+
+  it('stores the popularity of an item (ART-09)', async () => {
+    await insertSourceArticles(db, 'hacker-news', [item({ popularity: 312 })]);
+
+    const [row] = await db.select({ popularity: articles.popularity }).from(articles);
+    expect(row?.popularity).toBe(312);
+  });
+
+  it('refreshes the popularity of an article its own source exposes again (ART-09)', async () => {
+    await insertSourceArticles(db, 'hacker-news', [item({ popularity: 260, title: 'First' })]);
+
+    const result = await insertSourceArticles(db, 'hacker-news', [item({ popularity: 512, title: 'Edited' })]);
+
+    expect(result).toEqual({ inserted: 0, skipped: 1 });
+    const rows = await db.select({ title: articles.title, popularity: articles.popularity }).from(articles);
+    expect(rows).toEqual([{ title: 'First', popularity: 512 }]);
+  });
+
+  it('gives a popularity to an article stored without one when its source exposes one (ART-09)', async () => {
+    await insertSourceArticles(db, 'ars-technica', [item({ popularity: null })]);
+    await insertSourceArticles(db, 'ars-technica', [item({ popularity: 4 })]);
+
+    const [row] = await db.select({ popularity: articles.popularity }).from(articles);
+    expect(row?.popularity).toBe(4);
+  });
+
+  it('keeps the last popularity read when the source no longer exposes one (ART-09)', async () => {
+    await insertSourceArticles(db, 'lobsters', [item({ popularity: 40 })]);
+    await insertSourceArticles(db, 'lobsters', [item({ popularity: null })]);
+
+    const [row] = await db.select({ popularity: articles.popularity }).from(articles);
+    expect(row?.popularity).toBe(40);
+  });
+
+  it('ignores the popularity of a duplicate from another source (ART-03, ART-09)', async () => {
+    await insertSourceArticles(db, 'hacker-news', [item({ popularity: 260 })]);
+    await insertSourceArticles(db, 'lobsters', [item({ url: 'http://example.com/post/', popularity: 75 })]);
+
+    const rows = await db.select({ sourceId: articles.sourceId, popularity: articles.popularity }).from(articles);
+    expect(rows).toEqual([{ sourceId: 'hacker-news', popularity: 260 }]);
+  });
+
+  it('stores an item whose popularity the column cannot hold without popularity (ART-09)', async () => {
+    const result = await insertSourceArticles(db, 'dev-community', [
+      item({ url: 'https://example.com/negative', popularity: -1 }),
+      item({ url: 'https://example.com/fraction', popularity: 2.5 }),
+      item({ url: 'https://example.com/too-large', popularity: 2 ** 31 }),
+      item({ url: 'https://example.com/largest', popularity: 2 ** 31 - 1 }),
+    ]);
+
+    expect(result).toEqual({ inserted: 4, skipped: 0 });
+    const rows = await db.select({ url: articles.url, popularity: articles.popularity }).from(articles).orderBy(asc(articles.url));
+    expect(rows).toEqual([
+      { url: 'https://example.com/fraction', popularity: null },
+      { url: 'https://example.com/largest', popularity: 2 ** 31 - 1 },
+      { url: 'https://example.com/negative', popularity: null },
+      { url: 'https://example.com/too-large', popularity: null },
+    ]);
   });
 
   it('keeps the first of two items with the same URL in one batch (ART-03)', async () => {

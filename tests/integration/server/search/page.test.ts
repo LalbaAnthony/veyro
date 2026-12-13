@@ -48,6 +48,7 @@ async function insertMatches(sourceId: SourceId, count: number): Promise<void> {
       title: `Kernel release ${index}`,
       excerpt: null,
       publishedAt: hoursAgo(index + 1),
+      popularity: null,
     })),
   );
   if (result.inserted !== count) {

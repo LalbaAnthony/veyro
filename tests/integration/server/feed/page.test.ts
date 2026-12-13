@@ -264,3 +264,55 @@ describe('readFeedPage', () => {
     }
   });
 });
+
+describe('popularity levels (ART-09, FEED-17)', () => {
+  function levelsById(pages: readonly FeedResponse[]): Map<string, number | null> {
+    return new Map(pages.flatMap((page) => page.articles.map((article) => [article.id, article.popularity] as const)));
+  }
+
+  it('gives each article the level of its popularity within its source, in both phases', async () => {
+    // Ten Hacker News articles, popularity 1 to 10, alternately in phase 1 and in phase 2.
+    const hn = await insertArticles(
+      db,
+      Array.from({ length: 10 }, (_, index) => ({
+        sourceId: 'hacker-news' as const,
+        publishedAt: index % 2 === 0 ? hoursAgo(1 + index) : hoursAgo(80 + index),
+        popularity: index + 1,
+      })),
+    );
+    // Higher values in another source do not move the ranks of Hacker News.
+    await insertArticles(db, Array.from({ length: 10 }, (_, index) => ({ sourceId: 'lobsters' as const, publishedAt: hoursAgo(2 + index), popularity: 1000 + index })));
+
+    const levels = levelsById(await readSession(session()));
+
+    expect(hn.map((id) => levels.get(id))).toEqual([1, 1, 1, 1, 1, 2, 2, 2, 3, 3]);
+  });
+
+  it('has no level without a popularity, nor in a source with fewer than 10 articles with one', async () => {
+    await insertArticles(db, Array.from({ length: 10 }, (_, index) => ({ sourceId: 'hacker-news' as const, publishedAt: hoursAgo(1 + index), popularity: index })));
+    const [withoutPopularity] = await insertArticles(db, [{ sourceId: 'hacker-news', publishedAt: hoursAgo(20) }]);
+    const lobsters = await insertArticles(db, Array.from({ length: 9 }, (_, index) => ({ sourceId: 'lobsters' as const, publishedAt: hoursAgo(1 + index), popularity: index })));
+    const [linuxfr] = await insertArticles(db, [{ sourceId: 'linuxfr', publishedAt: hoursAgo(3) }]);
+
+    const levels = levelsById(await readSession(session()));
+
+    expect(levels.get(withoutPopularity ?? '')).toBeNull();
+    expect(lobsters.map((id) => levels.get(id))).toEqual(lobsters.map(() => null));
+    expect(levels.get(linuxfr ?? '')).toBeNull();
+  });
+
+  it('ranks an article among every article of its source, seen and hidden ones included', async () => {
+    const hn = await insertArticles(db, Array.from({ length: 10 }, (_, index) => ({ sourceId: 'hacker-news' as const, publishedAt: hoursAgo(1 + index), popularity: index })));
+    const top = hn.at(-1) ?? '';
+
+    const page = await readFeedPage(
+      db,
+      session({ exclude: hn.slice(0, 5), preferences: { ...NO_PREFERENCES, excludedKeywords: ['Article'] } }),
+      NOW,
+    );
+    const visible = await readFeedPage(db, session({ exclude: hn.slice(0, 9) }), NOW);
+
+    expect(page.articles).toEqual([]);
+    expect(visible.articles.map((article) => [article.id, article.popularity])).toEqual([[top, 3]]);
+  });
+});

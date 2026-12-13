@@ -279,6 +279,28 @@ test.describe('feed loading', () => {
   });
 });
 
+test.describe('article cover', () => {
+  test('shows the popularity gauge after the date (FEED-17)', async ({ page }) => {
+    const article = { ...e2eArticle(0), popularity: 2 as const };
+    await oneSession(page, [article]);
+    await page.goto('/');
+    await expectCurrent(page, article);
+
+    const dateLine = cover(page, article).locator('p', { has: page.locator('time') });
+    await expect(dateLine.getByRole('img', { name: 'Popularity: 2 of 3' })).toBeVisible();
+  });
+
+  test('shows no gauge for an article without popularity (FEED-17)', async ({ page }) => {
+    const article = { ...e2eArticle(0), popularity: null };
+    await oneSession(page, [article]);
+    await page.goto('/');
+    await expectCurrent(page, article);
+
+    await expect(cover(page, article).locator('time')).toBeVisible();
+    await expect(cover(page, article).getByRole('img', { name: /^Popularity/ })).toHaveCount(0);
+  });
+});
+
 test.describe('article actions', () => {
   test('opens the original in a new tab and marks the article seen at once (ART-06)', async ({ page, context }) => {
     const [first] = SESSION;

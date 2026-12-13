@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SEARCH_DEBOUNCE_MS } from '../../../app/search/engine';
 import { MAX_SEARCH_PAGE, SEARCH_PAGE_SIZE } from '../../../shared/validation/api';
-import { errorResponse, testArticles } from '../feed/support';
-import { createSearchHarness, parametersOf, searchResponse } from './support';
+import { errorResponse } from '../feed/support';
+import { createSearchHarness, parametersOf, searchArticles, searchResponse } from './support';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -10,13 +10,13 @@ afterEach(() => {
 
 // A full page of results numbered from `first`.
 function fullPage(first: number) {
-  return testArticles(first, SEARCH_PAGE_SIZE);
+  return searchArticles(first, SEARCH_PAGE_SIZE);
 }
 
 describe('search query (SEARCH-06)', () => {
   it('sends the query 300 ms after the last keystroke', async () => {
     const { engine, scheduler, urls, reply } = createSearchHarness();
-    reply(searchResponse(testArticles(0, 2), 1, false));
+    reply(searchResponse(searchArticles(0, 2), 1, false));
 
     engine.setQuery('ru');
     scheduler.advance(SEARCH_DEBOUNCE_MS - 1);
@@ -29,12 +29,12 @@ describe('search query (SEARCH-06)', () => {
     expect(urls).toHaveLength(1);
     expect(parametersOf(urls[0])).toEqual({ q: 'rust', page: '1' });
     expect(engine.status.value).toBe('results');
-    expect(engine.results.value).toEqual(testArticles(0, 2));
+    expect(engine.results.value).toEqual(searchArticles(0, 2));
   });
 
   it('sends the query at once on submit, and not twice for the same search', async () => {
     const { engine, scheduler, urls, reply } = createSearchHarness();
-    reply(searchResponse(testArticles(0, 2), 1, false));
+    reply(searchResponse(searchArticles(0, 2), 1, false));
 
     engine.setQuery('rust');
     engine.submit();
@@ -75,7 +75,7 @@ describe('search query (SEARCH-06)', () => {
 
   it('goes back to the syntax help when the field is emptied, dropping the results', async () => {
     const { engine, reply } = createSearchHarness();
-    reply(searchResponse(testArticles(0, 2), 1, false));
+    reply(searchResponse(searchArticles(0, 2), 1, false));
     engine.setQuery('rust');
     engine.submit();
     await engine.idle();
@@ -88,7 +88,7 @@ describe('search query (SEARCH-06)', () => {
 
   it('keeps the previous results until the next search answers, then replaces them', async () => {
     const { engine, reply } = createSearchHarness();
-    reply(searchResponse(testArticles(0, 2), 1, false), searchResponse(testArticles(10, 1), 1, false));
+    reply(searchResponse(searchArticles(0, 2), 1, false), searchResponse(searchArticles(10, 1), 1, false));
     engine.setQuery('rust');
     engine.submit();
     await engine.idle();
@@ -97,10 +97,10 @@ describe('search query (SEARCH-06)', () => {
     engine.setQuery('zig');
     engine.submit();
     expect(engine.status.value).toBe('searching');
-    expect(engine.results.value).toEqual(testArticles(0, 2));
+    expect(engine.results.value).toEqual(searchArticles(0, 2));
     await engine.idle();
 
-    expect(engine.results.value).toEqual(testArticles(10, 1));
+    expect(engine.results.value).toEqual(searchArticles(10, 1));
     expect(engine.generation.value).toBe(generation + 1);
   });
 
@@ -111,17 +111,17 @@ describe('search query (SEARCH-06)', () => {
       new Promise<Response>((resolve) => {
         answerFirst = resolve;
       }),
-      searchResponse(testArticles(10, 1), 1, false),
+      searchResponse(searchArticles(10, 1), 1, false),
     );
 
     engine.setQuery('rust');
     engine.submit();
     engine.setQuery('zig');
     engine.submit();
-    answerFirst(searchResponse(testArticles(0, 2), 1, false));
+    answerFirst(searchResponse(searchArticles(0, 2), 1, false));
     await engine.idle();
 
-    expect(engine.results.value).toEqual(testArticles(10, 1));
+    expect(engine.results.value).toEqual(searchArticles(10, 1));
   });
 });
 
@@ -145,7 +145,7 @@ describe('search results (SEARCH-06, SEARCH-07)', () => {
   it('loads the next pages in order, without listing an article twice', async () => {
     const { engine, urls, reply } = createSearchHarness();
     // The second page repeats the last article of the first: one was collected in between.
-    reply(searchResponse(fullPage(0), 1, true), searchResponse(testArticles(SEARCH_PAGE_SIZE - 1, 3), 2, false));
+    reply(searchResponse(fullPage(0), 1, true), searchResponse(searchArticles(SEARCH_PAGE_SIZE - 1, 3), 2, false));
     engine.setQuery('rust');
     engine.submit();
     await engine.idle();
@@ -157,7 +157,7 @@ describe('search results (SEARCH-06, SEARCH-07)', () => {
     await engine.idle();
 
     expect(urls.map((url) => parametersOf(url)['page'])).toEqual(['1', '2']);
-    expect(engine.results.value).toEqual(testArticles(0, SEARCH_PAGE_SIZE + 2));
+    expect(engine.results.value).toEqual(searchArticles(0, SEARCH_PAGE_SIZE + 2));
     expect(engine.capped.value).toBe(false);
   });
 
@@ -183,7 +183,7 @@ describe('search results (SEARCH-06, SEARCH-07)', () => {
   it('keeps the results when the next page fails, and loads it again on Retry', async () => {
     const { engine, reply } = createSearchHarness();
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    reply(searchResponse(fullPage(0), 1, true), errorResponse(500, 'internal_error'), searchResponse(testArticles(SEARCH_PAGE_SIZE, 1), 2, false));
+    reply(searchResponse(fullPage(0), 1, true), errorResponse(500, 'internal_error'), searchResponse(searchArticles(SEARCH_PAGE_SIZE, 1), 2, false));
     engine.setQuery('rust');
     engine.submit();
     await engine.idle();
@@ -220,7 +220,7 @@ describe('search filters (SEARCH-04, SEARCH-05)', () => {
 
   it('applies a change of filters at once to the current query', async () => {
     const { engine, urls, reply } = createSearchHarness();
-    reply(searchResponse(testArticles(0, 2), 1, false), searchResponse(testArticles(0, 1), 1, false));
+    reply(searchResponse(searchArticles(0, 2), 1, false), searchResponse(searchArticles(0, 1), 1, false));
     engine.setQuery('rust');
     engine.submit();
     await engine.idle();
@@ -248,7 +248,7 @@ describe('search failures (SEARCH-08, NFR-01)', () => {
     expect(engine.status.value).toBe('offline');
     expect(urls).toEqual([]);
 
-    reply(searchResponse(testArticles(0, 2), 1, false));
+    reply(searchResponse(searchArticles(0, 2), 1, false));
     setOnline(true);
     await engine.idle();
     expect(engine.status.value).toBe('results');
@@ -265,7 +265,7 @@ describe('search failures (SEARCH-08, NFR-01)', () => {
     expect(engine.status.value).toBe('offline');
     expect(engine.results.value).toEqual([]);
 
-    reply(searchResponse(testArticles(0, 2), 1, false));
+    reply(searchResponse(searchArticles(0, 2), 1, false));
     setOnline(true);
     await engine.idle();
     expect(engine.status.value).toBe('results');
@@ -273,7 +273,7 @@ describe('search failures (SEARCH-08, NFR-01)', () => {
 
   it('waits for the delay of the rate limit, then searches again (NFR-01)', async () => {
     const { engine, scheduler, urls, reply } = createSearchHarness();
-    reply(errorResponse(429, 'rate_limited', { 'retry-after': '12' }), searchResponse(testArticles(0, 2), 1, false));
+    reply(errorResponse(429, 'rate_limited', { 'retry-after': '12' }), searchResponse(searchArticles(0, 2), 1, false));
 
     engine.setQuery('rust');
     engine.submit();
@@ -293,7 +293,7 @@ describe('search failures (SEARCH-08, NFR-01)', () => {
   it('shows the error state on a server error, and searches again on Retry', async () => {
     const { engine, urls, reply } = createSearchHarness();
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    reply(errorResponse(503, 'unavailable'), searchResponse(testArticles(0, 2), 1, false));
+    reply(errorResponse(503, 'unavailable'), searchResponse(searchArticles(0, 2), 1, false));
 
     engine.setQuery('rust');
     engine.submit();

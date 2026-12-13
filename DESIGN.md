@@ -309,6 +309,12 @@ components:
     rounded: "{rounded.sm}"
     padding: "0 16px"
     height: "44px"
+  popularity-gauge:
+    backgroundColor: "{colors.band-neutral}"
+    textColor: "{colors.ink-muted}"
+    rounded: "{rounded.none}"
+    width: "13px"
+    height: "11px"
 ---
 
 # Design System: Veyro
@@ -351,9 +357,9 @@ A "full palette" of six named roles, confined to the bands, on a cold neutral ba
 - **Line on dark** (#3A3845): outline of the buttons placed on the dark background (Previous and Next beside the desktop cover, Close of a notice, Filters and Reset of Search, the header buttons of History and Favorites, Cancel of the confirmation dialog), border of the link field and of the search field, outline of the language choices at rest and of the confirmation dialog, separator of the sidebar, top edge of the sheets and the rule above the footer of the filters sheet; neutral band in dark mode.
 - **Cold white** (#F5F6FA): cover, list rows and the panels of Sources and Preferences in light mode, text on the dark background, hover of the primary button in dark mode and on the dark background, the selected language and the checked boxes of the filters sheet; on the light cover, the knob of a switch turned on and the label of the selected interface language.
 - **Dimmed cover** (#26252F): cover, list rows and the panels of Sources and Preferences in dark mode, hover of the primary button in light mode; on the dimmed cover, the knob of a switch turned on and the label of the selected interface language.
-- **Secondary ink** (#4D4A5A in light mode, #A9A7B6 in dark mode and on the dark background): date, excerpt, inactive tabs and navigation items, the More heading; on the dark background, the hover outline of outlined buttons, the icon and placeholder of the search field, the help of Search, the headings and the language codes of the filters sheet, the border of its boxes, the message of the confirmation dialog, the introduction of Sources, the section headings of Preferences, the description of About and the underline of its links; on the cover, the outline and knob of a switch turned off, the outline and label of the interface languages at rest, the border of the keyword field, the outline of the outlined buttons of the cover, the help and the counter of the excluded keywords, the language code and access type of a source, the installation text.
+- **Secondary ink** (#4D4A5A in light mode, #A9A7B6 in dark mode and on the dark background): date, excerpt, the filled bars of the popularity gauge, inactive tabs and navigation items, the More heading; on the dark background, the hover outline of outlined buttons, the icon and placeholder of the search field, the help of Search, the headings and the language codes of the filters sheet, the border of its boxes, the message of the confirmation dialog, the introduction of Sources, the section headings of Preferences, the description of About and the underline of its links; on the cover, the outline and knob of a switch turned off, the outline and label of the interface languages at rest, the border of the keyword field, the outline of the outlined buttons of the cover, the help and the counter of the excluded keywords, the language code and access type of a source, the installation text.
 - **Light ink** (#ECEBF2): text and primary button on the dimmed cover, and there the fill of a switch turned on and of the selected interface language; the primary button on the dark background (Show results, Retry of Search).
-- **Neutral band** (#D6D5DE in light mode, #3A3845 in dark mode): the empty band of the state covers (loading, end, offline, no source, error, rate limit).
+- **Neutral band** (#D6D5DE in light mode, #3A3845 in dark mode): the empty band of the state covers (loading, end, offline, no source, error, rate limit), and the empty bars of the popularity gauge.
 - **Error red** (#B3321C in light mode, #FF8A73 in dark mode): error text and confirmation of destructive actions. Never as a field. On the cover, the message of a refused keyword and the border of its field take #B3321C in light mode and #FF8A73 in dark mode. The destructive button of the confirmation dialog takes the light red #FF8A73 in both modes, since the dialog sits on the near-black.
 
 ### Named Rules
@@ -378,7 +384,7 @@ A "full palette" of six named roles, confined to the bands, on a cold neutral ba
 - **Band source** (600, clamp 20 to 24 px, line height 1.15): the source name, at the bottom left of the first field, in its original case.
 - **Band label** (600, 13 px, tracking 0.08 em, capitals): the theme name, at the top left of each field. English: Dev, Security, AI, Open source, Infra, Tech news. French: Dev, Sécurité, IA, Open source, Infra, Actu tech.
 - **Body** (400, 16 px, line height 1.5, 68 characters per line at most): the excerpt, in secondary ink; the text of About, in cold white.
-- **Meta** (400, 15 px, line height 1.3): the date, under the rule, in secondary ink; the text of notices and of the link field. At 600: the items of the sidebar navigation and of the More sheet, the More heading, the Close button of notices, the section headings of Preferences, the interface languages and the article languages.
+- **Meta** (400, 15 px, line height 1.3): the date, under the rule, in secondary ink, followed by the popularity gauge; the text of notices and of the link field. At 600: the items of the sidebar navigation and of the More sheet, the More heading, the Close button of notices, the section headings of Preferences, the interface languages and the article languages.
 - **List title** (600, 17 px, line height 1.32): the title in Search, History and Favorites rows; the heading of the confirmation dialog; the source name in Sources; the Veyro name and the section headings of About.
 - **Small** (400, 13 px, line height 1.35): source and date in list rows; the language code of the sources in the filters sheet; the language code, access type and host of a source in Sources, and its hidden note at 600; the message and the counter of the excluded keywords.
 - **Button** (600, 17 px): the primary button, and the Veyro name in the sidebar. Action labels (600, 12 px) under the icons. Tab labels (600, 11.5 px).
@@ -398,7 +404,7 @@ Article dates are relative under 7 days, in the short style of the interface lan
 
 ## Layout
 
-One cover per screen. Below 600 px, the cover fills the space between the top safe area and the tab bar, with an 8 px near-black margin. The template, from top to bottom: band (22 % of the cover height, clamped between 96 and 184 px), title 22 px below the band, a 1 px ink rule 16 px below the title, the date 12 px below the rule, the excerpt 12 px below the date, then the action footer in the thumb zone. Inner margins of 20 px.
+One cover per screen. Below 600 px, the cover fills the space between the top safe area and the tab bar, with an 8 px near-black margin. The template, from top to bottom: band (22 % of the cover height, clamped between 96 and 184 px), title 22 px below the band, a 1 px ink rule 16 px below the title, the date 12 px below the rule, followed on its line by the popularity gauge when the article has one, the excerpt 12 px below the date, then the action footer in the thumb zone. Inner margins of 20 px.
 
 The band has one field per theme of the source: a single full-width field, or two side by side in a 2 : 1 ratio. The source sits in the first one. Each field has 14 px of padding at the top, 20 px on the sides and 16 px at the bottom, the label at its top and the source at its bottom.
 
@@ -481,6 +487,10 @@ Sharp corners for everything that belongs to print: cover, band, cartouche (0). 
 ### Feed pager
 
 The vertical scroller of the feed: mandatory snapping, one stop per cover, no scroll chaining (the browser's pull-to-refresh stays off), no visible scrollbar. Only the current cover and its neighbors are rendered, and the neighbors are inert. A swipe, a wheel or trackpad gesture, an up or down arrow or Page key, Previous or Next moves one cover with a smooth scroll; a jump of several covers is instant, and every move is instant under reduced motion. No added animation.
+
+### Popularity gauge
+
+The popularity of the article (FEED-17), on the line of the date, 12 px after it: three bars 3 px wide and 2 px apart, rising from left to right (5, 8 and 11 px high, the cap height of the date), standing on the baseline of the date, sharp corners. As many bars as the level are filled with the secondary ink, from the left; the others take the neutral band, so that the scale always shows its three steps. Nothing at all when the article has no popularity: the date stays alone and nothing moves. Not interactive; its accessible name, also its tooltip, reads the level out of three (Popularity: 2 of 3). Only on the cover: list rows have none. The empty bars stand at 1.3 : 1 against the cover, on purpose: the level is carried by the filled ones, at 8 : 1 against the cover in light mode and 6.4 : 1 in dark mode, and by the accessible name.
 
 ### Cartouche
 

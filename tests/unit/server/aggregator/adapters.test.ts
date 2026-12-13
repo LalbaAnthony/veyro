@@ -14,6 +14,8 @@ const YEAR = 365 * 24 * HOUR;
 // about that element, escaped twice by the source.
 const MARKUP = /<\/?(?:p|a|br|div|span|img|strong|em|ul|ol|li|figure|code|pre|blockquote|h[1-6])\b[^>]*>|&(?:[a-z]+|#\d+|#x[\da-f]+);/i;
 const HN_ITEM_PAGE = /^https:\/\/news\.ycombinator\.com\/item\?id=\d+$/;
+// Sources whose recorded response carries a count of votes or comments (ART-09).
+const POPULARITY_SOURCES: ReadonlySet<string> = new Set(['hacker-news', 'lobsters', 'dev-community', 'ars-technica', 'krebs-on-security']);
 
 function fixtureOf(entry: RegistryEntry): string {
   const extension = entry.adapter === 'rss' || entry.adapter === 'atom' ? 'xml' : 'json';
@@ -60,6 +62,17 @@ describe.each(REGISTRY)('$adapter adapter on the recorded response of $sourceId'
     }
   });
 
+  it(`${POPULARITY_SOURCES.has(entry.sourceId) ? 'reads' : 'finds no'} popularity on every item (ART-09)`, () => {
+    for (const article of articles) {
+      if (POPULARITY_SOURCES.has(entry.sourceId)) {
+        expect(Number.isInteger(article.popularity)).toBe(true);
+        expect(article.popularity).toBeGreaterThanOrEqual(0);
+      } else {
+        expect(article.popularity).toBeNull();
+      }
+    }
+  });
+
   it('keeps the publication date of the source (ART-02)', () => {
     for (const article of articles) {
       expect(article.publishedAt.getTime()).toBeLessThanOrEqual(NOW.getTime());
@@ -85,6 +98,11 @@ describe('source-specific mappings', () => {
   it('reads The Verge as Atom despite its rss path (SRC-04)', () => {
     expect(entryOf('the-verge')).toMatchObject({ endpoint: 'https://www.theverge.com/rss/index.xml', adapter: 'atom' });
     expect(collect(entryOf('the-verge')).articles.length).toBeGreaterThan(0);
+  });
+
+  it('reads the comments of Ars Technica and Krebs on Security as their popularity (ART-09)', () => {
+    expect(collect(entryOf('ars-technica')).articles[0]?.popularity).toBe(94);
+    expect(collect(entryOf('krebs-on-security')).articles.map((article) => article.popularity)).toContain(47);
   });
 
   it('decodes numeric character references before stripping the tags', () => {
@@ -114,6 +132,11 @@ describe('Hacker News adapter', () => {
     const created = new Date(NOW.getTime() - hoursAgo * HOUR);
     return { objectID: String(id), title: `Story ${id}`, url: `https://example.com/${id}`, points, created_at: created.toISOString(), created_at_i: Math.floor(created.getTime() / 1000) };
   }
+
+  it('reads the points of a story as its popularity (ART-09)', () => {
+    const body = JSON.stringify({ hits: [hit(1, 1635, 1)] });
+    expect(collect(HN, NOW, body).articles[0]?.popularity).toBe(1635);
+  });
 
   it('keeps every story of the recorded response (SRC-02)', () => {
     expect(collect(HN, RECORDED_AT).parsed.items).toHaveLength(55);
@@ -169,8 +192,19 @@ describe('Lobsters adapter', () => {
         title: 'Is <div> soup & co still a thing?',
         excerpt: 'Asking for a friend.',
         publishedAt: new Date('2026-12-09T20:45:37.910Z'),
+        popularity: null,
       },
     ]);
+  });
+
+  it('reads the score of a story as its popularity, and none without a score (ART-09)', () => {
+    const story = { title: 'Story', url: 'https://example.com/story', comments_url: 'https://lobste.rs/s/abc123/story', description: '', created_at: '2026-12-09T14:45:37.910-06:00' };
+    const body = JSON.stringify([
+      { ...story, score: 42 },
+      { ...story, url: 'https://example.com/null', score: null },
+      { ...story, url: 'https://example.com/text', score: 'many' },
+    ]);
+    expect(collect(LOBSTERS, NOW, body).articles.map((article) => article.popularity)).toEqual([42, null, null]);
   });
 });
 
@@ -181,10 +215,17 @@ describe('DEV Community adapter', () => {
     return { title: `Article ${id}`, url: `https://dev.to/someone/article-${id}`, description: 'Why <p> tags & me', published_timestamp: '2026-12-09T13:30:00Z', public_reactions_count: reactions };
   }
 
-  it('collects only the articles with at least 50 reactions (SRC-03)', () => {
+  it('collects only the articles with at least 50 reactions, which are their popularity (SRC-03, ART-09)', () => {
     expect(collect(DEV).parsed.items).toHaveLength(14);
     expect(collect(DEV, NOW, JSON.stringify([article(1, 49), article(2, 50)])).articles).toEqual([
-      { url: 'https://dev.to/someone/article-2', discussionUrl: null, title: 'Article 2', excerpt: 'Why <p> tags & me', publishedAt: new Date('2026-12-09T13:30:00Z') },
+      {
+        url: 'https://dev.to/someone/article-2',
+        discussionUrl: null,
+        title: 'Article 2',
+        excerpt: 'Why <p> tags & me',
+        publishedAt: new Date('2026-12-09T13:30:00Z'),
+        popularity: 50,
+      },
     ]);
   });
 });

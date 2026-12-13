@@ -1,6 +1,6 @@
 import { computed, ref, shallowRef, watch } from 'vue';
 import { isArticleVisible, visibleSourceIds } from '../../shared/catalog/visibility';
-import type { ArticleDto, FeedRequest, FilterPreferences } from '../../shared/types/api';
+import type { ArticleDto, FeedArticleDto, FeedRequest, FilterPreferences } from '../../shared/types/api';
 import { appendToQueue, readQueuedArticles, removeFromQueue, replaceQueue } from '../storage/queue';
 import { markArticleSeen, pruneSeen, readSeenPublishedSince } from '../storage/seen';
 import { readSession, writeSession } from '../storage/session';
@@ -25,7 +25,7 @@ import {
 // and the storage transaction that records the change is created in the same task, so that IndexedDB
 // applies the writes in the order of the changes. One page is loaded at a time.
 export function createFeedEngine(environment: FeedEnvironment): FeedEngine {
-  const articles = shallowRef<readonly ArticleDto[]>([]);
+  const articles = shallowRef<readonly FeedArticleDto[]>([]);
   const index = ref(0);
   const loadState = ref<FeedLoadState>('idle');
   const rateLimitedUntil = ref<number | null>(null);
@@ -85,7 +85,7 @@ export function createFeedEngine(environment: FeedEnvironment): FeedEngine {
   }
 
   // Replaces the articles after the current one.
-  function setAhead(ahead: readonly ArticleDto[]): void {
+  function setAhead(ahead: readonly FeedArticleDto[]): void {
     articles.value = [...articles.value.slice(0, index.value + 1), ...ahead];
   }
 
@@ -93,7 +93,7 @@ export function createFeedEngine(environment: FeedEnvironment): FeedEngine {
   // current preferences, which may have changed while the page was requested (FEED-06, FEED-07,
   // FEED-15). For phase 2 this is the only filtering of seen articles: the server excludes those of
   // the recent window only.
-  function admissible(page: readonly ArticleDto[], kept: readonly ArticleDto[]): ArticleDto[] {
+  function admissible(page: readonly FeedArticleDto[], kept: readonly FeedArticleDto[]): FeedArticleDto[] {
     const present = new Set(kept.map((article) => article.id));
     const preferences = environment.preferences.value;
     return page.filter((article) => {

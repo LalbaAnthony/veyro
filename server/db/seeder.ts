@@ -25,6 +25,17 @@ const MAX_SLUG_LENGTH = 60;
 const FAKER_SEED = 20261210;
 // Sources whose articles carry a discussion link (SRC-05).
 export const SEED_AGGREGATOR_SOURCES: ReadonlySet<string> = new Set(['hacker-news', 'lobsters', 'journal-du-hacker']);
+// Sources whose articles carry a popularity (ART-09), and its range. Derived from the index rather
+// than drawn from faker, so that the text of the articles stays the same.
+export const SEED_POPULARITY_SOURCES: ReadonlySet<string> = new Set([
+  'hacker-news',
+  'lobsters',
+  'dev-community',
+  'ars-technica',
+  'krebs-on-security',
+]);
+export const SEED_MAX_POPULARITY = 999;
+const POPULARITY_STEP = 7919;
 
 export function assertSeedingAllowed(nodeEnv: ServerEnv['NODE_ENV']): void {
   if (nodeEnv === 'production') {
@@ -97,6 +108,7 @@ export function buildSeedArticles(now: Date): SeedBatch[] {
       // An empty excerpt stands for a source that provides none (ART-01).
       excerpt: excerpt === '' ? null : excerpt,
       publishedAt,
+      popularity: SEED_POPULARITY_SOURCES.has(source.id) ? (index * POPULARITY_STEP) % (SEED_MAX_POPULARITY + 1) : null,
     });
   }
   return batches.map(({ source, items }) => ({ sourceId: source.id, items }));

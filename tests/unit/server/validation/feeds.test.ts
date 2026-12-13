@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseAtomFeed, parseRssFeed } from '../../../../server/validation/feeds';
 
 function rss(items: string): string {
-  return `<?xml version="1.0"?><rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Feed</title>${items}</channel></rss>`;
+  return `<?xml version="1.0"?><rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:slash="http://purl.org/rss/1.0/modules/slash/"><channel><title>Feed</title>${items}</channel></rss>`;
 }
 
 function atom(entries: string): string {
@@ -24,10 +24,30 @@ describe('parseRssFeed', () => {
           contentHtml: null,
           published: 'Wed, 09 Dec 2026 18:49:53 +0100',
           discussionLink: 'https://example.com/a#c',
+          popularity: null,
         },
       ],
       invalid: 0,
     });
+  });
+
+  it('reads slash:comments as the popularity (ART-09)', () => {
+    const { items } = parseRssFeed(
+      rss(`<item><title>A</title><slash:comments>94</slash:comments></item><item><title>B</title><slash:comments>0</slash:comments></item>`),
+    );
+    expect(items.map((item) => item.popularity)).toEqual([94, 0]);
+  });
+
+  it('reads a count that is not a whole number of at most nine digits as no popularity (ART-09)', () => {
+    const counts = ['', '-3', '2.5', 'many', '1e3', '1234567890'];
+    const { items } = parseRssFeed(rss(counts.map((count) => `<item><title>T</title><slash:comments>${count}</slash:comments></item>`).join('')));
+    expect(items.map((item) => item.popularity)).toEqual(counts.map(() => null));
+  });
+
+  it('keeps an item whose slash:comments is repeated, without popularity (ART-09)', () => {
+    const result = parseRssFeed(rss('<item><title>T</title><slash:comments>1</slash:comments><slash:comments>2</slash:comments></item>'));
+    expect(result.invalid).toBe(0);
+    expect(result.items.map((item) => item.popularity)).toEqual([null]);
   });
 
   it('falls back to content:encoded and dc:date', () => {
@@ -77,6 +97,7 @@ describe('parseAtomFeed', () => {
           contentHtml: 'Long',
           published: '2026-12-09T08:00:00Z',
           discussionLink: null,
+          popularity: null,
         },
       ],
       invalid: 0,

@@ -11,17 +11,32 @@ const ROW = {
   published_at: '2026-12-09T08:00:00.000Z',
 };
 
+const COUNTS = { below: 3, equal: 1, total: 12 };
+
 describe('feed rows', () => {
   it('reads the rows of phase 1 with their shuffle key', () => {
-    expect(readRecentRows([{ ...ROW, key: -1.25 }])).toEqual([{ ...ROW, key: -1.25 }]);
-    expect(() => readRecentRows([{ ...ROW, key: '-1.25' }])).toThrow();
+    const row = { ...ROW, popularity_counts: null, key: -1.25 };
+
+    expect(readRecentRows([row])).toEqual([row]);
+    expect(() => readRecentRows([{ ...row, key: '-1.25' }])).toThrow();
   });
 
   it('reads the rows of phase 2 with their publication date to the microsecond', () => {
-    const row = { ...ROW, published_position: '2026-12-09T08:00:00.000123Z' };
+    const row = { ...ROW, popularity_counts: null, published_position: '2026-12-09T08:00:00.000123Z' };
 
     expect(readOlderRows([row])).toEqual([row]);
-    expect(() => readOlderRows([ROW])).toThrow();
+    expect(() => readOlderRows([{ ...ROW, popularity_counts: null }])).toThrow();
+  });
+
+  it('reads the popularity counts of both phases, or null (ART-09)', () => {
+    const recent = { ...ROW, popularity_counts: COUNTS, key: -1.25 };
+    const older = { ...ROW, popularity_counts: COUNTS, published_position: '2026-12-09T08:00:00.000123Z' };
+
+    expect(readRecentRows([recent])).toEqual([recent]);
+    expect(readOlderRows([older])).toEqual([older]);
+    expect(() => readRecentRows([{ ...recent, popularity_counts: { ...COUNTS, below: -1 } }])).toThrow();
+    expect(() => readOlderRows([{ ...older, popularity_counts: { below: 3, equal: 1 } }])).toThrow();
+    expect(() => readRecentRows([{ ...ROW, key: -1.25 }])).toThrow();
   });
 });
 

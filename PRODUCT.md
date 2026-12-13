@@ -34,7 +34,7 @@ The finite feed (the "you've seen it all" screen), the source selection and its 
 ## Operating Context
 
 - Access: PWA installed on the home screen (Android, iOS/iPadOS) or a browser tab. No marketing or landing page: people land directly on the feed through the shared URL.
-- Reading: Veyro only shows the title, source, date and plain-text excerpt (500 characters at most, sometimes absent). The article is read on the original site, opened in a new tab or the system browser (ART-06).
+- Reading: Veyro only shows the title, source, date and plain-text excerpt (500 characters at most, sometimes absent), and on the feed cover a popularity gauge when the source exposes votes or comments (FEED-17). The article is read on the original site, opened in a new tab or the system browser (ART-06).
 - Gestures: vertical swipe on touch; mouse wheel, trackpad, arrow keys and Page Up/Down on desktop, one article per gesture (FEED-09, FEED-10).
 - Interruptions: returning to the foreground or switching pages keeps the session and the position in the feed (FEED-01, NAV-02).
 - Offline: a reserve of 200 unseen articles readable without network; history, favorites, sources and preferences complete (PWA-02).
