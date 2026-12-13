@@ -63,6 +63,28 @@ async function swipe(page: Page, browserName: string, direction: 'up' | 'down'):
   );
 }
 
+// The feed container takes a height that is not a whole number of CSS pixels, as on a screen whose
+// device pixel ratio does not divide its height (2.625 on a Pixel 9, for instance).
+async function useFractionalFeedHeight(page: Page): Promise<void> {
+  const size = page.viewportSize();
+  if (size === null) {
+    throw new Error('The feed needs a viewport.');
+  }
+  await page.evaluate(
+    ({ pointX, pointY }) => {
+      let element = document.elementFromPoint(pointX, pointY);
+      while (element !== null && getComputedStyle(element).overflowY !== 'auto') {
+        element = element.parentElement;
+      }
+      if (!(element instanceof HTMLElement)) {
+        throw new Error('No scroll container under the cover.');
+      }
+      element.style.height = 'calc(100% - 0.4px)';
+    },
+    { pointX: Math.round(size.width / 2), pointY: Math.round(size.height / 2) },
+  );
+}
+
 test.describe('feed navigation', () => {
   test('swipes up to the next article and down to the previous one, one at a time (FEED-09)', async ({
     page,
@@ -89,6 +111,27 @@ test.describe('feed navigation', () => {
     await expectCurrent(page, third);
     await cover(page, third).getByRole('button', { name: 'Previous' }).click();
     await expectCurrent(page, second);
+  });
+
+  test('keeps following the swipes when the covers are not a whole number of pixels high (FEED-09)', async ({
+    page,
+    browserName,
+    hasTouch,
+  }) => {
+    test.skip(!hasTouch, 'Touch devices only.');
+    const [first, ...ahead] = SESSION;
+    if (first === undefined || ahead.length < 6) {
+      throw new Error('The session needs seven articles.');
+    }
+    await oneSession(page);
+    await page.goto('/');
+    await expectCurrent(page, first);
+    await useFractionalFeedHeight(page);
+
+    for (const article of ahead.slice(0, 6)) {
+      await swipe(page, browserName, 'up');
+      await expectCurrent(page, article);
+    }
   });
 
   test('moves one article per wheel gesture on desktop (FEED-10)', async ({ page, hasTouch }) => {

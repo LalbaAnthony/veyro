@@ -32,12 +32,23 @@ function reducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+// The height of a cover, which is that of the container. Not clientHeight: it is rounded to a whole
+// pixel, whereas a cover keeps the fractional height of the screen (a device pixel ratio of 2.625, for
+// instance), and the error, multiplied by the position, would soon hide the cover the feed rests on.
+function coverHeight(element: HTMLElement): number {
+  return element.getBoundingClientRect().height;
+}
+
 function scrollToIndex(behavior: ScrollBehavior): void {
   const element = scroller.value;
-  if (element === null || element.clientHeight === 0) {
+  if (element === null) {
     return;
   }
-  const top = props.index * element.clientHeight;
+  const height = coverHeight(element);
+  if (height === 0) {
+    return;
+  }
+  const top = props.index * height;
   if (Math.abs(element.scrollTop - top) < 1) {
     return;
   }
@@ -49,11 +60,15 @@ function scrollToIndex(behavior: ScrollBehavior): void {
 // before the snap ends can pass several covers before the scroll settles.
 function settle(): void {
   const element = scroller.value;
-  if (element === null || element.clientHeight === 0) {
+  if (element === null) {
     return;
   }
-  const position = Math.round(element.scrollTop / element.clientHeight);
-  if (Math.abs(element.scrollTop - position * element.clientHeight) < 1 && position !== props.index) {
+  const height = coverHeight(element);
+  if (height === 0) {
+    return;
+  }
+  const position = Math.round(element.scrollTop / height);
+  if (Math.abs(element.scrollTop - position * height) < 1 && position !== props.index) {
     emit('settle', position);
   }
 }
