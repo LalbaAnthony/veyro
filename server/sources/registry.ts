@@ -47,4 +47,5 @@ export const REGISTRY: readonly RegistryEntry[] = [
   feed('infoq', 'https://feed.infoq.com/', 'rss'),
   feed('korben', 'https://korben.info/feed', 'rss'),
   feed('developpez', 'https://www.developpez.com/index/rss', 'rss'),
+  feed('wordpress-news', 'https://wordpress.org/news/feed/', 'rss'),
 ];

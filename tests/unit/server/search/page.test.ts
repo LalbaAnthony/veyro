@@ -15,7 +15,7 @@ describe('searchSourceIds (SEARCH-04, SRC-06)', () => {
 
   it('keeps the sources that carry at least one of the chosen themes', () => {
     expect(searchSourceIds({ themes: ['ai'] })).toEqual(['simon-willison']);
-    expect(searchSourceIds({ themes: ['security', 'oss'] })).toEqual(['journal-du-hacker', 'linuxfr', 'cert-fr', 'krebs-on-security']);
+    expect(searchSourceIds({ themes: ['security', 'oss'] })).toEqual(['journal-du-hacker', 'linuxfr', 'cert-fr', 'krebs-on-security', 'wordpress-news']);
   });
 
   it('keeps the sources that pass both filters', () => {

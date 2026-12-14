@@ -6,7 +6,7 @@ import { endpointAt, REGISTRY } from '../../../../server/sources/registry';
 import type { RegistryEntry } from '../../../../server/types/aggregator';
 import { characterCount } from '../../../../shared/text/length';
 
-// The fixtures are real responses, recorded on 2026-12-10.
+// The fixtures are real responses, recorded on 2026-12-10, wordpress-news on 2026-12-14.
 const NOW = new Date('2026-12-11T00:00:00.000Z');
 const HOUR = 60 * 60 * 1000;
 const YEAR = 365 * 24 * HOUR;

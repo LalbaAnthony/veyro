@@ -103,7 +103,7 @@ Rows read through Drizzle's typed queries are not raw input.
 `npm run db:seed`:
 
 - refuses to run if `NODE_ENV` is `production`; in addition, neither `tsx` nor `@faker-js/faker` is present in the production image;
-- empties the `articles` table, then inserts 600 articles spread across the 18 sources of the catalog;
+- empties the `articles` table, then inserts 600 articles spread across the 19 sources of the catalog;
 - spreads publication dates over 90 days, about 40% of them within the last 72 hours, to exercise both phases of the feed;
 - writes text in French or English depending on the language of the source;
 - uses URLs of the form `https://example.com/<sourceId>/<slug>`, with discussion links on aggregator sources;

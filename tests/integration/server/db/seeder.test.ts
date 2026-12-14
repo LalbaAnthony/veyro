@@ -25,7 +25,7 @@ describe('seedDatabase', () => {
     expect(await db.$count(articles)).toBe(1);
   });
 
-  it('replaces every article with the fake ones of the 18 sources', async () => {
+  it('replaces every article with the fake ones of the 19 sources', async () => {
     await insertRealArticle();
 
     const result = await seedDatabase(db, { nodeEnv: 'development', now: NOW });
@@ -33,7 +33,7 @@ describe('seedDatabase', () => {
     expect(result).toEqual({ deleted: 1, inserted: SEED_ARTICLE_COUNT });
     expect(await db.$count(articles)).toBe(SEED_ARTICLE_COUNT);
     const sources = await db.selectDistinct({ sourceId: articles.sourceId }).from(articles);
-    expect(sources).toHaveLength(18);
+    expect(sources).toHaveLength(19);
   });
 
   it('produces the same articles on every run', async () => {

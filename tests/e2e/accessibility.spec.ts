@@ -187,7 +187,7 @@ test.describe('short and narrow screens', () => {
     await page.goto('/about');
 
     const credits = page.getByRole('region', { name: 'Sources' }).getByRole('link');
-    await expect(credits).toHaveCount(18);
+    await expect(credits).toHaveCount(19);
     for (const credit of await credits.all()) {
       expect((await box(credit)).height).toBeGreaterThanOrEqual(44);
     }

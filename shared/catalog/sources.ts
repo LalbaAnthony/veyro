@@ -21,6 +21,7 @@ export const SOURCES = [
   { id: 'infoq', name: 'InfoQ', url: 'https://www.infoq.com', access: 'rss', language: 'en', themes: ['dev', 'infra'] },
   { id: 'korben', name: 'Korben', url: 'https://korben.info', access: 'rss', language: 'fr', themes: ['news'] },
   { id: 'developpez', name: 'Developpez.com', url: 'https://www.developpez.com', access: 'rss', language: 'fr', themes: ['dev'] },
+  { id: 'wordpress-news', name: 'WordPress News', url: 'https://wordpress.org', access: 'rss', language: 'en', themes: ['dev', 'oss'] },
 ] as const satisfies readonly Source[];
 
 // Looks a source up by an identifier read from an article or a preference, which may be unknown to

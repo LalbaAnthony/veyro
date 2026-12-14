@@ -72,6 +72,7 @@ Requirements carry an identifier (`FEED-04`, `PREF-06`...) cited by the technica
 | `infoq`                 | InfoQ                 | https://www.infoq.com              | RSS           | EN       | dev, infra       |
 | `korben`                | Korben                | https://korben.info                | RSS           | FR       | tech news        |
 | `developpez`            | Developpez.com        | https://www.developpez.com         | RSS           | FR       | dev              |
+| `wordpress-news`        | WordPress News        | https://wordpress.org              | RSS           | EN       | dev, open source |
 
 - SRC-01 Each source has exactly one language and one or more themes, declared in code.
 - SRC-02 Hacker News: only stories that reached a score of 250 and were published within the last 72 hours are collected. A story enters Veyro at the first collection after it crosses the threshold.

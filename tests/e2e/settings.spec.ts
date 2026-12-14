@@ -161,7 +161,7 @@ test.describe('about', () => {
     await expect(page.getByRole('link', { name: 'anthony.lalba@proton.me' })).toHaveAttribute('href', 'mailto:anthony.lalba@proton.me');
     await expect(page.getByRole('region', { name: 'Host' })).toContainText('Hostinger International Ltd');
     await expect(page.getByRole('region', { name: 'Privacy' })).toContainText('No account, no tracking');
-    await expect(page.getByRole('region', { name: 'Sources' }).getByRole('link')).toHaveCount(18);
+    await expect(page.getByRole('region', { name: 'Sources' }).getByRole('link')).toHaveCount(19);
   });
 
   test('links the name of the author to their site', async ({ page }) => {

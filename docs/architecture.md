@@ -352,6 +352,7 @@ Minimum interval of 60 minutes for all sources: none publishes a stricter limit 
 | `infoq`                 | `https://feed.infoq.com/`                                                                                                   | `rss`        |                                                                                                                                                                                     |
 | `korben`                | `https://korben.info/feed`                                                                                                  | `rss`        |                                                                                                                                                                                     |
 | `developpez`            | `https://www.developpez.com/index/rss`                                                                                      | `rss`        |                                                                                                                                                                                     |
+| `wordpress-news`        | `https://wordpress.org/news/feed/`                                                                                          | `rss`        |                                                                                                                                                                                     |
 
 Generic adapter mappings:
 

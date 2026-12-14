@@ -32,11 +32,11 @@ describe('assertSeedingAllowed', () => {
 });
 
 describe('buildSeedArticles', () => {
-  it('spreads 600 articles across the 18 sources of the catalog', () => {
+  it('spreads 600 articles across the 19 sources of the catalog', () => {
     expect(items).toHaveLength(SEED_ARTICLE_COUNT);
     expect(batches.map((batch) => batch.sourceId)).toEqual(SOURCES.map((source) => source.id));
     for (const batch of batches) {
-      expect(batch.items.length).toBeGreaterThanOrEqual(33);
+      expect(batch.items.length).toBeGreaterThanOrEqual(31);
     }
   });
 

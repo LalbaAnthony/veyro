@@ -2,7 +2,7 @@
 
 ## Overview
 
-Veyro aggregates tech articles from 18 public sources on the server and shows them in a vertical feed, one article at a time, with all user data kept in the browser. Nuxt 4 SPA (`ssr: false`) and Nitro API in one service, PostgreSQL, strict TypeScript.
+Veyro aggregates tech articles from 19 public sources on the server and shows them in a vertical feed, one article at a time, with all user data kept in the browser. Nuxt 4 SPA (`ssr: false`) and Nitro API in one service, PostgreSQL, strict TypeScript.
 
 ## Tech stack
 

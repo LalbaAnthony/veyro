@@ -4,7 +4,7 @@ import { findSource, SOURCES } from '../../../../shared/catalog/sources';
 import { THEMES } from '../../../../shared/catalog/themes';
 
 describe('source catalog (section 4)', () => {
-  it('lists the 18 sources of the specifications, in their order', () => {
+  it('lists the 19 sources of the specifications, in their order', () => {
     expect(SOURCES.map((source) => source.id)).toEqual([
       'hacker-news',
       'lobsters',
@@ -24,6 +24,7 @@ describe('source catalog (section 4)', () => {
       'infoq',
       'korben',
       'developpez',
+      'wordpress-news',
     ]);
   });
 

@@ -20,7 +20,7 @@ Job: keep up with tech news (dev, security, AI, open source, infra, tech news), 
 
 ## Product Purpose
 
-Veyro aggregates on the server the articles of 18 public tech sources (RSS, Atom, API) and presents them in a vertical feed, one article at a time, without an account. The user scrolls, opens on the original site whatever interests them, and leaves without having sorted anything or left a trace. The full behavior is defined in [docs/specifications.md](docs/specifications.md).
+Veyro aggregates on the server the articles of 19 public tech sources (RSS, Atom, API) and presents them in a vertical feed, one article at a time, without an account. The user scrolls, opens on the original site whatever interests them, and leaves without having sorted anything or left a trace. The full behavior is defined in [docs/specifications.md](docs/specifications.md).
 
 ## Positioning
 
@@ -62,7 +62,7 @@ The finite feed (the "you've seen it all" screen), the source selection and its 
 
 - Functional specifications with requirement identifiers: `docs/specifications.md`. Design and operations: `docs/architecture.md`, `docs/development.md`, `docs/deployment.md`.
 - Logo: `app/assets/logo.svg`.
-- The real catalog of 18 sources (spec section 4): names, URLs, access type, languages, themes. It is the content of the Sources page and of the credits on the About page.
+- The real catalog of 19 sources (spec section 4): names, URLs, access type, languages, themes. It is the content of the Sources page and of the credits on the About page.
 - Fake articles for development: `@faker-js/faker` seed (`npm run db:seed`).
 - Missing, not to be invented: the publisher's identity, means of contact and the host's details required by the About page (ABOUT-01). No interface code, no mockup, no screenshot. No testimonial or usage figure, and Veyro does not need any.
 

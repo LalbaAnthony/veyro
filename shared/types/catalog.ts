@@ -22,7 +22,8 @@ export type SourceId =
   | 'github-blog'
   | 'infoq'
   | 'korben'
-  | 'developpez';
+  | 'developpez'
+  | 'wordpress-news';
 
 // SRC-01: exactly one language and one or more themes.
 export interface Source {

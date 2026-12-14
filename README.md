@@ -1,6 +1,6 @@
 # Veyro
 
-Tech news in a vertical feed, one article at a time, without an account: articles from 18 public sources, aggregated on the server, read on the original site.
+Tech news in a vertical feed, one article at a time, without an account: articles from 19 public sources, aggregated on the server, read on the original site.
 
 In production at https://veyro.dev-it.app.
 
