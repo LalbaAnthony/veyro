@@ -6,8 +6,8 @@ import type { FeedCoverProps } from '../../types/feed';
 import StepButton from '../ui/StepButton.vue';
 
 // The cover template of DESIGN.md, shared by articles and states: band, then the content from 22 px
-// below it, then the action footer in the thumb zone: the primary button, then a row with the
-// secondary actions on the left and, below the sidebar layout, Previous and Next on the right. The
+// below it, then the action footer in the thumb zone: a row with the secondary actions on the left
+// and, below the sidebar layout, Previous and Next on the right, then the primary button below it. The
 // footer keeps its height without a primary action, so that nothing moves from one cover to the next
 // (Fixed Template Rule). Below 500 px of height, the compact cover: shorter band, tighter spacing and
 // 44 px buttons, so that the title keeps a line above the date and the actions.
@@ -28,10 +28,7 @@ const NEXT_ICON = designIcon(ChevronDown);
       <slot />
     </div>
     <footer class="shrink-0 px-5 pt-3 pb-2 short:pt-2">
-      <div class="h-13 short:h-11">
-        <slot name="primary" />
-      </div>
-      <div class="-mx-4 mt-1 flex items-center short:mt-0">
+      <div class="-mx-4 flex items-center">
         <slot name="actions" />
         <div class="ml-auto flex expanded:hidden">
           <StepButton
@@ -49,6 +46,9 @@ const NEXT_ICON = designIcon(ChevronDown);
             @click="emit('next')"
           />
         </div>
+      </div>
+      <div class="mt-1 h-13 short:mt-0 short:h-11">
+        <slot name="primary" />
       </div>
     </footer>
   </article>

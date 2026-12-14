@@ -17,8 +17,8 @@ import PopularityGauge from './PopularityGauge.vue';
 
 // An article in the cover template (DESIGN.md): the band of its source, the title in the language of
 // the source, the rule, the date followed by the popularity gauge (absent without a popularity), the
-// excerpt cut at the last full line, then "Open article" and Favorite, Share, Discussion (last,
-// absent without a discussion link).
+// excerpt cut at the last full line, then Favorite, Share, Discussion (last, absent without a
+// discussion link) and "Open article" below them.
 const props = defineProps<ArticleCoverProps>();
 const emit = defineEmits<{ open: []; toggleFavorite: []; share: []; previous: []; next: [] }>();
 const { t, locale } = useI18n();
